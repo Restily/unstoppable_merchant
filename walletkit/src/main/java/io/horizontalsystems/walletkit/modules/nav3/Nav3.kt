@@ -97,19 +97,13 @@ fun Nav3(entryPage: HSPage) {
     ToggleScreenshot(hsNavigation, showUnlock || unlockKeypadDrawn)
     ReportCurrentPageToLockGate(hsNavigation)
 
-    LaunchedEffect(isLocked) {
-        if (!isLocked) {
-            if (App.pinComponent.isCashierModeOnFlow.value) {
-                // Whoever unlocked, the cashier's phone opens in Merchant Mode. WalletConnect
-                // waits for cashier mode to end: it could sign for the owner's wallets.
-                openCashierHome(hsNavigation)
-                return@LaunchedEffect
-            }
-            // Pair with any `wc:` link that arrived while locked, then re-show any WC
-            // request/proposal that arrived while locked
-            App.wcManager.flushPendingPairing()
-            mainActivityViewModel.reEmitPendingWcEventIfNeeded()
-        }
+    // Whoever unlocks while cashier mode is on, the phone opens in Merchant Mode. WalletConnect
+    // waits for cashier mode to end: it could sign for the owner's wallets.
+    val coverForCashier = cashierHomePending(isLocked, hsNavigation) {
+        // Pair with any `wc:` link that arrived while locked, then re-show any WC
+        // request/proposal that arrived while locked
+        App.wcManager.flushPendingPairing()
+        mainActivityViewModel.reEmitPendingWcEventIfNeeded()
     }
 
     Box {
@@ -144,6 +138,10 @@ fun Nav3(entryPage: HSPage) {
                 }
             }
         )
+
+        if (coverForCashier) {
+            CashierCover()
+        }
 
         AnimatedVisibility(
             visible = showUnlock,
