@@ -89,6 +89,49 @@ class InvoicePaymentMatcherTest {
     }
 
     @Test
+    fun `a payment sent in time stays in time when the wallet lost sight of it`() {
+        // Seen in the mempool in time, gone from the list after a restart, then in a block late.
+        val seen = apply(coffee, listOf(payment("tx")))
+        val lost = apply(seen, emptyList(), now = NOW + 10)
+        val mined = apply(
+            lost,
+            listOf(payment("tx", minedHeight = 100, timestamp = coffee.closesAt + 60)),
+            now = coffee.closesAt + 70,
+        )
+
+        assertEquals(NOW, mined.firstPaymentAt)
+        assertFalse(mined.isPaidLate)
+    }
+
+    @Test
+    fun `a dropped payment does not make another one in time`() {
+        val seen = apply(coffee, listOf(payment("dropped")))
+        val lost = apply(seen, emptyList(), now = NOW + 10)
+        val late = apply(lost, listOf(payment("other")), now = coffee.closesAt + 5)
+
+        assertEquals(coffee.closesAt + 5, late.firstPaymentAt)
+        assertTrue(late.isPaidLate)
+    }
+
+    @Test
+    fun `an invoice saved before the times were kept keeps its first payment time`() {
+        val saved = coffee.copy(receivedZatoshi = 1_000_000, firstPaymentAt = NOW - 30, txIds = "tx")
+        val mined = apply(saved, listOf(payment("tx", minedHeight = 100, timestamp = NOW + 500)), now = NOW + 600)
+
+        assertEquals(NOW - 30, mined.firstPaymentAt)
+    }
+
+    @Test
+    fun `payment times are read back as they were written`() {
+        val times = mapOf("b" to 20L, "a" to 10L)
+
+        assertEquals("a:10,b:20", PaymentTimes.format(times))
+        assertEquals(times, PaymentTimes.parse(PaymentTimes.format(times)))
+        assertEquals(emptyMap<String, Long>(), PaymentTimes.parse(""))
+        assertEquals(mapOf("a" to 10L), PaymentTimes.parse("a:10,broken,:5,b:x"))
+    }
+
+    @Test
     fun `nothing is taken back while the wallet is syncing`() {
         val seen = apply(coffee, listOf(payment("a", zatoshi = 600_000), payment("b", zatoshi = 400_000)))
 

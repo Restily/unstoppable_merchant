@@ -55,4 +55,11 @@ data class MerchantInvoiceRecord(
     /** The tip the customer chose, in percent of the price; its ZEC is in [zatoshi] too. */
     @ColumnInfo(defaultValue = "0") val tipPercent: Int = 0,
     @ColumnInfo(defaultValue = "0") val tipZatoshi: Long = 0,
+    /**
+     * When each transaction paying this invoice was first seen, as `txId:seconds` pairs. Kept
+     * when the wallet loses sight of a transaction, so that [firstPaymentAt] does not move.
+     */
+    @ColumnInfo(defaultValue = "") val paymentsSeenAt: String = "",
+    /** Blocks the payment must be under before the sale counts as paid, set when it is made. */
+    @ColumnInfo(defaultValue = "1") val requiredConfirmations: Int = 1,
 )

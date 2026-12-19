@@ -2,7 +2,7 @@ package io.horizontalsystems.walletkit.modules.merchant
 
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.walletkit.core.ViewModelUiState
-import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashRefundQuoteAdapter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
@@ -18,7 +18,7 @@ class MerchantRefundViewModel(
     private val service: MerchantInvoiceService,
     private val invoiceId: String,
     private val scope: InvoiceRefund.Scope,
-    private val wallet: () -> ISendZcashAdapter?,
+    private val wallet: () -> IZcashRefundQuoteAdapter?,
 ) : ViewModelUiState<MerchantRefundUiState>() {
 
     private var invoice: MerchantInvoice? = null

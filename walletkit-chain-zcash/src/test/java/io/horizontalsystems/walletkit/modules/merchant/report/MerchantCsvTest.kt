@@ -56,6 +56,9 @@ class MerchantCsvTest {
     fun `an item cannot smuggle a formula into the spreadsheet`() {
         assertTrue(csv(Locale.US, item("=1+1")).contains(",'=1+1,"))
         assertTrue(csv(Locale.US, item("@SUM")).contains(",'@SUM,"))
+        assertTrue(csv(Locale.US, item("  =1+1")).contains(",'  =1+1,"))
+        assertTrue(csv(Locale.US, item("＝1+1")).contains(",'＝1+1,"))
+        assertTrue(csv(Locale.US, item("Latte - large")).contains(",Latte - large,"))
     }
 
     private fun item(text: String) = sale.copy(record = sale.record.copy(note = SecretString(text)))

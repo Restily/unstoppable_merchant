@@ -23,15 +23,10 @@ import kotlinx.coroutines.flow.retryWhen
 import java.math.BigDecimal
 import java.util.UUID
 
-/**
- * An invoice and where it stands now.
- *
- * @param replyAddress where the customer asked to get money back to, if they did.
- */
+/** An invoice and where it stands now. */
 data class MerchantInvoice(
     val record: MerchantInvoiceRecord,
     val status: InvoiceStatus,
-    val replyAddress: String? = null,
 )
 
 /**
@@ -49,6 +44,7 @@ class MerchantInvoiceService(
     private val dao: MerchantInvoiceDao,
     private val adapters: Flow<IZcashInvoiceAdapter?>,
     private val now: () -> Long = { System.currentTimeMillis() / 1000 },
+    private val safeThresholds: () -> Map<MerchantCurrency, BigDecimal> = { SafePayment.DEFAULT_THRESHOLDS },
 ) {
     /** Whether a new address can be made, which takes a synced wallet. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -68,7 +64,7 @@ class MerchantInvoiceService(
         combine(tracked(), everySecond(now)) { tracked, time ->
             tracked.records.map {
                 val status = InvoiceStatus.of(it, time, tracked.chainTip, tracked.isSynced)
-                MerchantInvoice(it, status, tracked.replyAddresses[it.id])
+                MerchantInvoice(it, status)
             }
         }.distinctUntilChanged()
 
@@ -126,6 +122,8 @@ class MerchantInvoiceService(
 
         val createdAt = now()
         val splitId = if (parts > 1) UUID.randomUUID().toString() else null
+        // A split sale is as large as its whole price, whoever pays each part.
+        val confirmations = SafePayment.confirmations(fiatAmount, currency, safeThresholds())
         val records = shares.mapIndexed { index, share ->
             MerchantInvoiceRecord(
                 id = UUID.randomUUID().toString(),
@@ -143,6 +141,7 @@ class MerchantInvoiceService(
                 splitId = splitId,
                 splitIndex = index + 1,
                 splitCount = parts,
+                requiredConfirmations = confirmations,
             )
         }
         dao.insertAll(records)
@@ -181,7 +180,6 @@ class MerchantInvoiceService(
             },
             chainTip = wallet.chainTip,
             isSynced = wallet.isSynced,
-            replyAddresses = matches.mapValues { (_, found) -> InvoiceRefund.replyAddress(found.flatMap { it.memos }) },
         )
     }
 
@@ -193,6 +191,7 @@ class MerchantInvoiceService(
             firstPaymentAt = record.firstPaymentAt,
             minedHeight = record.minedHeight,
             txIds = record.txIds,
+            paymentsSeenAt = record.paymentsSeenAt,
         )
         dao.updateRefund(record.id, record.refundedZatoshi, record.refundFeeZatoshi, record.refundTxIds)
     }
@@ -226,7 +225,6 @@ class MerchantInvoiceService(
         val records: List<MerchantInvoiceRecord>,
         val chainTip: Long?,
         val isSynced: Boolean,
-        val replyAddresses: Map<String, String?> = emptyMap(),
     )
 
     companion object {

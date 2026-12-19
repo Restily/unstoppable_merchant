@@ -2080,4 +2080,15 @@
     <string name="CashierMode_PinRequired">请先为钱包设置密码：每当资金可能转出时，收银员模式都会要求输入它。</string>
     <string name="CashierMode_TurnOn">收银员模式</string>
     <string name="CashierMode_TurnOff">关闭收银员模式</string>
+    <string name="Merchant_ManualRateTooFar">手动输入的汇率与市场汇率（%2$s）的偏差不能超过 %1$d%%。</string>
+    <string name="Merchant_ManualRateUnchecked">没有可用于核对此汇率的市场汇率。请确认无误：顾客将按此汇率付款。</string>
+    <string name="Merchant_ManualRateMark">手动汇率</string>
+    <string name="Merchant_TipNotPaid">恰好少了小费：顾客可能在选择小费之前就扫描了付款码。接受即可按原价完成这笔销售。</string>
+    <string name="Merchant_Settings">商家设置</string>
+    <string name="Merchant_DefaultCurrency">新销售的货币</string>
+    <string name="Merchant_Protection">大额销售</string>
+    <string name="Merchant_ProtectionInfo">只有一个区块确认的付款仍可能被撤销。达到这些金额的销售在 %1$d 个区块后（约 4 分钟）才算已付款；较小的销售一个区块即可。</string>
+    <string name="Merchant_ProtectionHint">起始金额，%1$s</string>
+    <string name="Merchant_Status_Confirming">确认中</string>
+    <string name="Merchant_ConfirmingInfo">第 %1$d 个区块，共 %2$d 个。大额销售在付款达到 %2$d 个区块深度后才算已付款。</string>
 </resources>

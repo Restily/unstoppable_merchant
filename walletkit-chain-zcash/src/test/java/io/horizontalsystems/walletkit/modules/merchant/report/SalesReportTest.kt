@@ -31,6 +31,20 @@ class SalesReportTest {
     }
 
     @Test
+    fun `a sale belongs to the day it was paid`() {
+        val midnight = now.toLocalDate().atStartOfDay(zone)
+        val paidToday = paid(1_000_000, 1_000_000) {
+            it.copy(
+                createdAt = midnight.minusMinutes(5).toEpochSecond(),
+                firstPaymentAt = midnight.plusMinutes(1).toEpochSecond(),
+            )
+        }
+        val madeYesterday = sale(midnight.minusMinutes(5))
+
+        assertEquals(listOf(paidToday), filter(SalesPeriod.Today, listOf(paidToday, madeYesterday)))
+    }
+
+    @Test
     fun `only paid sales count, each currency on its own`() {
         val summary = SalesSummary.of(
             listOf(

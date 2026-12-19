@@ -22,7 +22,8 @@ interface MerchantInvoiceDao {
     // Only the columns a payment changes, so that a decision made meanwhile is not undone.
     @Query(
         "UPDATE MerchantInvoiceRecord SET receivedZatoshi = :receivedZatoshi, confirmedZatoshi = :confirmedZatoshi, " +
-            "firstPaymentAt = :firstPaymentAt, minedHeight = :minedHeight, txIds = :txIds WHERE id = :id"
+            "firstPaymentAt = :firstPaymentAt, minedHeight = :minedHeight, txIds = :txIds, " +
+            "paymentsSeenAt = :paymentsSeenAt WHERE id = :id"
     )
     suspend fun updatePayment(
         id: String,
@@ -31,6 +32,7 @@ interface MerchantInvoiceDao {
         firstPaymentAt: Long?,
         minedHeight: Long?,
         txIds: String,
+        paymentsSeenAt: String,
     )
 
     @Query(

@@ -42,6 +42,7 @@ import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.modules.merchant.CreatedSale
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceSplit
+import io.horizontalsystems.walletkit.modules.merchant.ManualRateCheck
 import io.horizontalsystems.walletkit.modules.merchant.MerchantPaymentAlert
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleUiState
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleViewModel
@@ -63,9 +64,9 @@ internal fun NewSaleScreen(
     viewModel: NewSaleViewModel,
     onOpenSale: (CreatedSale) -> Unit,
     onOpenSales: () -> Unit,
-    onOpenViewingKey: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onToggleManualRate: () -> Unit,
     isCashierMode: Boolean,
-    onToggleCashierMode: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uiState = viewModel.uiState
@@ -87,20 +88,12 @@ internal fun NewSaleScreen(
         title = merchantTitle(stringResource(R.string.Merchant_NewSale)),
         onBack = onBack,
         menuItems = listOf(
-            MenuItem(
-                title = TranslatableString.ResString(
-                    if (isCashierMode) R.string.CashierMode_TurnOff else R.string.CashierMode_TurnOn
-                ),
-                icon = if (isCashierMode) R.drawable.lock_filled_24 else R.drawable.lock_24,
-                testTag = TestTags.MERCHANT_CASHIER_MODE,
-                onClick = onToggleCashierMode,
-            ),
             // The sales history stays in the top right corner.
             MenuItem(
-                title = TranslatableString.ResString(R.string.Merchant_ViewingKey),
-                icon = R.drawable.key_24,
-                testTag = TestTags.MERCHANT_VIEWING_KEY,
-                onClick = onOpenViewingKey,
+                title = TranslatableString.ResString(R.string.Merchant_Settings),
+                icon = R.drawable.gear_24,
+                testTag = TestTags.MERCHANT_SETTINGS,
+                onClick = onOpenSettings,
             ),
             MenuItem(
                 title = TranslatableString.ResString(R.string.Merchant_Sales),
@@ -124,7 +117,7 @@ internal fun NewSaleScreen(
             VSpacer(24.dp)
             CustomerPays(uiState)
             VSpacer(24.dp)
-            RateSection(uiState, viewModel::onEnterManualRate, viewModel::onToggleManualRate)
+            RateSection(uiState, viewModel::onEnterManualRate, onToggleManualRate)
             Notices(uiState)
             VSpacer(24.dp)
         }
@@ -344,13 +337,22 @@ private fun Notices(uiState: NewSaleUiState) {
         if (!uiState.isWalletReady) add(R.string.Merchant_WaitSync)
         if (uiState.createFailed) add(R.string.Merchant_CreateFailed)
     }
-    texts.forEach {
+    val rateCheck = when (val check = uiState.manualRateCheck) {
+        is ManualRateCheck.TooFar -> stringResource(
+            R.string.Merchant_ManualRateTooFar,
+            ManualRateCheck.MAX_DEVIATION_PERCENT,
+            formatFiat(check.marketRate, uiState.currency.code),
+        )
+        ManualRateCheck.Unchecked -> stringResource(R.string.Merchant_ManualRateUnchecked)
+        ManualRateCheck.Accepted, null -> null
+    }
+    (listOfNotNull(rateCheck) + texts.map { stringResource(it) }).forEach {
         VSpacer(12.dp)
         AlertCard(
             modifier = Modifier.fillMaxWidth(),
             format = AlertFormat.Inline,
             type = AlertType.Caution,
-            text = stringResource(it),
+            text = it,
         )
     }
 }

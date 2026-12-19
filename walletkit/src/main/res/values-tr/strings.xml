@@ -2082,4 +2082,15 @@
     <string name="CashierMode_PinRequired">Önce cüzdan için bir şifre belirleyin: kasiyer modu, para çıkabileceği her durumda bunu sorar.</string>
     <string name="CashierMode_TurnOn">Kasiyer modu</string>
     <string name="CashierMode_TurnOff">Kasiyer modunu kapat</string>
+    <string name="Merchant_ManualRateTooFar">Elle girilen kur piyasa kurundan (%2$s) en fazla %%%1$d farklı olabilir.</string>
+    <string name="Merchant_ManualRateUnchecked">Bu kuru karşılaştıracak piyasa kuru yok. Doğru olduğundan emin olun: müşteri bu kurdan öder.</string>
+    <string name="Merchant_ManualRateMark">Elle girilen kur</string>
+    <string name="Merchant_TipNotPaid">Tam olarak bahşiş eksik: müşteri kodu bahşiş seçilmeden önce taramış olabilir. Satışı fiyattan kapatmak için kabul edin.</string>
+    <string name="Merchant_Settings">Satıcı ayarları</string>
+    <string name="Merchant_DefaultCurrency">Yeni satışın para birimi</string>
+    <string name="Merchant_Protection">Büyük satışlar</string>
+    <string name="Merchant_ProtectionInfo">Tek bloktaki bir ödeme hâlâ geri alınabilir. Bu tutarlardan itibaren bir satış %1$d bloktan sonra ödenmiş sayılır, yaklaşık 4 dakika; daha küçüğü bir bloktan sonra.</string>
+    <string name="Merchant_ProtectionHint">Şu tutardan, %1$s</string>
+    <string name="Merchant_Status_Confirming">Onaylanıyor</string>
+    <string name="Merchant_ConfirmingInfo">Blok %1$d / %2$d. Büyük bir satış, ödemesi %2$d blok derinliğe ulaşınca ödenmiş sayılır.</string>
 </resources>

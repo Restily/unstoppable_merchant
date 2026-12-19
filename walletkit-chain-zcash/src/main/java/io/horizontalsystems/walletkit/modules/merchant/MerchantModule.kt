@@ -3,7 +3,7 @@ package io.horizontalsystems.walletkit.modules.merchant
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import io.horizontalsystems.walletkit.core.App
-import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashRefundQuoteAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.merchant.rate.KztRateSource
@@ -26,6 +26,7 @@ object MerchantModule {
             .onStart { emit(Unit) }
             .map { App.adapterManager.getAdapterForWallet<ZcashAdapter>(wallet)?.invoiceAdapter }
             .distinctUntilChanged(),
+        safeThresholds = { SafePayment.parse(App.localStorage.merchantSafeThresholds) },
     )
 
     @Suppress("UNCHECKED_CAST")
@@ -37,6 +38,12 @@ object MerchantModule {
             appStates = App.backgroundManager.stateFlow,
             onPaid = paymentAlert::announce,
         ) as T
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    class SettingsFactory : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            MerchantSettingsViewModel(App.localStorage) as T
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -55,7 +62,7 @@ object MerchantModule {
             service = service(wallet),
             invoiceId = invoiceId,
             scope = scope,
-            wallet = { App.adapterManager.getAdapterForWallet<ISendZcashAdapter>(wallet) },
+            wallet = { App.adapterManager.getAdapterForWallet<IZcashRefundQuoteAdapter>(wallet) },
         ) as T
     }
 

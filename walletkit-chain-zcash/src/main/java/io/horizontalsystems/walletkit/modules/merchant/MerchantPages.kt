@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.entities.Wallet
+import io.horizontalsystems.walletkit.modules.merchant.ui.CashierSettings
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantRefundScreen
@@ -27,10 +28,8 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
     override fun GetContent(navigation: HSNavigation) {
         val viewModel = viewModel<NewSaleViewModel>(factory = MerchantModule.NewSaleFactory(wallet))
         val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
-        val turnOnCashierMode = navigation.ensurePinSet(R.string.CashierMode_PinRequired) {
-            navigation.slideFromRight(SetCashierPinPage)
-        }
-        val turnOffCashierMode = navigation.authorizedAction { App.pinComponent.disableCashierMode() }
+        // A rate typed by hand sets the price, so a cashier needs the owner to switch to one.
+        val typeRateWithOwnerPin = navigation.ownerAction(viewModel::onToggleManualRate)
         NewSaleScreen(
             viewModel = viewModel,
             onOpenSale = { sale ->
@@ -42,9 +41,11 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
                 )
             },
             onOpenSales = { navigation.slideFromRight(MerchantSalesPage(wallet)) },
-            onOpenViewingKey = { navigation.slideFromRight(MerchantViewingKeyPage(wallet)) },
+            onOpenSettings = { navigation.slideFromRight(MerchantSettingsPage(wallet)) },
+            onToggleManualRate = {
+                if (viewModel.uiState.manualRateText == null) typeRateWithOwnerPin() else viewModel.onToggleManualRate()
+            },
             isCashierMode = isCashierMode,
-            onToggleCashierMode = if (isCashierMode) turnOffCashierMode else turnOnCashierMode,
             onBack = navigation.ownerAction { navigation.removeLastOrNull() },
         )
     }
@@ -68,8 +69,7 @@ data class MerchantInvoicePage(val wallet: Wallet, val invoiceId: String) : HSPa
                 onAccept = navigation.ownerAction(viewModel::onAccept),
                 onSelectTip = viewModel::onSelectTip,
                 onRefund = { scope, scanned ->
-                    val address = scanned ?: viewModel.uiState.invoice?.replyAddress
-                    navigation.slideFromRight(MerchantRefundPage(wallet, invoiceId, scope, address))
+                    navigation.slideFromRight(MerchantRefundPage(wallet, invoiceId, scope, scanned))
                 },
                 onBack = navigation::removeLastOrNull,
             ),
@@ -105,6 +105,33 @@ data class MerchantViewingKeyPage(val wallet: Wallet) :
         MerchantViewingKeyScreen(
             uiState = viewModel.uiState,
             onReveal = viewModel::onReveal,
+            onBack = navigation::removeLastOrNull,
+        )
+    }
+}
+
+// A setting that guards the owner's money, so it takes the owner's passcode.
+@Serializable
+data class MerchantSettingsPage(val wallet: Wallet) : HSPage(requireAuthorization = true) {
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
+        val turnOnCashierMode = navigation.ensurePinSet(R.string.CashierMode_PinRequired) {
+            navigation.slideFromRight(SetCashierPinPage)
+        }
+        val viewModel = viewModel<MerchantSettingsViewModel>(factory = MerchantModule.SettingsFactory())
+        MerchantSettingsScreen(
+            uiState = viewModel.uiState,
+            onSelectCurrency = viewModel::onSelectCurrency,
+            onEnter = viewModel::onEnter,
+            cashier = CashierSettings(
+                isOn = isCashierMode,
+                // The owner already entered their passcode to open this page.
+                onToggle = if (isCashierMode) App.pinComponent::disableCashierMode else turnOnCashierMode,
+            ),
+            onOpenViewingKey = { navigation.slideFromRight(MerchantViewingKeyPage(wallet)) },
+            onSave = viewModel::onSave,
             onBack = navigation::removeLastOrNull,
         )
     }

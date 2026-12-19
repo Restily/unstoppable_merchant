@@ -1,7 +1,6 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
 import java.math.BigDecimal
-import java.math.MathContext
 import java.math.RoundingMode
 
 /** Conversion of a price into the ZEC the customer pays. */
@@ -26,8 +25,8 @@ object InvoiceAmount {
      */
     fun zatoshi(fiatAmount: BigDecimal, rate: BigDecimal): Long? {
         if (fiatAmount.signum() <= 0 || rate.signum() <= 0) return null
-        return fiatAmount.divide(rate, MathContext.DECIMAL64)
-            .setScale(PRICE_DECIMALS, RoundingMode.UP)
+        // Rounded up in one step: a quotient rounded to a precision first could drop the last cent.
+        return fiatAmount.divide(rate, PRICE_DECIMALS, RoundingMode.UP)
             .takeIf { it <= maxZec }
             ?.movePointRight(ZEC_DECIMALS)
             ?.longValueExact()

@@ -63,6 +63,22 @@ class InvoiceStatusTest {
     }
 
     @Test
+    fun `a large sale is paid only three blocks deep`() {
+        val paid = invoice.copy(
+            receivedZatoshi = 1_000_000,
+            confirmedZatoshi = 1_000_000,
+            minedHeight = 100,
+            requiredConfirmations = 3,
+        )
+
+        assertEquals(InvoiceStatus.Confirming(confirmations = 1, required = 3), status(paid, chainTip = 100))
+        assertEquals(InvoiceStatus.Confirming(confirmations = 2, required = 3), status(paid, chainTip = 101))
+        assertEquals(InvoiceStatus.Paid(confirmations = 3), status(paid, chainTip = 102))
+        // Until the chain tip is known, one block is all that can be told.
+        assertEquals(InvoiceStatus.Confirming(confirmations = 1, required = 3), status(paid, chainTip = null))
+    }
+
+    @Test
     fun `money that arrived is shown on a canceled or expired invoice`() {
         val paid = invoice.copy(
             canceledAt = NOW,

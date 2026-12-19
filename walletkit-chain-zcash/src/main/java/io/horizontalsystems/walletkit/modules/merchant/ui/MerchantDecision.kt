@@ -42,8 +42,13 @@ internal fun MerchantDecision(
     val canReturnDifference = InvoiceRefund.Scope.Overpayment in refunds
     val canReturnAll = InvoiceRefund.Scope.Everything in refunds && (isUnderpaid || isLate)
 
-    val texts = messages(status, isLate, canReturnDifference) +
-        listOfNotNull(stringResource(R.string.Merchant_RefundByOwner).takeIf { isRefundForOwner })
+    // A code scanned before the tip was chosen still asks for the price alone.
+    val isTipMissing = status is InvoiceStatus.Underpaid && invoice.record.tipZatoshi > 0 &&
+        status.missingZatoshi == invoice.record.tipZatoshi
+    val texts = messages(status, isLate, canReturnDifference) + listOfNotNull(
+        stringResource(R.string.Merchant_TipNotPaid).takeIf { isTipMissing },
+        stringResource(R.string.Merchant_RefundByOwner).takeIf { isRefundForOwner },
+    )
     if (texts.isEmpty()) return
 
     Column(

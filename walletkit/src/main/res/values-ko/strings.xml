@@ -2076,4 +2076,15 @@
     <string name="CashierMode_PinRequired">먼저 지갑 암호를 설정하세요. 계산원 모드는 돈이 나갈 수 있을 때마다 이 암호를 묻습니다.</string>
     <string name="CashierMode_TurnOn">계산원 모드</string>
     <string name="CashierMode_TurnOff">계산원 모드 끄기</string>
+    <string name="Merchant_ManualRateTooFar">직접 입력한 환율은 시장 환율(%2$s)과 최대 %1$d%%까지만 다를 수 있습니다.</string>
+    <string name="Merchant_ManualRateUnchecked">이 환율을 비교할 시장 환율이 없습니다. 정확한지 확인하세요. 고객은 이 환율로 결제합니다.</string>
+    <string name="Merchant_ManualRateMark">수동 환율</string>
+    <string name="Merchant_TipNotPaid">정확히 팁만큼 부족합니다. 고객이 팁을 고르기 전에 코드를 스캔했을 수 있습니다. 가격대로 판매를 마치려면 수락하세요.</string>
+    <string name="Merchant_Settings">판매자 설정</string>
+    <string name="Merchant_DefaultCurrency">새 판매의 통화</string>
+    <string name="Merchant_Protection">큰 판매</string>
+    <string name="Merchant_ProtectionInfo">블록 하나에 담긴 결제는 아직 취소될 수 있습니다. 이 금액 이상의 판매는 블록 %1$d개 후(약 4분) 결제 완료로 보며, 더 작은 판매는 블록 하나 후입니다.</string>
+    <string name="Merchant_ProtectionHint">최소 금액, %1$s</string>
+    <string name="Merchant_Status_Confirming">확인 중</string>
+    <string name="Merchant_ConfirmingInfo">블록 %1$d/%2$d. 큰 판매는 결제가 블록 %2$d개 깊이가 되면 결제 완료로 봅니다.</string>
 </resources>

@@ -2069,4 +2069,15 @@
     <string name="CashierMode_PinRequired">ابتدا برای کیف پول رمز بگذارید: حالت صندوقدار هر بار که ممکن است پول خارج شود آن را می‌پرسد.</string>
     <string name="CashierMode_TurnOn">حالت صندوقدار</string>
     <string name="CashierMode_TurnOff">خاموش کردن حالت صندوقدار</string>
+    <string name="Merchant_ManualRateTooFar">نرخ واردشده حداکثر %1$d%% می‌تواند با نرخ بازار (%2$s) فرق داشته باشد.</string>
+    <string name="Merchant_ManualRateUnchecked">نرخ بازاری برای بررسی این نرخ وجود ندارد. مطمئن شوید درست است: مشتری با این نرخ پرداخت می‌کند.</string>
+    <string name="Merchant_ManualRateMark">نرخ دستی</string>
+    <string name="Merchant_TipNotPaid">دقیقاً انعام کم است: شاید مشتری کد را پیش از انتخاب انعام اسکن کرده باشد. برای بستن فروش با همان قیمت، بپذیرید.</string>
+    <string name="Merchant_Settings">تنظیمات فروشنده</string>
+    <string name="Merchant_DefaultCurrency">ارز فروش جدید</string>
+    <string name="Merchant_Protection">فروش‌های بزرگ</string>
+    <string name="Merchant_ProtectionInfo">پرداختی که در یک بلوک است هنوز ممکن است لغو شود. فروش از این مبالغ پس از %1$d بلوک، حدود ۴ دقیقه، پرداخت‌شده حساب می‌شود؛ فروش کوچک‌تر پس از یک بلوک.</string>
+    <string name="Merchant_ProtectionHint">از، %1$s</string>
+    <string name="Merchant_Status_Confirming">در حال تأیید</string>
+    <string name="Merchant_ConfirmingInfo">بلوک %1$d از %2$d. فروش بزرگ وقتی پرداخت‌شده حساب می‌شود که پرداختش %2$d بلوک عمق داشته باشد.</string>
 </resources>

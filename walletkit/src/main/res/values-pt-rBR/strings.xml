@@ -2086,4 +2086,15 @@
     <string name="CashierMode_PinRequired">Defina primeiro um código para a carteira: o modo caixa o pede sempre que o dinheiro puder sair.</string>
     <string name="CashierMode_TurnOn">Modo caixa</string>
     <string name="CashierMode_TurnOff">Desativar modo caixa</string>
+    <string name="Merchant_ManualRateTooFar">Uma cotação digitada pode diferir da cotação de mercado (%2$s) em no máximo %1$d%%.</string>
+    <string name="Merchant_ManualRateUnchecked">Não há cotação de mercado para conferir esta. Confira se está certa: o cliente paga por ela.</string>
+    <string name="Merchant_ManualRateMark">Cotação manual</string>
+    <string name="Merchant_TipNotPaid">Falta exatamente a gorjeta: talvez o cliente tenha lido o código antes de escolhê-la. Aceite para fechar a venda pelo preço.</string>
+    <string name="Merchant_Settings">Ajustes do lojista</string>
+    <string name="Merchant_DefaultCurrency">Moeda de uma nova venda</string>
+    <string name="Merchant_Protection">Vendas grandes</string>
+    <string name="Merchant_ProtectionInfo">Um pagamento em um só bloco ainda pode ser desfeito. Uma venda a partir destes valores conta como paga após %1$d blocos, cerca de 4 minutos; uma menor, após um bloco.</string>
+    <string name="Merchant_ProtectionHint">A partir de, %1$s</string>
+    <string name="Merchant_Status_Confirming">Confirmando</string>
+    <string name="Merchant_ConfirmingInfo">Bloco %1$d de %2$d. Uma venda grande conta como paga quando o pagamento tem %2$d blocos.</string>
 </resources>

@@ -71,7 +71,7 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
     KeepScreenOn()
 
     val invoice = uiState.invoice
-    val refund = rememberRefund(invoice?.replyAddress, actions.onRefund)
+    val refund = rememberRefund(actions.onRefund)
     HSScaffold(
         title = merchantTitle(stringResource(R.string.Merchant_Invoice)),
         onBack = actions.onBack,
@@ -182,7 +182,8 @@ private fun PaymentRequest(request: String) {
 private fun StatusIcon(status: InvoiceStatus) {
     val icon = when (status) {
         is InvoiceStatus.Paid -> R.drawable.done_e_filled_24
-        InvoiceStatus.Seen -> R.drawable.radar_24
+        InvoiceStatus.Seen,
+        is InvoiceStatus.Confirming -> R.drawable.radar_24
         InvoiceStatus.Refunded -> R.drawable.back_e_filled_24
         InvoiceStatus.Canceled -> R.drawable.close_e_filled_24
         else -> R.drawable.clock_filled_24
@@ -217,6 +218,11 @@ private fun Status(status: InvoiceStatus) {
             }
             is InvoiceStatus.Underpaid -> stringResource(R.string.Merchant_Missing, formatZec(status.missingZatoshi))
             InvoiceStatus.Seen -> stringResource(R.string.Merchant_SeenInfo)
+            is InvoiceStatus.Confirming -> stringResource(
+                R.string.Merchant_ConfirmingInfo,
+                status.confirmations,
+                status.required,
+            )
             is InvoiceStatus.Paid -> stringResource(R.string.Merchant_Confirmations, status.confirmations.toString())
             InvoiceStatus.Expired -> stringResource(R.string.Merchant_ExpiredInfo)
             InvoiceStatus.Refunded,
@@ -312,12 +318,12 @@ private fun BottomButtons(status: InvoiceStatus, onCancel: () -> Unit, onNewSale
 }
 
 /**
- * Starts a refund with the camera on the customer's receive code, unless they left their address
- * in the memo. A canceled scan still goes on, to paste the address instead.
+ * Starts a refund with the camera on the customer's receive code. The address comes only from the
+ * customer: a memo can be written by anyone who saw the invoice's code. A canceled scan still goes
+ * on, to paste the address instead.
  */
 @Composable
 private fun rememberRefund(
-    replyAddress: String?,
     onRefund: (InvoiceRefund.Scope, String?) -> Unit,
 ): (InvoiceRefund.Scope) -> Unit {
     val context = LocalContext.current
@@ -331,12 +337,8 @@ private fun rememberRefund(
         onRefund(scope, scanned)
     }
     return { scope ->
-        if (replyAddress != null) {
-            onRefund(scope, null)
-        } else {
-            scanning = scope
-            scanner.launch(QRScannerActivity.getScanQrIntent(context, showPasteButton = true))
-        }
+        scanning = scope
+        scanner.launch(QRScannerActivity.getScanQrIntent(context, showPasteButton = true))
     }
 }
 

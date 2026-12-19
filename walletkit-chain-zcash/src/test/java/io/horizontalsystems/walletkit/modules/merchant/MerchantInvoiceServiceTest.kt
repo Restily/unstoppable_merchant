@@ -138,19 +138,6 @@ class MerchantInvoiceServiceTest {
     }
 
     @Test
-    fun `the address the customer left for a refund comes with the invoice`() = runBlocking {
-        val id = create()
-        val reply = "u1" + "q".repeat(100)
-        wallet.payments.value = listOf(
-            payment("tx", addresses = setOf(record(id).address!!.value), memo = "Thanks! Reply-To: $reply")
-        )
-
-        val invoice = withTimeout(5_000) { service.invoice(id).first { it?.replyAddress != null } }
-
-        assertEquals(reply, invoice!!.replyAddress)
-    }
-
-    @Test
     fun `a tip is added to what the customer is asked for until they pay`() = runBlocking {
         val id = create()
 
@@ -259,6 +246,7 @@ class MerchantInvoiceServiceTest {
             firstPaymentAt: Long?,
             minedHeight: Long?,
             txIds: String,
+            paymentsSeenAt: String,
         ) = change(id) {
             it.copy(
                 receivedZatoshi = receivedZatoshi,
@@ -266,6 +254,7 @@ class MerchantInvoiceServiceTest {
                 firstPaymentAt = firstPaymentAt,
                 minedHeight = minedHeight,
                 txIds = txIds,
+                paymentsSeenAt = paymentsSeenAt,
             )
         }
 

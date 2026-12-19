@@ -22,7 +22,8 @@ A cash register for shielded ZEC inside the wallet. It is opened from the Zcash 
 - A bill can be split equally among up to 10 people, each paying an invoice of their own.
 - The customer can add a tip of 5% or 10% before paying. Tips are kept apart from the price.
 - Sales by period with totals, exported as CSV.
-- A key icon shows the wallet's viewing key for the accountant: it sees every payment but cannot spend.
+- Merchant Settings, behind the wallet's passcode, set the currency a new sale starts in and the prices from which a sale waits for three blocks.
+- Merchant Settings also show the wallet's viewing key for the accountant, behind the wallet's passcode and out of screenshots: it sees every payment but cannot spend. A copied key is marked sensitive and cleared from the clipboard after a while.
 
 **Build and try it**
 
@@ -35,11 +36,11 @@ Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testne
 
 **Cashier mode**
 
-The owner taps the lock icon in Merchant Mode, enters their passcode and sets a cashier passcode. From then on:
+The owner opens Merchant Settings (the gear icon, behind their passcode), taps Cashier Mode and sets a cashier passcode. From then on:
 
 - The cashier unlocks the app with their passcode and always lands on the new sale screen of the active account's Zcash wallet; whatever the owner left open above it is closed. The owner also lands in Merchant Mode until they turn cashier mode off, but keeps the pages they had open.
 - The cashier creates invoices, splits bills, lets customers tip and sees sales paid. An invoice that was open when the phone locked is still in the sales list.
-- Leaving Merchant Mode, cancelling an invoice, accepting an underpayment, exporting sales, the viewing key and turning cashier mode off ask for the owner's passcode.
+- Leaving Merchant Mode, switching to a rate typed by hand, cancelling an invoice, accepting an underpayment, exporting sales and Merchant Settings (with the viewing key and turning cashier mode off) ask for the owner's passcode. A typed rate stays within 10% of the market rate whoever types it.
 - A refund starts with the cashier: "Return the Difference" scans the customer's code. The send screen opens filled in, and its Send button asks for the owner's passcode, so the owner checks the address and the amount they approve. While cashier mode is on, every send asks for it, and the owner's contacts and recent addresses are not shown.
 - Fingerprint and face unlock are off while cashier mode is on: any finger enrolled on the phone would count as the owner's.
 - Links that would open a send screen are ignored while cashier mode is on. WalletConnect requests wait and show once cashier mode is off.
@@ -57,7 +58,7 @@ The spending key stays on the phone; the owner's passcode is what keeps it from 
 
 The wallet's viewing key and the wallet's Duress Mode together give a waiter a passcode of their own that takes payments and cannot send any:
 
-1. Open Merchant Mode in the main wallet, tap the key icon and copy the viewing key.
+1. Open Merchant Mode in the main wallet, then Merchant Settings, and copy the viewing key.
 2. Add it as a watch wallet: Manage Wallets, Watch Wallet, paste the Zcash UFVK.
 3. In the security settings turn on Duress Mode, set the waiter's passcode and select only that watch wallet.
 
@@ -82,9 +83,11 @@ With their passcode the waiter sees only the watch wallet: they create invoices 
 
 - Merchant Mode never spends by itself: a refund is confirmed by the merchant on the send screen.
 - Nothing runs in the background. Payments are matched while a Merchant Mode screen is open, and on the next opening for those that came while it was closed.
-- A payment counts as paid at one confirmation. A block reorganization that removes a confirmed payment is not detected.
-- A shielded payment does not show its sender, so a refund needs the customer's address, from the memo or scanned at the counter.
-- A transaction that names several invoices counts for none of them, since the wallet knows only its total.
+- A sale counts as paid at one confirmation, and from about 50 US dollars (₸25 000, €50; the owner changes this in Merchant Settings) only at three, about four minutes: a payment one block deep can still be undone by a reorganization of the chain. A reorganization deeper than that is not detected.
+- A shielded payment does not show its sender, so a refund needs the customer's address. It is only ever scanned off the customer's phone at the counter (or pasted): never taken from a memo, which anyone who saw the invoice's code could write.
+- A transaction that names several invoices counts for none of them, since the wallet knows only its total. It is still in the wallet's own history. When one person pays a whole split bill to one part's code, that part shows as overpaid by the others' shares.
+- The time to pay and "paid late" go by the phone's clock (the block's time for a payment first seen in a block). A phone with a wrong clock gets these wrong.
+- A refund counts as sent from the moment the wallet lists it, before it is in a block; if it expires unmined, it is due again. Two refund screens opened one after the other, before either is sent, offer the same amount.
 - The viewing key shows outgoing payments too, and it cannot be revoked once given.
 - Prices are those of mainnet ZEC, also on testnet. The KZT rate comes from the National Bank of Kazakhstan through USD.
 - The refund receipt is in English.

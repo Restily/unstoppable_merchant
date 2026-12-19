@@ -12,13 +12,16 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** The last [days] calendar days with today among them, or everything. */
+/**
+ * The last [days] calendar days with today among them, or everything. A sale belongs to the day
+ * it was first paid, or the day it was made while nothing has come.
+ */
 enum class SalesPeriod(val days: Int?) {
     Today(1), Week(7), Month(30), All(null);
 
     fun filter(invoices: List<MerchantInvoice>, now: Long, zone: ZoneId): List<MerchantInvoice> {
         val start = start(now, zone) ?: return invoices
-        return invoices.filter { it.record.createdAt >= start }
+        return invoices.filter { (it.record.firstPaymentAt ?: it.record.createdAt) >= start }
     }
 
     private fun start(now: Long, zone: ZoneId): Long? {
