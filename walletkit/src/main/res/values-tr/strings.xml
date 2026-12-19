@@ -2071,4 +2071,7 @@
     <string name="Merchant_Tip">Bahşiş</string>
     <string name="Merchant_TipIncluded">Bahşiş dahil: %s</string>
     <string name="Merchant_Tips">Bahşişler: %s</string>
+    <string name="Merchant_PaymentReceived">Ödeme alındı</string>
+    <string name="Merchant_PaymentReceivedText">INV-%2$s için %1$s</string>
+    <string name="Merchant_PaymentsChannel">Satıcı modu ödemeleri</string>
 </resources>

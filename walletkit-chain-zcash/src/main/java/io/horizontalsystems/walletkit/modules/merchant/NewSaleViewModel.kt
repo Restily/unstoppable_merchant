@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
 import androidx.lifecycle.viewModelScope
+import io.horizontalsystems.walletkit.core.BackgroundManagerState
 import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
@@ -11,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
@@ -18,10 +20,17 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.math.BigDecimal
 
+/**
+ * @param appStates whether the app is on screen or in the background.
+ * @param onPaid called once for each sale that becomes paid while Merchant Mode is open, which
+ * it is for as long as this screen is on the back stack.
+ */
 class NewSaleViewModel(
     private val service: MerchantInvoiceService,
     private val rateRepository: MerchantRateRepository,
     private val localStorage: ILocalStorage,
+    appStates: Flow<BackgroundManagerState>,
+    onPaid: (MerchantInvoice, isAppOpen: Boolean) -> Unit,
 ) : ViewModelUiState<NewSaleUiState>() {
 
     private var currency = MerchantCurrency.of(localStorage.merchantCurrencyCode) ?: MerchantCurrency.KZT
@@ -34,8 +43,18 @@ class NewSaleViewModel(
     private var parts = 1
     private var created: CreatedSale? = null
     private var ratesJob: Job? = null
+    private var isAppOpen = true
 
     init {
+        viewModelScope.launch {
+            appStates.collect { isAppOpen = it == BackgroundManagerState.EnterForeground }
+        }
+        viewModelScope.launch {
+            val watcher = PaidInvoiceWatcher()
+            service.invoices.flowOn(Dispatchers.IO).collect { invoices ->
+                watcher.newlyPaid(invoices).forEach { onPaid(it, isAppOpen) }
+            }
+        }
         viewModelScope.launch {
             service.isReady.collect {
                 isWalletReady = it

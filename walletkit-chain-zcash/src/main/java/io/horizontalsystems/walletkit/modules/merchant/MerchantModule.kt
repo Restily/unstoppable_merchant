@@ -16,6 +16,7 @@ object MerchantModule {
 
     // Shared by the screens, so that the bank is not asked again for each sale.
     private val kztRateSource by lazy { KztRateSource() }
+    private val paymentAlert by lazy { MerchantPaymentAlert(App.instance) }
 
     private fun service(wallet: Wallet) = MerchantInvoiceService(
         accountId = wallet.account.id,
@@ -33,6 +34,8 @@ object MerchantModule {
             service = service(wallet),
             rateRepository = MerchantRateRepository(App.marketKit, kztRateSource),
             localStorage = App.localStorage,
+            appStates = App.backgroundManager.stateFlow,
+            onPaid = paymentAlert::announce,
         ) as T
     }
 

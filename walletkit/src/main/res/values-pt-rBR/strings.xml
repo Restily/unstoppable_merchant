@@ -2075,4 +2075,7 @@
     <string name="Merchant_Tip">Gorjeta</string>
     <string name="Merchant_TipIncluded">Gorjeta incluída: %s</string>
     <string name="Merchant_Tips">Gorjetas: %s</string>
+    <string name="Merchant_PaymentReceived">Pagamento recebido</string>
+    <string name="Merchant_PaymentReceivedText">%1$s por INV-%2$s</string>
+    <string name="Merchant_PaymentsChannel">Pagamentos do modo lojista</string>
 </resources>

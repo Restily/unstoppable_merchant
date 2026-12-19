@@ -2075,4 +2075,7 @@
     <string name="Merchant_Tip">Trinkgeld</string>
     <string name="Merchant_TipIncluded">Inklusive Trinkgeld: %s</string>
     <string name="Merchant_Tips">Trinkgeld: %s</string>
+    <string name="Merchant_PaymentReceived">Zahlung erhalten</string>
+    <string name="Merchant_PaymentReceivedText">%1$s für INV-%2$s</string>
+    <string name="Merchant_PaymentsChannel">Zahlungen im Händlermodus</string>
 </resources>

@@ -2065,4 +2065,7 @@
     <string name="Merchant_Tip">팁</string>
     <string name="Merchant_TipIncluded">팁 포함: %s</string>
     <string name="Merchant_Tips">팁: %s</string>
+    <string name="Merchant_PaymentReceived">결제 수신</string>
+    <string name="Merchant_PaymentReceivedText">INV-%2$s 결제 %1$s</string>
+    <string name="Merchant_PaymentsChannel">판매자 모드 결제</string>
 </resources>

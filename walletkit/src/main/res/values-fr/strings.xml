@@ -2072,4 +2072,7 @@
     <string name="Merchant_Tip">Pourboire</string>
     <string name="Merchant_TipIncluded">Pourboire inclus : %s</string>
     <string name="Merchant_Tips">Pourboires : %s</string>
+    <string name="Merchant_PaymentReceived">Paiement reçu</string>
+    <string name="Merchant_PaymentReceivedText">%1$s pour INV-%2$s</string>
+    <string name="Merchant_PaymentsChannel">Paiements du mode marchand</string>
 </resources>

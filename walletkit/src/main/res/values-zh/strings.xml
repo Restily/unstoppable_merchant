@@ -2069,4 +2069,7 @@
     <string name="Merchant_Tip">小费</string>
     <string name="Merchant_TipIncluded">含小费：%s</string>
     <string name="Merchant_Tips">小费：%s</string>
+    <string name="Merchant_PaymentReceived">已收到付款</string>
+    <string name="Merchant_PaymentReceivedText">INV-%2$s：%1$s</string>
+    <string name="Merchant_PaymentsChannel">商家模式付款</string>
 </resources>

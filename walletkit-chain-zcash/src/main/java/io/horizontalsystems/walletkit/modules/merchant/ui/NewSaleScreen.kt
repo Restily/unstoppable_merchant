@@ -1,5 +1,9 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +41,7 @@ import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.modules.merchant.CreatedSale
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceSplit
+import io.horizontalsystems.walletkit.modules.merchant.MerchantPaymentAlert
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleUiState
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleViewModel
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
@@ -60,6 +66,8 @@ internal fun NewSaleScreen(
     onBack: () -> Unit,
 ) {
     val uiState = viewModel.uiState
+
+    AskToNotify()
 
     val openSale by rememberUpdatedState(onOpenSale)
     LaunchedEffect(uiState.created) {
@@ -136,6 +144,18 @@ private fun SaleInputs(
             singleLine = true,
             textFieldModifier = Modifier.testTag(TestTags.MERCHANT_NOTE),
         )
+    }
+}
+
+// From Android 13 the cashier allows notifications, which say that a sale is paid while the
+// app is in the background. The system shows its question twice at most.
+@Composable
+private fun AskToNotify() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (!MerchantPaymentAlert.canNotify(context)) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }
 
