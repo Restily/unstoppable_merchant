@@ -1,7 +1,7 @@
 package io.horizontalsystems.walletkit.chain.zcash
 
 import cash.z.ecc.android.sdk.internal.jni.RustBackend
-import cash.z.ecc.android.sdk.model.ZcashNetwork
+import io.horizontalsystems.walletkit.core.adapters.zcash.walletZcashNetwork
 import io.horizontalsystems.walletkit.modules.send.address.AddressValidationError
 import io.horizontalsystems.walletkit.modules.send.address.EnterAddressValidator
 import io.horizontalsystems.walletkit.core.App
@@ -90,7 +90,7 @@ internal object ZcashStaticAddressValidator {
                 dataDbFile = File(dummyDir, "data.db"),
                 saplingSpendFile = File(dummyDir, "spend.params"),
                 saplingOutputFile = File(dummyDir, "output.params"),
-                zcashNetworkId = ZcashNetwork.Mainnet.id,
+                zcashNetworkId = walletZcashNetwork.id,
             ).also { backend = it }
         }
     }

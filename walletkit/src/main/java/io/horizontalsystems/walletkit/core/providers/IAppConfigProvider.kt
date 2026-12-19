@@ -78,6 +78,13 @@ interface IAppConfigProvider {
         get() = false
 
     /**
+     * Build whose Zcash wallet runs on testnet, where coins have no value. It is a separate app:
+     * a wallet database and its addresses belong to one network.
+     */
+    val zcashTestnet: Boolean
+        get() = false
+
+    /**
      * Whether a token that shows up in the account's history (a received transfer, a swap
      * output, a discovered token account) gets a wallet enabled for it automatically. An app
      * that works with a fixed token set turns this off; its wallets then come only from the

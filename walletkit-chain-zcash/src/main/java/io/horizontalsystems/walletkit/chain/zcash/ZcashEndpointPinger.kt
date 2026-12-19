@@ -7,6 +7,7 @@ import co.electriccoin.lightwallet.client.LightWalletClient
 import co.electriccoin.lightwallet.client.model.LightWalletEndpoint
 import co.electriccoin.lightwallet.client.model.LightWalletEndpointInfoUnsafe
 import co.electriccoin.lightwallet.client.model.Response
+import io.horizontalsystems.walletkit.core.adapters.zcash.walletZcashNetwork
 import io.horizontalsystems.walletkit.core.managers.ZcashLightWalletEndpointManager.EndpointPingResult
 import io.horizontalsystems.walletkit.core.managers.ZcashLightWalletEndpointManager.EndpointPingResult.Status
 import kotlinx.coroutines.CancellationException
@@ -32,8 +33,6 @@ import kotlin.time.measureTime
 object ZcashEndpointPinger {
 
     private const val TAG = "ZcashEndpointPinger"
-
-    private val NETWORK = ZcashNetwork.Mainnet
 
     private val REQUEST_TIMEOUT = 5.seconds
 
@@ -89,12 +88,13 @@ object ZcashEndpointPinger {
         saplingActivationHeight: Long,
         blockHeight: Long,
         estimatedHeight: Long,
+        network: ZcashNetwork = ZcashNetwork.Mainnet,
     ): Verdict? = when {
         !chainMatches ->
             Verdict(Probe.Unreachable, "serves another chain")
 
-        saplingActivationHeight != NETWORK.saplingActivationHeight.value ->
-            Verdict(Probe.Unreachable, "sapling activation height is not mainnet's")
+        saplingActivationHeight != network.saplingActivationHeight.value ->
+            Verdict(Probe.Unreachable, "sapling activation height is not ${network.networkName}'s")
 
         estimatedHeight >= blockHeight + SYNCED_THRESHOLD_BLOCKS ->
             Verdict(Probe.NotSynced, "still catching up with the chain")
@@ -147,11 +147,13 @@ object ZcashEndpointPinger {
             }
             val info = serverInfo ?: return Probe.Unreachable
 
+            val network = walletZcashNetwork
             val verdict = serverInfoVerdict(
-                chainMatches = info.matchingNetwork(NETWORK.networkName),
+                chainMatches = info.matchingNetwork(network.networkName),
                 saplingActivationHeight = info.saplingActivationHeightUnsafe.value,
                 blockHeight = info.blockHeightUnsafe.value,
                 estimatedHeight = info.estimatedHeight,
+                network = network,
             )
             if (verdict != null) {
                 Log.w(

@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.chain.zcash
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.chain.SendChainSettings
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionData
@@ -27,7 +28,10 @@ import kotlinx.coroutines.runBlocking
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.address.IAddressHandler
 import io.horizontalsystems.walletkit.modules.blockchainsettings.BlockchainSettingsModule
+import io.horizontalsystems.walletkit.modules.merchant.NewSalePage
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantModeCell
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.AbstractSendTransactionService
+import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionServiceZcash
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
 import io.horizontalsystems.walletkit.modules.receive.ReceivePage
@@ -41,7 +45,7 @@ import io.horizontalsystems.walletkit.core.chain.SendMemoSupport
 import io.horizontalsystems.walletkit.modules.memo.MemoVisibility
 import co.electriccoin.lightwallet.client.model.LightWalletEndpoint
 import cash.z.ecc.android.sdk.model.UnifiedFullViewingKey
-import cash.z.ecc.android.sdk.model.ZcashNetwork
+import io.horizontalsystems.walletkit.core.adapters.zcash.walletZcashNetwork
 import cash.z.ecc.android.sdk.tool.DerivationTool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -199,6 +203,12 @@ class ZcashChainPlugin(
 
     override fun clearAccountData(accountId: String) {
         ZcashAdapter.clear(accountId)
+        App.appDatabase.merchantInvoiceDao().deleteByAccount(accountId)
+    }
+
+    @Composable
+    override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
+        MerchantModeCell(onClick = { navigation.slideFromRight(NewSalePage(wallet)) })
     }
 
     override suspend fun prepareRescan(wallet: Wallet) {
@@ -234,7 +244,7 @@ class ZcashChainPlugin(
             // Same account the adapter syncs: the seed's first ZIP 32 account.
             is AccountType.Mnemonic -> runBlocking(Dispatchers.IO) {
                 DerivationTool.getInstance()
-                    .deriveUnifiedFullViewingKeys(type.seed, ZcashNetwork.Mainnet, numberOfAccounts = 1)
+                    .deriveUnifiedFullViewingKeys(type.seed, walletZcashNetwork, numberOfAccounts = 1)
                     .first().encoding
             }
             else -> null
@@ -252,7 +262,7 @@ class ZcashChainPlugin(
 
     override suspend fun isWatchViewingKey(input: String): Boolean =
         DerivationTool.getInstance()
-            .describeUnifiedFullViewingKey(UnifiedFullViewingKey(input), ZcashNetwork.Mainnet) != null
+            .describeUnifiedFullViewingKey(UnifiedFullViewingKey(input), walletZcashNetwork) != null
 
     override suspend fun estimateBlockDate(height: Long): Date? =
         ZcashAdapter.estimateBirthdayDate(context(), height)
@@ -338,7 +348,7 @@ class ZcashChainPlugin(
     override suspend fun ownWalletAddress(account: Account, token: Token): String =
         when (val type = account.type) {
             is AccountType.ZcashViewingKey ->
-                DerivationTool.getInstance().deriveUnifiedAddress(type.ufvk, ZcashNetwork.Mainnet)
+                DerivationTool.getInstance().deriveUnifiedAddress(type.ufvk, walletZcashNetwork)
 
             else -> unifiedAddress(account)
         }

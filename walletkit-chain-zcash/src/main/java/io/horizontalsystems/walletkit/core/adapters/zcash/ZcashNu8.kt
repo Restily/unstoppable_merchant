@@ -1,11 +1,10 @@
 package io.horizontalsystems.walletkit.core.adapters.zcash
 
 import cash.z.ecc.android.sdk.internal.jni.RustBackend
-import cash.z.ecc.android.sdk.model.ZcashNetwork
 import cash.z.ecc.android.sdk.type.AddressType
 
 // NU8 on the wallet's side. The Zcash SDK build the wallet ships carries the activation height
-// of ZIP 280 itself (block 3,685,000 on mainnet), so the wallet sets nothing: it only asks the
+// of ZIP 280 itself (block 3,685,000 on mainnet, 4,726,000 on testnet), so the wallet sets nothing: it only asks the
 // SDK which rules a block falls under.
 internal object ZcashNu8 {
     const val BRANCH_ID = 0x42e13092L
@@ -13,7 +12,7 @@ internal object ZcashNu8 {
     /** Whether a transaction built after block [latestHeight] is signed for NU8. */
     suspend fun isActiveAfter(latestHeight: Long): Boolean {
         RustBackend.loadLibrary()
-        return RustBackend.nu8BranchForHeight(ZcashNetwork.Mainnet.id, latestHeight + 1) == BRANCH_ID
+        return RustBackend.nu8BranchForHeight(walletZcashNetwork.id, latestHeight + 1) == BRANCH_ID
     }
 
     /**

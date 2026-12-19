@@ -15,6 +15,7 @@ class ZcashLightWalletEndpointManager(
     private val blockchainSettingsStorage: BlockchainSettingsStorage,
     private val endpointStorage: ZcashEndpointStorage,
     private val marketKitWrapper: MarketKitWrapper,
+    testnet: Boolean = false,
 ) {
     private val _currentEndpointUpdatedFlow = MutableSharedFlow<String>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val currentEndpointUpdatedFlow = _currentEndpointUpdatedFlow.asSharedFlow()
@@ -22,7 +23,9 @@ class ZcashLightWalletEndpointManager(
     private val _endpointsUpdatedFlow = MutableSharedFlow<String>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val endpointsUpdatedFlow = _endpointsUpdatedFlow.asSharedFlow()
 
-    val defaultEndpointsInitial = listOf(
+    val defaultEndpointsInitial = if (testnet) testnetEndpoints else mainnetEndpoints
+
+    private val mainnetEndpoints get() = listOf(
         ZcashEndpoint("https://zec.rocks:443", "zec.rocks"),
         ZcashEndpoint("https://na.zec.rocks:443", "na.zec.rocks"),
         ZcashEndpoint("https://sa.zec.rocks:443", "sa.zec.rocks"),
@@ -30,6 +33,10 @@ class ZcashLightWalletEndpointManager(
         ZcashEndpoint("https://ap.zec.rocks:443", "ap.zec.rocks"),
         ZcashEndpoint("https://us.zec.stardust.rest:443", "us.zec.stardust.rest"),
         ZcashEndpoint("https://eu.zec.stardust.rest:443", "eu.zec.stardust.rest"),
+    )
+
+    private val testnetEndpoints get() = listOf(
+        ZcashEndpoint("https://testnet.zec.rocks:443", "testnet.zec.rocks"),
     )
 
     val defaultEndpoints: List<ZcashEndpoint> get() = defaultEndpointsInitial

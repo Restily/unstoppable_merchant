@@ -94,6 +94,14 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
 
         val parameters = parseQueryParameters(query)
 
+        if (scheme == BlockchainType.Zcash.uriScheme) {
+            if (!isPayableZip321(parameters.keys)) return AddressUriResult.WrongUri
+            // ZIP 321 lets the address stand among the parameters: zcash:?address=...
+            if (rawPath.isEmpty()) {
+                rawPath = parameters["address"] ?: return AddressUriResult.WrongUri
+            }
+        }
+
         // amounts stay in the units the uri declared them in (`value` = base units);
         // conversion to a readable amount happens where the token is known
         for (parameter in parameters) {
@@ -138,6 +146,12 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         return AddressUriResult.Uri(parsedUri)
     }
 
+    // Sending handles one recipient. A request for several (address.1, amount.1) must not be
+    // paid in part as if it were whole, and ZIP 321 says to refuse a request that has a
+    // required parameter (req-) the wallet does not know.
+    private fun isPayableZip321(names: Set<String>): Boolean =
+        names.none { it.startsWith("req-") || zip321IndexRegex.containsMatchIn(it) }
+
     private fun isEvmAddress(address: String): Boolean {
         return evmAddressRegex.matches(address)
     }
@@ -180,6 +194,7 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
     }
 
     companion object {
+        private val zip321IndexRegex = Regex("""\.\d+$""")
         private val evmAddressRegex = Regex("^0x[0-9a-fA-F]{40}$")
 
         fun hasUriPrefix(text: String): Boolean {

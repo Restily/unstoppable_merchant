@@ -96,7 +96,7 @@ class ZcashAdapter(
     private val existingWallet = localStorage.zcashAccountIds.contains(wallet.account.id)
     private val confirmationsThreshold = 10
     private val decimalCount = 8
-    private val network: ZcashNetwork = ZcashNetwork.Mainnet
+    private val network: ZcashNetwork = walletZcashNetwork
     private val feeChangeHeight: Long = 1_077_550
     private val ironwoodActivationHeight: Long = when (network) {
         ZcashNetwork.Testnet -> 4_134_000
@@ -131,7 +131,12 @@ class ZcashAdapter(
 
     override val receiveAddressTransparent: String?
 
-    override val isMainNet: Boolean = true
+    override val isMainNet: Boolean = network == ZcashNetwork.Mainnet
+
+    /** The receiving side of the wallet that Merchant Mode works with. */
+    val invoiceAdapter: IZcashInvoiceAdapter by lazy {
+        ZcashInvoiceAdapter(synchronizer, zcashAccount, balanceAdapter = this, transactionsAdapter = this)
+    }
 
     private var currentSyncProgress: Float = 0f
     private var lastProcessorError: Throwable? = null
@@ -896,9 +901,9 @@ class ZcashAdapter(
         fun clear(accountId: String) {
             runBlocking {
                 val alias = getValidAliasFromAccountId(accountId)
-                SlipstreamSynchronizer.erase(App.instance, ZcashNetwork.Mainnet, alias)
+                SlipstreamSynchronizer.erase(App.instance, walletZcashNetwork, alias)
                 // Accounts created before the Slipstream migration still have a classic-engine database
-                Synchronizer.erase(App.instance, ZcashNetwork.Mainnet, alias)
+                Synchronizer.erase(App.instance, walletZcashNetwork, alias)
             }
         }
 
@@ -965,7 +970,7 @@ class ZcashAdapter(
                 ?: throw IllegalArgumentException("Unsupported account type for Zcash")
 
             val alias = getValidAliasFromAccountId(account.id)
-            val network = ZcashNetwork.Mainnet
+            val network = walletZcashNetwork
             val context = App.instance
             val existingWallet = App.localStorage.zcashAccountIds.contains(account.id)
             val restoreSettings = App.restoreSettingsManager.settings(account, BlockchainType.Zcash)
@@ -1016,7 +1021,7 @@ class ZcashAdapter(
             val blockHeight = SdkSynchronizer.estimateBirthdayHeight(
                 context = context,
                 date = Instant.fromEpochMilliseconds(date.time),
-                network = ZcashNetwork.Mainnet
+                network = walletZcashNetwork
             )
             return blockHeight.value
         }
@@ -1025,7 +1030,7 @@ class ZcashAdapter(
             val instant = SdkSynchronizer.estimateBirthdayDate(
                 context = context,
                 height = BlockHeight.new(height),
-                network = ZcashNetwork.Mainnet
+                network = walletZcashNetwork
             )
 
             Date(instant.toEpochMilliseconds())

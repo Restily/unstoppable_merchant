@@ -288,7 +288,7 @@ fun ReceiveAddressScreen(
 }
 
 @Composable
-private fun QrCodeImage(address: String) {
+fun QrCodeImage(address: String, modifier: Modifier = Modifier) {
     val logoPainter: Painter =
         adaptiveIconPainterResource(
             id = R.mipmap.launcher_main,
@@ -312,7 +312,7 @@ private fun QrCodeImage(address: String) {
         }
     Image(
         painter = qrcodePainter,
-        modifier = Modifier
+        modifier = modifier
             .padding(8.dp)
             .fillMaxSize(),
         contentScale = ContentScale.FillWidth,

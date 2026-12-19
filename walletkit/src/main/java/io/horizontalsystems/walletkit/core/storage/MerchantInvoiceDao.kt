@@ -1,0 +1,46 @@
+package io.horizontalsystems.walletkit.core.storage
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MerchantInvoiceDao {
+
+    @Insert
+    suspend fun insert(record: MerchantInvoiceRecord)
+
+    @Query("SELECT * FROM MerchantInvoiceRecord WHERE accountId = :accountId ORDER BY createdAt DESC")
+    fun observe(accountId: String): Flow<List<MerchantInvoiceRecord>>
+
+    // Only the columns a payment changes, so that a decision made meanwhile is not undone.
+    @Query(
+        "UPDATE MerchantInvoiceRecord SET receivedZatoshi = :receivedZatoshi, confirmedZatoshi = :confirmedZatoshi, " +
+            "firstPaymentAt = :firstPaymentAt, minedHeight = :minedHeight, txIds = :txIds WHERE id = :id"
+    )
+    suspend fun updatePayment(
+        id: String,
+        receivedZatoshi: Long,
+        confirmedZatoshi: Long,
+        firstPaymentAt: Long?,
+        minedHeight: Long?,
+        txIds: String,
+    )
+
+    @Query(
+        "UPDATE MerchantInvoiceRecord SET refundedZatoshi = :refundedZatoshi, refundFeeZatoshi = :refundFeeZatoshi, " +
+            "refundTxIds = :refundTxIds WHERE id = :id"
+    )
+    suspend fun updateRefund(id: String, refundedZatoshi: Long, refundFeeZatoshi: Long, refundTxIds: String)
+
+    @Query("UPDATE MerchantInvoiceRecord SET acceptedAt = :acceptedAt WHERE id = :id")
+    suspend fun accept(id: String, acceptedAt: Long)
+
+    @Query("UPDATE MerchantInvoiceRecord SET canceledAt = :canceledAt WHERE id = :id AND canceledAt IS NULL")
+    suspend fun cancel(id: String, canceledAt: Long)
+
+    @Query("DELETE FROM MerchantInvoiceRecord WHERE accountId = :accountId")
+    fun deleteByAccount(accountId: String)
+}

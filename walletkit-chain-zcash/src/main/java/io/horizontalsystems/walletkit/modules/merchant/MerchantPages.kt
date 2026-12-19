@@ -1,0 +1,106 @@
+package io.horizontalsystems.walletkit.modules.merchant
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.horizontalsystems.walletkit.entities.Wallet
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantRefundScreen
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSalesScreen
+import io.horizontalsystems.walletkit.modules.merchant.ui.NewSaleScreen
+import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
+import io.horizontalsystems.walletkit.modules.nav3.HSPage
+import io.horizontalsystems.walletkit.modules.send.v2.SendV2Page
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class NewSalePage(val wallet: Wallet) : HSPage() {
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<NewSaleViewModel>(factory = MerchantModule.NewSaleFactory(wallet))
+        NewSaleScreen(
+            viewModel = viewModel,
+            onOpenInvoice = { navigation.slideFromRight(MerchantInvoicePage(wallet, it)) },
+            onOpenSales = { navigation.slideFromRight(MerchantSalesPage(wallet)) },
+            onBack = navigation::removeLastOrNull,
+        )
+    }
+}
+
+@Serializable
+data class MerchantInvoicePage(val wallet: Wallet, val invoiceId: String) : HSPage() {
+
+    // Each invoice keeps its own view model.
+    override fun contentKey() = "MerchantInvoicePage-$invoiceId"
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<MerchantInvoiceViewModel>(
+            factory = MerchantModule.InvoiceFactory(wallet, invoiceId)
+        )
+        MerchantInvoiceScreen(
+            uiState = viewModel.uiState,
+            actions = MerchantInvoiceActions(
+                onCancel = viewModel::onCancel,
+                onAccept = viewModel::onAccept,
+                onRefund = { scope ->
+                    val address = viewModel.uiState.invoice?.replyAddress
+                    navigation.slideFromRight(MerchantRefundPage(wallet, invoiceId, scope, address))
+                },
+                onBack = navigation::removeLastOrNull,
+            ),
+        )
+    }
+}
+
+@Serializable
+data class MerchantSalesPage(val wallet: Wallet) : HSPage() {
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<MerchantSalesViewModel>(factory = MerchantModule.SalesFactory(wallet))
+        MerchantSalesScreen(
+            viewModel = viewModel,
+            onOpenInvoice = { navigation.slideFromRight(MerchantInvoicePage(wallet, it)) },
+            onBack = navigation::removeLastOrNull,
+        )
+    }
+}
+
+/**
+ * Asks where to send a refund and opens the wallet's send screen with it filled in.
+ *
+ * @param address the one the customer left in the memo, if any.
+ */
+@Serializable
+data class MerchantRefundPage(
+    val wallet: Wallet,
+    val invoiceId: String,
+    val scope: InvoiceRefund.Scope,
+    val address: String?,
+) : HSPage() {
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<MerchantRefundViewModel>(
+            factory = MerchantModule.RefundFactory(wallet, invoiceId, scope)
+        )
+        MerchantRefundScreen(
+            viewModel = viewModel,
+            navigation = navigation,
+            token = wallet.token,
+            initialAddress = address,
+            onReady = { prefill ->
+                navigation.slideFromRight(
+                    SendV2Page(
+                        wallet = wallet,
+                        // Back to the invoice once it is sent.
+                        sendEntryPointDestId = MerchantRefundPage::class,
+                        purpose = SendV2Page.Purpose.Transfer(prefill),
+                    )
+                )
+            },
+        )
+    }
+}

@@ -71,6 +71,7 @@ interface ILocalStorage {
     var chartIndicatorsEnabled: Boolean
     var amountInputType: AmountInputType?
     var baseCurrencyCode: String?
+    var merchantCurrencyCode: String?
     var authToken: String?
     val appId: String?
 

@@ -1,0 +1,80 @@
+package io.horizontalsystems.walletkit.modules.merchant
+
+import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
+
+/**
+ * Where a sale stands. What has arrived always wins over the clock and over a cancellation:
+ * money that came in must be shown, whatever happened to the invoice before it.
+ */
+sealed class InvoiceStatus {
+    /** Nothing has arrived, and the price still holds. */
+    data class Waiting(val secondsLeft: Long) : InvoiceStatus()
+
+    /** Less than the price has arrived. */
+    data class Underpaid(val missingZatoshi: Long) : InvoiceStatus()
+
+    /** The price has been sent, but a part of it is in no block yet and could still be dropped. */
+    data object Seen : InvoiceStatus()
+
+    /**
+     * The price is in the blockchain, or the part of it the merchant settled for.
+     *
+     * @param overpaidZatoshi what is above the price and was not sent back.
+     * @param forgivenZatoshi what is missing from the price, accepted by the merchant.
+     */
+    data class Paid(
+        val confirmations: Long,
+        val overpaidZatoshi: Long = 0,
+        val forgivenZatoshi: Long = 0,
+    ) : InvoiceStatus()
+
+    /** The customer was sent the money back, so the price is not covered any more. */
+    data object Refunded : InvoiceStatus()
+
+    data object Expired : InvoiceStatus()
+    data object Canceled : InvoiceStatus()
+
+    companion object {
+        fun of(invoice: MerchantInvoiceRecord, now: Long, chainTip: Long?): InvoiceStatus = when {
+            invoice.receivedZatoshi > 0 -> ofReceived(invoice, chainTip)
+            invoice.canceledAt != null -> Canceled
+            now >= invoice.expiresAt -> Expired
+            else -> Waiting(invoice.expiresAt - now)
+        }
+
+        private fun ofReceived(invoice: MerchantInvoiceRecord, chainTip: Long?): InvoiceStatus {
+            // The fee of a refund comes out of what is returned, so it is not missing from the price.
+            val missing = invoice.zatoshi - (invoice.receivedZatoshi - invoice.refundedZatoshi)
+            return when {
+                missing > 0 && invoice.refundedZatoshi > 0 && invoice.heldZatoshi <= InvoiceAmount.MIN_ZATOSHI -> Refunded
+                missing > 0 && invoice.acceptedAt == null -> Underpaid(missing)
+                invoice.confirmedZatoshi < minOf(invoice.zatoshi, invoice.receivedZatoshi) -> Seen
+                else -> Paid(
+                    confirmations = confirmations(invoice.minedHeight, chainTip),
+                    overpaidZatoshi = (-missing - invoice.refundFeeZatoshi).coerceAtLeast(0),
+                    forgivenZatoshi = missing.coerceAtLeast(0),
+                )
+            }
+        }
+
+        // A block that holds the payment is one confirmation, even before the tip is known.
+        private fun confirmations(minedHeight: Long?, chainTip: Long?): Long {
+            if (minedHeight == null || chainTip == null) return 1
+            return (chainTip - minedHeight + 1).coerceAtLeast(1)
+        }
+    }
+}
+
+/** What is left in the wallet of the money received for the invoice. */
+val MerchantInvoiceRecord.heldZatoshi: Long
+    get() = receivedZatoshi - refundedZatoshi - refundFeeZatoshi
+
+/**
+ * The payment came after the invoice was closed, so the locked rate no longer stood behind it
+ * and the merchant has to decide whether to accept it.
+ */
+val MerchantInvoiceRecord.isPaidLate: Boolean
+    get() {
+        val paidAt = firstPaymentAt ?: return false
+        return paidAt >= minOf(expiresAt, canceledAt ?: Long.MAX_VALUE)
+    }

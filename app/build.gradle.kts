@@ -48,6 +48,7 @@ android {
 
         buildConfigField("boolean", "FDROID_BUILD", "false")
         buildConfigField("boolean", "E2E_BUILD", "false")
+        buildConfigField("boolean", "ZCASH_TESTNET", "false")
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -168,6 +169,15 @@ android {
             applicationIdSuffix = ".e2e"
             matchingFallbacks += "debug"
             buildConfigField("boolean", "E2E_BUILD", "true")
+        }
+
+        // The Zcash wallet on testnet, for trying payments with coins that have no value. A
+        // separate applicationId keeps its wallets apart from the ones on mainnet.
+        create("zcashTestnet") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".testnet"
+            matchingFallbacks += "debug"
+            buildConfigField("boolean", "ZCASH_TESTNET", "true")
         }
     }
 
@@ -292,12 +302,16 @@ androidComponents {
     beforeVariants(selector().withBuildType("e2e")) { variant ->
         variant.enable = variant.productFlavors.any { it.second == "ci" }
     }
+    beforeVariants(selector().withBuildType("zcashTestnet")) { variant ->
+        variant.enable = variant.productFlavors.any { it.second == "base" }
+    }
 }
 
 // Flavor-specific dependencies must be added after evaluation
 afterEvaluate {
     dependencies {
         "baseDebugImplementation"(project(":subscriptions-dev"))
+        "baseZcashTestnetImplementation"(project(":subscriptions-dev"))
         findProject(":subscriptions-google-play")?.let {
             "baseReleaseImplementation"(it)
         }
@@ -308,11 +322,13 @@ afterEvaluate {
 
         findProject(":dapp-wallet-connect")?.let {
             "baseDebugImplementation"(it)
+            "baseZcashTestnetImplementation"(it)
             "baseReleaseImplementation"(it)
             "ciImplementation"(it)
         }
 
         "baseDebugImplementation"(libs.androidx.credentials.play.services.auth)
+        "baseZcashTestnetImplementation"(libs.androidx.credentials.play.services.auth)
         "baseReleaseImplementation"(libs.androidx.credentials.play.services.auth)
         "ciImplementation"(libs.androidx.credentials.play.services.auth)
     }

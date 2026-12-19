@@ -1,0 +1,65 @@
+package io.horizontalsystems.walletkit.modules.merchant
+
+import androidx.lifecycle.viewModelScope
+import io.horizontalsystems.walletkit.core.ViewModelUiState
+import io.horizontalsystems.walletkit.core.adapters.zcash.zcashPaymentRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
+
+class MerchantInvoiceViewModel(
+    private val service: MerchantInvoiceService,
+    private val invoiceId: String,
+    private val canSend: Boolean,
+) : ViewModelUiState<MerchantInvoiceUiState>() {
+
+    private var invoice: MerchantInvoice? = null
+
+    init {
+        viewModelScope.launch {
+            service.invoice(invoiceId).flowOn(Dispatchers.IO).collect {
+                invoice = it
+                emitState()
+            }
+        }
+    }
+
+    override fun createState() = MerchantInvoiceUiState(
+        invoice = invoice,
+        paymentRequest = invoice?.let(::paymentRequest),
+        refunds = invoice?.takeIf { canSend }
+            ?.let { invoice -> InvoiceRefund.Scope.entries.filter { InvoiceRefund.due(invoice, it) != null } }
+            .orEmpty()
+            .toSet(),
+    )
+
+    fun onCancel() {
+        viewModelScope.launch { service.cancel(invoiceId) }
+    }
+
+    fun onAccept() {
+        viewModelScope.launch { service.accept(invoiceId) }
+    }
+
+    // Asks for what is still missing, so the same screen serves to complete an underpayment.
+    private fun paymentRequest(invoice: MerchantInvoice): String? {
+        val address = invoice.record.address?.value
+        val zatoshi = when (val status = invoice.status) {
+            is InvoiceStatus.Waiting -> invoice.record.zatoshi
+            is InvoiceStatus.Underpaid -> status.missingZatoshi
+            else -> null
+        }
+        if (address == null || zatoshi == null) return null
+
+        val memo = InvoiceMemo.compose(invoice.record.reference, invoice.record.note?.value)
+        return zcashPaymentRequest(address, InvoiceAmount.zec(zatoshi), memo)
+    }
+}
+
+data class MerchantInvoiceUiState(
+    val invoice: MerchantInvoice?,
+    /** What the customer scans; null when there is nothing to pay. */
+    val paymentRequest: String?,
+    /** What can be returned now. Nothing in a wallet that is only watched. */
+    val refunds: Set<InvoiceRefund.Scope>,
+)

@@ -47,6 +47,7 @@ class LocalStorageManager(
     private val THIRD_KEYBOARD_WARNING_MSG = "third_keyboard_warning_msg"
     private val SEND_INPUT_TYPE = "send_input_type"
     private val BASE_CURRENCY_CODE = "base_currency_code"
+    private val merchantCurrencyCodeKey = "merchant_currency_code"
     private val AUTH_TOKEN = "auth_token"
     private val FAILED_ATTEMPTS = "failed_attempts"
     private val LOCKOUT_TIMESTAMP = "lockout_timestamp"
@@ -193,6 +194,12 @@ class LocalStorageManager(
         get() = preferences.getString(BASE_CURRENCY_CODE, null)
         set(value) {
             preferences.edit().putString(BASE_CURRENCY_CODE, value).apply()
+        }
+
+    override var merchantCurrencyCode: String?
+        get() = preferences.getString(merchantCurrencyCodeKey, null)
+        set(value) {
+            preferences.edit().putString(merchantCurrencyCodeKey, value).apply()
         }
 
     override var authToken: String?

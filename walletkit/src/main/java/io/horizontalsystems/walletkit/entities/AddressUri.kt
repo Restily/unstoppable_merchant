@@ -7,6 +7,9 @@ import io.horizontalsystems.walletkit.serializers.BigDecimalSerializer
 import io.horizontalsystems.marketkit.models.BlockchainType
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.util.Base64
 
 class AddressUri(
     val scheme: String,
@@ -38,7 +41,23 @@ class AddressUri(
         value<BigDecimal>(field)?.takeIf { isSupportedAmount(it) }
 
     val memo: String?
-        get() = value(Field.TxDescription)
+        get() = value(Field.TxDescription) ?: zip321Memo
+
+    // ZIP 321 carries the memo as base64url without padding. Other chains have their own rules
+    // for a parameter of this name, so it is read for Zcash only.
+    private val zip321Memo: String?
+        get() {
+            if (scheme != BlockchainType.Zcash.uriScheme) return null
+            val encoded: String = value(Field.Memo) ?: return null
+            return try {
+                val bytes = Base64.getUrlDecoder().decode(encoded)
+                Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().takeIf { it.isNotEmpty() }
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: CharacterCodingException) {
+                null
+            }
+        }
 
     // The `value` field carries base units (wei, satoshi, lamports) — the token must be known
     // before it can be rendered, so conversion is deferred to where decimals are available.
@@ -62,6 +81,7 @@ class AddressUri(
         Value("value"),
         TxAmount("tx_amount"),
         TxDescription("tx_description"),
+        Memo("memo"),
         Label("label"),
         Message("message"),
         BlockchainUid("blockchain_uid"),

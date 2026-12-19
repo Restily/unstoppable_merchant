@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.chain.zcash
 
 import cash.z.ecc.android.sdk.model.ZcashNetwork
+import io.horizontalsystems.walletkit.core.adapters.zcash.zcashNetwork
 import io.horizontalsystems.walletkit.chain.zcash.ZcashEndpointPinger.Probe
 import io.horizontalsystems.walletkit.core.managers.ZcashLightWalletEndpointManager.EndpointPingResult.Status
 import org.junit.Assert.assertEquals
@@ -120,6 +121,22 @@ class ZcashEndpointPingerTest {
             "serves another chain",
             verdict(chainMatches = false, saplingActivationHeight = 0, estimatedHeight = 3_000_010)?.reason,
         )
+    }
+
+    @Test
+    fun testnetWallet_takesATestnetServerAndRefusesAMainnetOne() {
+        val testnet = zcashNetwork(testnet = true)
+        fun verdict(saplingActivationHeight: Long) = ZcashEndpointPinger.serverInfoVerdict(
+            chainMatches = true,
+            saplingActivationHeight = saplingActivationHeight,
+            blockHeight = 4_761_760,
+            estimatedHeight = 4_761_762,
+            network = testnet,
+        )
+
+        assertEquals(ZcashNetwork.Testnet, testnet)
+        assertNull(verdict(saplingActivationHeight = 280_000))
+        assertEquals(Probe.Unreachable, verdict(saplingActivationHeight = sapling)?.probe)
     }
 
     @Test

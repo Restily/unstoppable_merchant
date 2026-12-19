@@ -1,0 +1,49 @@
+package io.horizontalsystems.walletkit.entities
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import io.horizontalsystems.walletkit.core.storage.SecretString
+import java.math.BigDecimal
+
+/**
+ * A sale of Merchant Mode: what the customer was asked to pay, and what has arrived for it.
+ *
+ * [address] and [note] say who was paid for what, so they are stored encrypted with the device
+ * keystore. The price is kept next to the rate it was converted at, because the rate is locked
+ * when the invoice is made and cannot be looked up again.
+ *
+ * Times are in seconds, amounts of ZEC in zatoshi.
+ */
+@Entity(indices = [Index("accountId")])
+data class MerchantInvoiceRecord(
+    @PrimaryKey val id: String,
+    val accountId: String,
+    /** The code in the payment memo that names this invoice. */
+    val reference: String,
+    val address: SecretString?,
+    val note: SecretString?,
+    val zatoshi: Long,
+    val fiatCode: String,
+    val fiatAmount: BigDecimal,
+    val rate: BigDecimal,
+    val rateIsManual: Boolean,
+    val createdAt: Long,
+    val expiresAt: Long,
+    val canceledAt: Long? = null,
+    /** Everything seen for this invoice, payments still in the mempool included. */
+    val receivedZatoshi: Long = 0,
+    /** The part of [receivedZatoshi] that is in a block. */
+    val confirmedZatoshi: Long = 0,
+    val firstPaymentAt: Long? = null,
+    /** Height of the newest block that holds a payment of this invoice. */
+    val minedHeight: Long? = null,
+    val txIds: String = "",
+    /** When the merchant settled for less than the price. */
+    val acceptedAt: Long? = null,
+    /** What the customer was sent back, without the fee. */
+    @ColumnInfo(defaultValue = "0") val refundedZatoshi: Long = 0,
+    @ColumnInfo(defaultValue = "0") val refundFeeZatoshi: Long = 0,
+    @ColumnInfo(defaultValue = "") val refundTxIds: String = "",
+)

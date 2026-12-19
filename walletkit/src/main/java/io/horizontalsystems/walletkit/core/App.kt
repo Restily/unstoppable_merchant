@@ -311,7 +311,12 @@ abstract class App : CoreApp(), WorkConfiguration.Provider, ImageLoaderFactory {
         zanoNodeManager = ZanoNodeManager(blockchainSettingsStorage, zanoNodeStorage, marketKit)
         registerChainPlugins()
         zcashEndpointStorage = ZcashEndpointStorage(appDatabase)
-        zcashEndpointManager = ZcashLightWalletEndpointManager(blockchainSettingsStorage, zcashEndpointStorage, marketKit)
+        zcashEndpointManager = ZcashLightWalletEndpointManager(
+            blockchainSettingsStorage,
+            zcashEndpointStorage,
+            marketKit,
+            testnet = appConfigProvider.zcashTestnet,
+        )
         coinManager = CoinManager(marketKit, walletManager)
 
 
