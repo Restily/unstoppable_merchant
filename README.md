@@ -37,13 +37,21 @@ Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testne
 
 The owner taps the lock icon in Merchant Mode, enters their passcode and sets a cashier passcode. From then on:
 
-- The cashier unlocks the app with their passcode and always lands in Merchant Mode; so does the owner, until they turn cashier mode off.
-- The cashier creates invoices, splits bills, lets customers tip and sees sales paid.
-- Leaving Merchant Mode, accepting an underpayment, exporting sales, the viewing key and turning cashier mode off ask for the owner's passcode.
-- A refund starts with the cashier: "Return the Difference" scans the customer's code. The owner then enters their passcode and confirms the send screen.
-- Links that would open a send screen and WalletConnect requests wait until cashier mode is off.
+- The cashier unlocks the app with their passcode and always lands on the new sale screen of the active account's Zcash wallet; whatever the owner left open above it is closed. The owner also lands in Merchant Mode until they turn cashier mode off, but keeps the pages they had open.
+- The cashier creates invoices, splits bills, lets customers tip and sees sales paid. An invoice that was open when the phone locked is still in the sales list.
+- Leaving Merchant Mode, cancelling an invoice, accepting an underpayment, exporting sales, the viewing key and turning cashier mode off ask for the owner's passcode.
+- A refund starts with the cashier: "Return the Difference" scans the customer's code. The send screen opens filled in, and its Send button asks for the owner's passcode, so the owner checks the address and the amount they approve. While cashier mode is on, every send asks for it, and the owner's contacts and recent addresses are not shown.
+- Fingerprint and face unlock are off while cashier mode is on: any finger enrolled on the phone would count as the owner's.
+- Links that would open a send screen are ignored while cashier mode is on. WalletConnect requests wait and show once cashier mode is off.
 
-The spending key stays on the phone; the owner's passcode is what keeps it from the cashier. The cashier's passcode is stored only as a salted hash, and it may not be one that already unlocks the wallet.
+Limits of this mode:
+
+- Only the app's navigation keeps the cashier in Merchant Mode. The cashier's passcode opens the owner's wallets, and a phone the owner hands over unlocked, outside Merchant Mode, is not protected.
+- The cashier opens the wallets at the level where cashier mode was turned on: turned on in a duress session, it opens the duress wallets.
+- Wrong cashier passcodes count toward the app's lockout, so a cashier's typos can lock the owner out for a while too.
+- If the active account has no Zcash wallet (the owner switched accounts or hid Zcash), the cashier's passcode opens nothing.
+
+The spending key stays on the phone; the owner's passcode is what keeps it from the cashier. The cashier's passcode is kept only as a PBKDF2 hash with a salt. It may not be one that already unlocks the wallet, and no owner or duress passcode may be set equal to it later. A cashier passcode set with the first build of this branch has to be set again.
 
 **Another way: a watch wallet and Duress Mode**
 
