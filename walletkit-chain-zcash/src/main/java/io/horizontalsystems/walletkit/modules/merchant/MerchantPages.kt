@@ -3,9 +3,6 @@ package io.horizontalsystems.walletkit.modules.merchant
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
@@ -67,7 +64,7 @@ data class MerchantInvoicePage(val wallet: Wallet, val invoiceId: String) : HSPa
         MerchantInvoiceScreen(
             uiState = viewModel.uiState,
             actions = MerchantInvoiceActions(
-                onCancel = viewModel::onCancel,
+                onCancel = navigation.ownerAction(viewModel::onCancel),
                 onAccept = navigation.ownerAction(viewModel::onAccept),
                 onSelectTip = viewModel::onSelectTip,
                 onRefund = { scope, scanned ->
@@ -146,11 +143,14 @@ data class MerchantRefundPage(
         val viewModel = viewModel<MerchantRefundViewModel>(
             factory = MerchantModule.RefundFactory(wallet, invoiceId, scope)
         )
-        // While a cashier has the phone, the owner enters their passcode before the send screen,
-        // where they check the amount and the address and send it themselves.
-        var ready by remember { mutableStateOf<SendV2Page.Prefill?>(null) }
-        val openSend = navigation.ownerAction {
-            ready?.let { prefill ->
+        // While a cashier has the phone, the send screen asks for the owner's passcode on its
+        // last step, where the owner sees the address and the amount.
+        MerchantRefundScreen(
+            viewModel = viewModel,
+            navigation = navigation,
+            token = wallet.token,
+            initialAddress = address,
+            onReady = { prefill ->
                 navigation.slideFromRight(
                     SendV2Page(
                         wallet = wallet,
@@ -159,16 +159,6 @@ data class MerchantRefundPage(
                         purpose = SendV2Page.Purpose.Transfer(prefill),
                     )
                 )
-            }
-        }
-        MerchantRefundScreen(
-            viewModel = viewModel,
-            navigation = navigation,
-            token = wallet.token,
-            initialAddress = address,
-            onReady = { prefill ->
-                ready = prefill
-                openSend()
             },
         )
     }

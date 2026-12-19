@@ -1,8 +1,11 @@
 package io.horizontalsystems.walletkit.modules.send.v2
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.entities.Address
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
@@ -86,6 +89,11 @@ private fun SendV2ConfirmScreen(
         )
     }
 
+    // While a cashier has the phone, money leaves only after the owner's passcode, entered on
+    // the screen that shows where it goes and how much.
+    val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
+    val sendWithOwnerPin = navigation.authorizedAction(viewModel::onClickSend)
+
     SendConfirmationScreen(
         navigation = navigation,
         coinMaxAllowedDecimals = token.decimals,
@@ -100,7 +108,7 @@ private fun SendV2ConfirmScreen(
         contact = uiState.contact,
         fee = uiState.fee,
         memo = uiState.memo,
-        onClickSend = viewModel::onClickSend,
+        onClickSend = if (isCashierMode) sendWithOwnerPin else viewModel::onClickSend,
         sendEntryPointDestId = sendEntryPointDestId,
         error = uiState.error,
         menuItems = menuItems,
