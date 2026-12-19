@@ -17,6 +17,7 @@ import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
 import io.horizontalsystems.walletkit.modules.merchant.MerchantSplitUiState
+import io.horizontalsystems.walletkit.modules.merchant.totalFiat
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
@@ -101,7 +102,7 @@ private fun PartRow(part: MerchantInvoice, onClick: () -> Unit) {
             },
             right = {
                 CellRightInfo(
-                    title = formatFiat(record.fiatAmount, record.fiatCode).hs,
+                    title = formatFiat(record.totalFiat, record.fiatCode).hs,
                     subtitle = formatZec(record.zatoshi).hs,
                 )
             },

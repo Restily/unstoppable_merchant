@@ -50,6 +50,16 @@ class InvoiceRefundTest {
     }
 
     @Test
+    fun `the receipt shows the tip apart from the price`() {
+        val invoice = paid(due = 1_100_000, received = 2_000_000) { it.copy(tipPercent = 10, tipZatoshi = 100_000) }
+
+        val lines = (prepare(invoice, Scope.Overpayment) as RefundResult.Ready).memo.lines()
+
+        assertEquals("Price: 3000 KZT = 0.01 ZEC", lines[1])
+        assertEquals("Tip: 300 KZT = 0.001 ZEC", lines[2])
+    }
+
+    @Test
     fun `an overpayment the fee would eat is not returned`() {
         assertNull(InvoiceRefund.due(paid(due = 1_000_000, received = 1_010_000), Scope.Overpayment))
 

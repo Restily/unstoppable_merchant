@@ -2065,4 +2065,9 @@
     <string name="Merchant_ViewingKeyInfo">Entrega esta clave a tu contador. En una billetera Zcash, como esta, la agrega como billetera de solo lectura y ve todas las ventas y el saldo. La clave no puede gastar.</string>
     <string name="Merchant_ViewingKeyWarning">Quien tenga esta clave ve todos los pagos de esta billetera, recibidos y enviados, también los futuros. No se puede revocar, así que dásela solo a alguien de confianza.</string>
     <string name="Merchant_ShowKey">Mostrar clave</string>
+    <string name="Merchant_AddTip">Añadir propina</string>
+    <string name="Merchant_NoTip">Sin propina</string>
+    <string name="Merchant_Tip">Propina</string>
+    <string name="Merchant_TipIncluded">Propina incluida: %s</string>
+    <string name="Merchant_Tips">Propinas: %s</string>
 </resources>

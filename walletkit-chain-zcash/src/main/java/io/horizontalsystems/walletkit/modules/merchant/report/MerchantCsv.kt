@@ -4,6 +4,7 @@ import io.horizontalsystems.walletkit.modules.merchant.InvoiceAmount
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceStatus
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
 import io.horizontalsystems.walletkit.modules.merchant.heldZatoshi
+import io.horizontalsystems.walletkit.modules.merchant.tipFiat
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.time.Instant
@@ -48,6 +49,10 @@ class MerchantCsv(private val zone: ZoneId, locale: Locale) {
         "paid_at" to { invoice -> invoice.record.firstPaymentAt?.let(::time).orEmpty() },
         "payment_tx_ids" to { it.record.txIds.replace(',', ' ') },
         "refund_tx_ids" to { it.record.refundTxIds.replace(',', ' ') },
+        // Added later, so at the end: zec_due above already includes the tip.
+        "tip_percent" to { it.record.tipPercent.toString() },
+        "tip" to { number(it.record.tipFiat) },
+        "zec_tip" to { zec(it.record.tipZatoshi) },
     )
 
     private fun status(status: InvoiceStatus): String = when (status) {

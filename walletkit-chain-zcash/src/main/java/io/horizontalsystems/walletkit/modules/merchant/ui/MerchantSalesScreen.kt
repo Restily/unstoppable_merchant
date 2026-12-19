@@ -123,6 +123,14 @@ private fun Summary(summary: SalesSummary) {
                     color = ComposeAppTheme.colors.leah,
                 )
             }
+            summary.tips.forEach { (code, amount) ->
+                Text(
+                    modifier = Modifier.testTag(TestTags.merchantTips(code)),
+                    text = stringResource(R.string.Merchant_Tips, formatFiat(amount, code)),
+                    style = ComposeAppTheme.typography.subhead,
+                    color = ComposeAppTheme.colors.leah,
+                )
+            }
             Text(
                 text = formatZec(summary.zatoshi),
                 style = ComposeAppTheme.typography.subhead,

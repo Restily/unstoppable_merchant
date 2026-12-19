@@ -24,6 +24,7 @@ data class MerchantInvoiceRecord(
     val reference: String,
     val address: SecretString?,
     val note: SecretString?,
+    /** What the customer is asked for: the price, and the tip they chose ([tipZatoshi]). */
     val zatoshi: Long,
     val fiatCode: String,
     val fiatAmount: BigDecimal,
@@ -51,4 +52,7 @@ data class MerchantInvoiceRecord(
     /** Which part of the split this is, from 1, out of [splitCount]. */
     @ColumnInfo(defaultValue = "1") val splitIndex: Int = 1,
     @ColumnInfo(defaultValue = "1") val splitCount: Int = 1,
+    /** The tip the customer chose, in percent of the price; its ZEC is in [zatoshi] too. */
+    @ColumnInfo(defaultValue = "0") val tipPercent: Int = 0,
+    @ColumnInfo(defaultValue = "0") val tipZatoshi: Long = 0,
 )

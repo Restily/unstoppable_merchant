@@ -2419,4 +2419,9 @@
     <string name="Merchant_ViewingKeyInfo">Give this key to your accountant. In a Zcash wallet, such as this one, they add it as a watch-only wallet and see every sale and the balance. The key cannot spend.</string>
     <string name="Merchant_ViewingKeyWarning">Whoever has this key sees every payment of this wallet, received and sent, including future ones. It cannot be taken back, so give it only to someone you trust.</string>
     <string name="Merchant_ShowKey">Show Key</string>
+    <string name="Merchant_AddTip">Add a tip</string>
+    <string name="Merchant_NoTip">No tip</string>
+    <string name="Merchant_Tip">Tip</string>
+    <string name="Merchant_TipIncluded">Tip included: %s</string>
+    <string name="Merchant_Tips">Tips: %s</string>
 </resources>

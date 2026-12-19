@@ -2066,4 +2066,9 @@
     <string name="Merchant_ViewingKeyInfo">Bu anahtarı muhasebecinize verin. Bunun gibi bir Zcash cüzdanına yalnızca izleme cüzdanı olarak ekler ve tüm satışları ve bakiyeyi görür. Anahtarla harcama yapılamaz.</string>
     <string name="Merchant_ViewingKeyWarning">Bu anahtara sahip olan, bu cüzdanın gelen ve giden tüm ödemelerini, gelecektekiler dahil görür. Geri alınamaz, bu yüzden yalnızca güvendiğiniz birine verin.</string>
     <string name="Merchant_ShowKey">Anahtarı göster</string>
+    <string name="Merchant_AddTip">Bahşiş ekle</string>
+    <string name="Merchant_NoTip">Bahşiş yok</string>
+    <string name="Merchant_Tip">Bahşiş</string>
+    <string name="Merchant_TipIncluded">Bahşiş dahil: %s</string>
+    <string name="Merchant_Tips">Bahşişler: %s</string>
 </resources>

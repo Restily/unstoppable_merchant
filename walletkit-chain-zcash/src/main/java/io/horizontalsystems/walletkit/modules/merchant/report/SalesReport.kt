@@ -2,7 +2,10 @@ package io.horizontalsystems.walletkit.modules.merchant.report
 
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceStatus
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
+import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.modules.merchant.heldZatoshi
+import io.horizontalsystems.walletkit.modules.merchant.priceZatoshi
+import io.horizontalsystems.walletkit.modules.merchant.tipFiat
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
@@ -29,9 +32,15 @@ enum class SalesPeriod(val days: Int?) {
  * What the paid sales brought.
  *
  * @param fiat the price of what was sold, by currency code. It is the price at the time of the
- * sale: the money itself is [zatoshi] of ZEC.
+ * sale: the money itself is [zatoshi] of ZEC, tips included.
+ * @param tips the tips on top of [fiat], by currency code; only currencies with a tip are in it.
  */
-data class SalesSummary(val count: Int, val fiat: Map<String, BigDecimal>, val zatoshi: Long) {
+data class SalesSummary(
+    val count: Int,
+    val fiat: Map<String, BigDecimal>,
+    val zatoshi: Long,
+    val tips: Map<String, BigDecimal> = emptyMap(),
+) {
 
     companion object {
         fun of(invoices: List<MerchantInvoice>): SalesSummary {
@@ -41,15 +50,21 @@ data class SalesSummary(val count: Int, val fiat: Map<String, BigDecimal>, val z
                 fiat = paid.groupBy { it.record.fiatCode }
                     .mapValues { (_, sales) -> sales.sumOf(::soldFor) },
                 zatoshi = paid.sumOf { it.record.heldZatoshi },
+                tips = paid.filter { it.record.isTipPaid }.groupBy { it.record.fiatCode }
+                    .mapValues { (_, sales) -> sales.sumOf { it.record.tipFiat } },
             )
         }
 
-        // An underpaid sale the merchant settled for counts for the part that was paid.
+        // An underpaid sale the merchant settled for counts for the part that was paid: the
+        // price first, the tip only once all of it came.
         private fun soldFor(invoice: MerchantInvoice): BigDecimal {
             val record = invoice.record
-            if (record.heldZatoshi >= record.zatoshi) return record.fiatAmount
+            if (record.heldZatoshi >= record.priceZatoshi) return record.fiatAmount
             return (record.fiatAmount * record.heldZatoshi.toBigDecimal())
-                .divide(record.zatoshi.toBigDecimal(), 2, RoundingMode.HALF_UP)
+                .divide(record.priceZatoshi.toBigDecimal(), 2, RoundingMode.HALF_UP)
         }
+
+        private val MerchantInvoiceRecord.isTipPaid: Boolean
+            get() = tipZatoshi > 0 && heldZatoshi >= zatoshi
     }
 }

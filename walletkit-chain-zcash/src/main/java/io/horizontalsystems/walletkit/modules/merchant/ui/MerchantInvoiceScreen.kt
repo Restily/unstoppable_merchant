@@ -37,6 +37,7 @@ import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.helpers.DateHelper
 import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceStatus
+import io.horizontalsystems.walletkit.modules.merchant.totalFiat
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoiceUiState
 import io.horizontalsystems.walletkit.modules.receive.ui.QrCodeImage
@@ -74,6 +75,7 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
             ) {
                 VSpacer(12.dp)
                 Amounts(invoice)
+                if (uiState.canTip) TipChooser(invoice.record.tipPercent, actions.onSelectTip)
                 VSpacer(16.dp)
                 uiState.paymentRequest?.let { PaymentRequest(it) } ?: StatusIcon(invoice.status)
                 VSpacer(16.dp)
@@ -94,7 +96,7 @@ private fun Amounts(invoice: MerchantInvoice) {
     val due = (invoice.status as? InvoiceStatus.Underpaid)?.missingZatoshi ?: record.zatoshi
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = formatFiat(record.fiatAmount, record.fiatCode),
+            text = formatFiat(record.totalFiat, record.fiatCode),
             style = ComposeAppTheme.typography.title2R,
             color = ComposeAppTheme.colors.leah,
         )
@@ -104,6 +106,13 @@ private fun Amounts(invoice: MerchantInvoice) {
             style = ComposeAppTheme.typography.headline1,
             color = ComposeAppTheme.colors.grey,
         )
+        if (record.tipZatoshi > 0) {
+            Text(
+                text = stringResource(R.string.Merchant_TipIncluded, tipText(record)),
+                style = ComposeAppTheme.typography.subhead,
+                color = ComposeAppTheme.colors.grey,
+            )
+        }
     }
 }
 
@@ -226,6 +235,9 @@ private fun Details(record: MerchantInvoiceRecord) {
     Section {
         record.note?.value?.let { DetailRow(stringResource(R.string.Merchant_Item), it) }
         DetailRow(stringResource(R.string.Merchant_Reference), record.reference)
+        if (record.tipZatoshi > 0) {
+            DetailRow(stringResource(R.string.Merchant_Tip), tipText(record))
+        }
         if (record.splitCount > 1) {
             DetailRow(stringResource(R.string.Merchant_SplitBill), "${record.splitIndex}/${record.splitCount}")
         }

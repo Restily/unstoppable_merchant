@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.testTag
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.helpers.DateHelper
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
+import io.horizontalsystems.walletkit.modules.merchant.totalFiat
 import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
@@ -35,7 +36,7 @@ internal fun SaleRow(
             },
             right = {
                 CellRightInfo(
-                    title = formatFiat(record.fiatAmount, record.fiatCode).hs,
+                    title = formatFiat(record.totalFiat, record.fiatCode).hs,
                     subtitle = formatZec(record.zatoshi).hs,
                 )
             },

@@ -2074,4 +2074,9 @@
     <string name="Merchant_ViewingKeyInfo">Передайте этот ключ бухгалтеру. В кошельке Zcash, например в этом, он добавит его как кошелёк только для просмотра и увидит все продажи и баланс. Тратить по ключу нельзя.</string>
     <string name="Merchant_ViewingKeyWarning">Кто получит этот ключ, увидит все платежи кошелька, входящие и исходящие, в том числе будущие. Забрать ключ обратно нельзя, поэтому давайте его только тому, кому доверяете.</string>
     <string name="Merchant_ShowKey">Показать ключ</string>
+    <string name="Merchant_AddTip">Оставить чаевые</string>
+    <string name="Merchant_NoTip">Без чаевых</string>
+    <string name="Merchant_Tip">Чаевые</string>
+    <string name="Merchant_TipIncluded">С чаевыми: %s</string>
+    <string name="Merchant_Tips">Чаевые: %s</string>
 </resources>

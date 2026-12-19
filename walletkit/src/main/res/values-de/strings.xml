@@ -2070,4 +2070,9 @@
     <string name="Merchant_ViewingKeyInfo">Gib diesen Schlüssel deiner Buchhaltung. In einer Zcash-Wallet wie dieser wird er als reine Beobachtungs-Wallet hinzugefügt und zeigt alle Verkäufe und den Saldo. Mit dem Schlüssel kann nichts ausgegeben werden.</string>
     <string name="Merchant_ViewingKeyWarning">Wer diesen Schlüssel hat, sieht jede Zahlung dieser Wallet, eingehend und ausgehend, auch künftige. Er kann nicht zurückgenommen werden, gib ihn also nur Personen, denen du vertraust.</string>
     <string name="Merchant_ShowKey">Schlüssel anzeigen</string>
+    <string name="Merchant_AddTip">Trinkgeld geben</string>
+    <string name="Merchant_NoTip">Kein Trinkgeld</string>
+    <string name="Merchant_Tip">Trinkgeld</string>
+    <string name="Merchant_TipIncluded">Inklusive Trinkgeld: %s</string>
+    <string name="Merchant_Tips">Trinkgeld: %s</string>
 </resources>

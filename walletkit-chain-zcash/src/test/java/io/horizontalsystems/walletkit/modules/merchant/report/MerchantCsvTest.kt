@@ -28,12 +28,12 @@ class MerchantCsvTest {
 
         assertEquals(
             "created_at,reference,item,status,price,currency,rate_per_zec,rate_source,zec_due,zec_received," +
-                "zec_refunded,zec_refund_fee,zec_kept,paid_at,payment_tx_ids,refund_tx_ids",
+                "zec_refunded,zec_refund_fee,zec_kept,paid_at,payment_tx_ids,refund_tx_ids,tip_percent,tip,zec_tip",
             lines[0],
         )
         assertEquals(
             "2027-01-15 13:00:00,AAAA2222,Latte,paid,3000,KZT,300000,market,0.01000000,0.01500000," +
-                "0.00490000,0.00010000,0.01000000,2027-01-15 13:01:00,aa bb,cc",
+                "0.00490000,0.00010000,0.01000000,2027-01-15 13:01:00,aa bb,cc,0,0.00,0.00000000",
             lines[1],
         )
         assertEquals(listOf(""), lines.drop(2))

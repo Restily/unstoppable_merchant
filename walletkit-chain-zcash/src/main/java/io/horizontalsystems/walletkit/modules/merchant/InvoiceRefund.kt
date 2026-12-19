@@ -83,11 +83,15 @@ object InvoiceRefund {
      */
     fun receipt(record: MerchantInvoiceRecord, returnedZatoshi: Long, feeZatoshi: Long): List<String> = listOfNotNull(
         record.note?.value?.trim()?.takeIf { it.isNotEmpty() }?.let { "Item: $it" },
-        "Price: ${record.fiatAmount.stripTrailingZeros().toPlainString()} ${record.fiatCode} = ${zec(record.zatoshi)}",
+        "Price: ${fiat(record.fiatAmount, record)} = ${zec(record.priceZatoshi)}",
+        "Tip: ${fiat(record.tipFiat, record)} = ${zec(record.tipZatoshi)}".takeIf { record.tipZatoshi > 0 },
         "Received: ${zec(record.receivedZatoshi)}",
         "Returned: ${zec(returnedZatoshi)}",
         "Network fee: ${zec(feeZatoshi)}",
     )
+
+    private fun fiat(amount: BigDecimal, record: MerchantInvoiceRecord): String =
+        "${amount.stripTrailingZeros().toPlainString()} ${record.fiatCode}"
 
     private fun zec(zatoshi: Long): String = "${InvoiceAmount.zec(zatoshi).stripTrailingZeros().toPlainString()} ZEC"
 

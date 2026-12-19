@@ -2064,4 +2064,9 @@
     <string name="Merchant_ViewingKeyInfo">把这个密钥交给你的会计。在 Zcash 钱包（例如本钱包）中将其添加为只读钱包后，可以看到所有销售和余额。该密钥不能花费资金。</string>
     <string name="Merchant_ViewingKeyWarning">持有此密钥的人可以看到此钱包的所有收款和付款，包括以后的。密钥无法收回，请只交给你信任的人。</string>
     <string name="Merchant_ShowKey">显示密钥</string>
+    <string name="Merchant_AddTip">添加小费</string>
+    <string name="Merchant_NoTip">不加小费</string>
+    <string name="Merchant_Tip">小费</string>
+    <string name="Merchant_TipIncluded">含小费：%s</string>
+    <string name="Merchant_Tips">小费：%s</string>
 </resources>

@@ -39,6 +39,13 @@ interface MerchantInvoiceDao {
     )
     suspend fun updateRefund(id: String, refundedZatoshi: Long, refundFeeZatoshi: Long, refundTxIds: String)
 
+    // Only before anything has arrived: a tip changes what the customer is asked for.
+    @Query(
+        "UPDATE MerchantInvoiceRecord SET zatoshi = :zatoshi, tipPercent = :tipPercent, tipZatoshi = :tipZatoshi " +
+            "WHERE id = :id AND receivedZatoshi = 0 AND canceledAt IS NULL"
+    )
+    suspend fun updateTip(id: String, zatoshi: Long, tipPercent: Int, tipZatoshi: Long)
+
     @Query("UPDATE MerchantInvoiceRecord SET acceptedAt = :acceptedAt WHERE id = :id")
     suspend fun accept(id: String, acceptedAt: Long)
 

@@ -63,6 +63,16 @@ class SalesReportTest {
         assertEquals(900_000, summary.zatoshi)
     }
 
+    @Test
+    fun `tips are counted apart from the price`() {
+        val tipped = paid(1_100_000, 1_100_000) { it.copy(tipPercent = 10, tipZatoshi = 100_000) }
+        val summary = SalesSummary.of(listOf(tipped, paid(1_000_000, 1_000_000)))
+
+        assertEquals(BigDecimal("6000"), summary.fiat["KZT"])
+        assertEquals(mapOf("KZT" to BigDecimal("300.00")), summary.tips)
+        assertEquals(2_100_000, summary.zatoshi)
+    }
+
     private fun filter(period: SalesPeriod, sales: List<MerchantInvoice>) =
         period.filter(sales, now.toEpochSecond(), zone)
 

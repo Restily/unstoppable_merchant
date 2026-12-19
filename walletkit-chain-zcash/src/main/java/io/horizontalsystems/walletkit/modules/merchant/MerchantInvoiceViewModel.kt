@@ -35,6 +35,7 @@ class MerchantInvoiceViewModel(
         invoice = invoice,
         paymentRequest = invoice?.let(::paymentRequest),
         isWalletSynced = isWalletSynced,
+        canTip = (invoice?.status as? InvoiceStatus.Waiting)?.let { it.secondsLeft > 0 } == true,
         refunds = invoice?.takeIf { canSend }
             ?.let { invoice -> InvoiceRefund.Scope.entries.filter { InvoiceRefund.due(invoice, it) != null } }
             .orEmpty()
@@ -43,6 +44,10 @@ class MerchantInvoiceViewModel(
 
     fun onCancel() {
         viewModelScope.launch { service.cancel(invoiceId) }
+    }
+
+    fun onSelectTip(percent: Int) {
+        viewModelScope.launch { service.setTip(invoiceId, percent) }
     }
 
     fun onAccept() {
@@ -71,6 +76,8 @@ data class MerchantInvoiceUiState(
     val paymentRequest: String?,
     /** False while the wallet catches up, when a payment may already be there unseen. */
     val isWalletSynced: Boolean,
+    /** Whether the customer can still add a tip: until they pay, and while the price holds. */
+    val canTip: Boolean,
     /** What can be returned now. Nothing in a wallet that is only watched. */
     val refunds: Set<InvoiceRefund.Scope>,
 )

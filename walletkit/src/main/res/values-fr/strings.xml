@@ -2067,4 +2067,9 @@
     <string name="Merchant_ViewingKeyInfo">Donnez cette clé à votre comptable. Dans un portefeuille Zcash, comme celui-ci, il l\'ajoute en lecture seule et voit toutes les ventes et le solde. La clé ne permet pas de dépenser.</string>
     <string name="Merchant_ViewingKeyWarning">Quiconque possède cette clé voit tous les paiements de ce portefeuille, reçus et envoyés, y compris les futurs. Elle ne peut pas être révoquée : ne la donnez qu\'à une personne de confiance.</string>
     <string name="Merchant_ShowKey">Afficher la clé</string>
+    <string name="Merchant_AddTip">Ajouter un pourboire</string>
+    <string name="Merchant_NoTip">Sans pourboire</string>
+    <string name="Merchant_Tip">Pourboire</string>
+    <string name="Merchant_TipIncluded">Pourboire inclus : %s</string>
+    <string name="Merchant_Tips">Pourboires : %s</string>
 </resources>

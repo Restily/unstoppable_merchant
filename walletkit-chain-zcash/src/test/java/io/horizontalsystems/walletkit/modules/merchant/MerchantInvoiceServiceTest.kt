@@ -151,6 +151,25 @@ class MerchantInvoiceServiceTest {
     }
 
     @Test
+    fun `a tip is added to what the customer is asked for until they pay`() = runBlocking {
+        val id = create()
+
+        service.setTip(id, 10)
+        assertEquals(1_100_000, record(id).zatoshi)
+        assertEquals(100_000, record(id).tipZatoshi)
+
+        service.setTip(id, 5)
+        assertEquals(1_050_000, record(id).zatoshi)
+
+        val address = setOf(record(id).address!!.value)
+        wallet.payments.value = listOf(payment("tx", zatoshi = 1_050_000, addresses = address, minedHeight = 100))
+        status(id) { it is InvoiceStatus.Paid }
+
+        service.setTip(id, 0)
+        assertEquals(1_050_000, record(id).zatoshi)
+    }
+
+    @Test
     fun `a split sale is shared by invoices with their own addresses`() = runBlocking {
         val splitId = createSplit(parts = 3)
 
@@ -261,6 +280,14 @@ class MerchantInvoiceServiceTest {
                 refundFeeZatoshi = refundFeeZatoshi,
                 refundTxIds = refundTxIds,
             )
+        }
+
+        override suspend fun updateTip(id: String, zatoshi: Long, tipPercent: Int, tipZatoshi: Long) = change(id) {
+            if (it.receivedZatoshi != 0L || it.canceledAt != null) {
+                it
+            } else {
+                it.copy(zatoshi = zatoshi, tipPercent = tipPercent, tipZatoshi = tipZatoshi)
+            }
         }
 
         override suspend fun accept(id: String, acceptedAt: Long) = change(id) { it.copy(acceptedAt = acceptedAt) }

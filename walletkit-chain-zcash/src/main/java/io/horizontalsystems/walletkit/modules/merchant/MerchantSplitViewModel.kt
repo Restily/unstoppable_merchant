@@ -33,8 +33,9 @@ data class MerchantSplitUiState(val parts: List<MerchantInvoice>?) {
     val isPaid: Boolean
         get() = !parts.isNullOrEmpty() && paidCount == parts.size
 
+    /** The price with the tips each person added. */
     val fiatAmount: BigDecimal
-        get() = parts.orEmpty().sumOf { it.record.fiatAmount }
+        get() = parts.orEmpty().sumOf { it.record.totalFiat }
 
     val zatoshi: Long
         get() = parts.orEmpty().sumOf { it.record.zatoshi }

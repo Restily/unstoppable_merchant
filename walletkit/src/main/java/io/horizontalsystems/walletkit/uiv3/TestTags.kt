@@ -248,6 +248,9 @@ object TestTags {
     const val MERCHANT_VIEWING_KEY_SHOW = "merchant_viewing_key_show"
     const val MERCHANT_VIEWING_KEY_COPY = "merchant_viewing_key_copy"
     const val MERCHANT_VIEWING_KEY_SHARE = "merchant_viewing_key_share"
+    // percent: 0, 5 or 10
+    fun merchantTip(percent: Int) = "merchant_tip_$percent"
+    fun merchantTips(currencyCode: String) = "merchant_tips_${currencyCode.lowercase()}"
 
     const val SETTINGS_MANAGE_WALLETS = "settings_manage_wallets"
     const val SETTINGS_BLOCKCHAIN = "settings_blockchain"

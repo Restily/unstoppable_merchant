@@ -65,7 +65,7 @@ class MerchantInvoiceService(
 
     /** Newest first. */
     val invoices: Flow<List<MerchantInvoice>> =
-        combine(tracked(), everySecond()) { tracked, time ->
+        combine(tracked(), everySecond(now)) { tracked, time ->
             tracked.records.map {
                 val status = InvoiceStatus.of(it, time, tracked.chainTip, tracked.isSynced)
                 MerchantInvoice(it, status, tracked.replyAddresses[it.id])
@@ -151,6 +151,19 @@ class MerchantInvoiceService(
 
     suspend fun cancel(invoiceId: String) = dao.cancel(invoiceId, now())
 
+    /**
+     * Adds the tip the customer chose to what the invoice asks for. Nothing changes once a
+     * payment has arrived or the invoice is closed.
+     */
+    suspend fun setTip(invoiceId: String, percent: Int) {
+        require(percent in InvoiceTip.PERCENTS) { "No such tip" }
+        val record = dao.observe(accountId).first().firstOrNull { it.id == invoiceId } ?: return
+        val isOpen = record.receivedZatoshi == 0L && record.canceledAt == null && now() < record.expiresAt
+        if (!isOpen) return
+        val tip = InvoiceTip.zatoshi(record.priceZatoshi, percent)
+        dao.updateTip(invoiceId, record.priceZatoshi + tip, percent, tip)
+    }
+
     /** Settles for what was paid although it is less than the price. */
     suspend fun accept(invoiceId: String) = dao.accept(invoiceId, now())
 
@@ -199,13 +212,6 @@ class MerchantInvoiceService(
         WalletState(payments, adapter.isSynced, adapter.chainTip)
     }.distinctUntilChanged()
 
-    private fun everySecond(): Flow<Long> = flow {
-        while (true) {
-            emit(now())
-            delay(1_000)
-        }
-    }
-
     private val IZcashInvoiceAdapter.isSynced: Boolean
         get() = balanceState == AdapterState.Synced
 
@@ -226,5 +232,12 @@ class MerchantInvoiceService(
     companion object {
         const val LIFETIME_SECONDS = 15 * 60L
         private const val RETRY_MILLIS = 2_000L
+    }
+}
+
+private fun everySecond(now: () -> Long): Flow<Long> = flow {
+    while (true) {
+        emit(now())
+        delay(1_000)
     }
 }
