@@ -344,6 +344,7 @@ private fun Notices(uiState: NewSaleUiState) {
             formatFiat(check.marketRate, uiState.currency.code),
         )
         ManualRateCheck.Unchecked -> stringResource(R.string.Merchant_ManualRateUnchecked)
+        ManualRateCheck.NoMarket -> stringResource(R.string.Merchant_ManualRateNoMarket)
         ManualRateCheck.Accepted, null -> null
     }
     (listOfNotNull(rateCheck) + texts.map { stringResource(it) }).forEach {

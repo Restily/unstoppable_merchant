@@ -2446,4 +2446,5 @@
     <string name="Merchant_ProtectionHint">From, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirming</string>
     <string name="Merchant_ConfirmingInfo">Block %1$d of %2$d. A large sale counts as paid once its payment is %2$d blocks deep.</string>
+    <string name="Merchant_ManualRateNoMarket">There is no market rate to check this rate against, so in cashier mode a sale cannot be made at it. Wait for the market rate.</string>
 </resources>

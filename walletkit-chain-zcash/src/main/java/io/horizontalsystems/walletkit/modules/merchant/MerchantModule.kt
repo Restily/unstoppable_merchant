@@ -37,6 +37,7 @@ object MerchantModule {
             localStorage = App.localStorage,
             appStates = App.backgroundManager.stateFlow,
             onPaid = paymentAlert::announce,
+            isCashierMode = { App.pinComponent.isCashierModeOnFlow.value },
         ) as T
     }
 

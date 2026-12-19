@@ -63,6 +63,17 @@ class ManualRateCheckTest {
     }
 
     @Test
+    fun `a cashier cannot price a sale at a rate nothing checks`() {
+        val sale = SaleRate.of("1", MerchantRateState.Unavailable, now = 5, allowUnchecked = false)
+
+        assertEquals(null, sale.rate)
+        assertEquals(ManualRateCheck.NoMarket, sale.manualCheck)
+        // With a market rate to check it against, a close rate is still taken.
+        val close = SaleRate.of("300000", available, now = 5, allowUnchecked = false)
+        assertEquals(ManualRateCheck.Accepted, close.manualCheck)
+    }
+
+    @Test
     fun `an empty or zero rate prices nothing`() {
         assertEquals(SaleRate(null, null), SaleRate.of("", available, now = 5))
         assertEquals(SaleRate(null, null), SaleRate.of("0", available, now = 5))

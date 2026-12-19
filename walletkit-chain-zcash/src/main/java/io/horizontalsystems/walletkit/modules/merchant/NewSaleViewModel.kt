@@ -30,6 +30,7 @@ class NewSaleViewModel(
     private val localStorage: ILocalStorage,
     appStates: Flow<BackgroundManagerState>,
     onPaid: (MerchantInvoice, isAppOpen: Boolean) -> Unit,
+    private val isCashierMode: () -> Boolean = { false },
 ) : ViewModelUiState<NewSaleUiState>() {
 
     private var currency = defaultCurrency
@@ -151,6 +152,8 @@ class NewSaleViewModel(
         amountText = ""
         note = ""
         parts = 1
+        // A cashier gets a typed rate for one sale only: the owner allows it each time.
+        if (isCashierMode()) manualRateText = null
         if (currency != defaultCurrency) {
             currency = defaultCurrency
             manualRateText = null
@@ -162,7 +165,12 @@ class NewSaleViewModel(
     private val defaultCurrency: MerchantCurrency
         get() = MerchantCurrency.of(localStorage.merchantCurrencyCode) ?: MerchantCurrency.KZT
 
-    private fun saleRate() = SaleRate.of(manualRateText, marketRate, System.currentTimeMillis() / 1000)
+    private fun saleRate() = SaleRate.of(
+        manualRateText = manualRateText,
+        market = marketRate,
+        now = System.currentTimeMillis() / 1000,
+        allowUnchecked = !isCashierMode(),
+    )
 
     private fun followRate() {
         ratesJob?.cancel()

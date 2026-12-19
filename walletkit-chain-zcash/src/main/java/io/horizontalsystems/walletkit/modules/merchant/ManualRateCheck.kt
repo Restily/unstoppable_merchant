@@ -15,6 +15,9 @@ sealed class ManualRateCheck {
     /** Allowed, but there is no market rate to hold it against. */
     data object Unchecked : ManualRateCheck()
 
+    /** Refused: there is no market rate to hold it against, and a cashier has the phone. */
+    data object NoMarket : ManualRateCheck()
+
     data class TooFar(val marketRate: BigDecimal) : ManualRateCheck()
 
     companion object {
@@ -32,17 +35,24 @@ sealed class ManualRateCheck {
 
 /**
  * The rate a sale is priced at: the market's, or the one typed by hand when it passes
- * [ManualRateCheck]. [manualCheck] is null while no rate is typed.
+ * [ManualRateCheck]. [manualCheck] is null while no rate is typed. A rate that cannot be checked
+ * is taken only when [allowUnchecked], which a cashier is not.
  */
 data class SaleRate(val rate: MerchantRate?, val manualCheck: ManualRateCheck?) {
     companion object {
-        fun of(manualRateText: String?, market: MerchantRateState, now: Long): SaleRate {
+        fun of(
+            manualRateText: String?,
+            market: MerchantRateState,
+            now: Long,
+            allowUnchecked: Boolean = true,
+        ): SaleRate {
             val marketRate = (market as? MerchantRateState.Available)?.rate
             val manual = manualRateText?.let(::parseFiatAmount)?.takeIf { it.signum() > 0 }
             val check = manual?.let { ManualRateCheck.of(it, marketRate?.value) }
+                ?.let { if (it == ManualRateCheck.Unchecked && !allowUnchecked) ManualRateCheck.NoMarket else it }
             val rate = when {
                 manualRateText == null -> marketRate
-                manual == null || check is ManualRateCheck.TooFar -> null
+                manual == null || check is ManualRateCheck.TooFar || check == ManualRateCheck.NoMarket -> null
                 else -> MerchantRate(manual, now, isManual = true)
             }
             return SaleRate(rate, check)

@@ -2092,4 +2092,5 @@
     <string name="Merchant_ProtectionHint">Desde, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirmando</string>
     <string name="Merchant_ConfirmingInfo">Bloque %1$d de %2$d. Una venta grande cuenta como pagada cuando su pago tiene %2$d bloques.</string>
+    <string name="Merchant_ManualRateNoMarket">No hay tipo de mercado con el que comparar este, así que en modo cajero no se puede vender a este tipo. Espera al tipo de mercado.</string>
 </resources>

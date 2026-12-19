@@ -2097,4 +2097,5 @@
     <string name="Merchant_ProtectionHint">A partir de, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirmando</string>
     <string name="Merchant_ConfirmingInfo">Bloco %1$d de %2$d. Uma venda grande conta como paga quando o pagamento tem %2$d blocos.</string>
+    <string name="Merchant_ManualRateNoMarket">Não há cotação de mercado para conferir esta, então no modo caixa não é possível vender por ela. Aguarde a cotação de mercado.</string>
 </resources>

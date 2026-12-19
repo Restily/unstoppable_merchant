@@ -2080,4 +2080,5 @@
     <string name="Merchant_ProtectionHint">از، %1$s</string>
     <string name="Merchant_Status_Confirming">در حال تأیید</string>
     <string name="Merchant_ConfirmingInfo">بلوک %1$d از %2$d. فروش بزرگ وقتی پرداخت‌شده حساب می‌شود که پرداختش %2$d بلوک عمق داشته باشد.</string>
+    <string name="Merchant_ManualRateNoMarket">نرخ بازاری برای بررسی این نرخ وجود ندارد، پس در حالت صندوقدار نمی‌توان با آن فروخت. منتظر نرخ بازار بمانید.</string>
 </resources>
