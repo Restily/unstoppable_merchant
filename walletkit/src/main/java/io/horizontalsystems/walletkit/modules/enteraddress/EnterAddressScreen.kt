@@ -15,6 +15,7 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.components.InputState
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.adapters.NoTrustlineError
 import io.horizontalsystems.walletkit.core.address.AddressCheckResult
 import io.horizontalsystems.walletkit.core.address.AddressCheckType
@@ -77,6 +79,9 @@ fun EnterAddressScreen(
     )
 
     val uiState = viewModel.uiState
+    // The owner's contacts and recent addresses are not shown to a cashier, who could also add
+    // their own address there under someone else's name.
+    val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
     // A flagged address is valid: its frame turns red too, but it has no error under it
     val invalid = uiState.inputState is DataState.Error && !uiState.risky
     val phishingCheck = uiState.phishingCheck
@@ -125,15 +130,17 @@ fun EnterAddressScreen(
                         InputError(if (invalid) uiState.errorDescription() else null)
                     }
 
-                    AddressSuggestions(
-                        recents = uiState.recents,
-                        wallets = uiState.wallets,
-                        contacts = uiState.contacts,
-                        onAddContact = {
-                            navigation.slideFromRight(ContactPage(null, null, token.blockchainType))
-                        },
-                        onClick = viewModel::onPickAddress,
-                    )
+                    if (!isCashierMode) {
+                        AddressSuggestions(
+                            recents = uiState.recents,
+                            wallets = uiState.wallets,
+                            contacts = uiState.contacts,
+                            onAddContact = {
+                                navigation.slideFromRight(ContactPage(null, null, token.blockchainType))
+                            },
+                            onClick = viewModel::onPickAddress,
+                        )
+                    }
                 }
             }
 
