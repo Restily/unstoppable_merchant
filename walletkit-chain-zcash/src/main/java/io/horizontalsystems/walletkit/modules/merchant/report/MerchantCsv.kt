@@ -71,9 +71,9 @@ class MerchantCsv(private val zone: ZoneId, locale: Locale) {
 
     private fun number(value: BigDecimal): String = value.toPlainString().replace('.', decimalSeparator)
 
-    // A spreadsheet runs a cell that starts with one of these as a formula.
+    // A spreadsheet runs a cell that starts with one of these as a formula, also after spaces.
     private fun text(value: String): String =
-        if (value.firstOrNull() in FORMULA_STARTS) "'$value" else value
+        if (value.trimStart(' ').firstOrNull() in FORMULA_STARTS) "'$value" else value
 
     private fun quoted(value: String): String =
         if (value.any { it in quotedChars }) {
@@ -85,7 +85,7 @@ class MerchantCsv(private val zone: ZoneId, locale: Locale) {
     private companion object {
         // Without it Excel takes the file for one in the old Windows encoding.
         const val BYTE_ORDER_MARK = "\uFEFF"
-        val FORMULA_STARTS = setOf('=', '+', '-', '@', '\t', '\r')
+        val FORMULA_STARTS = setOf('=', '+', '-', '@', '\t', '\r', '\n', '|', '＝', '＋', '－', '＠')
         val timeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
     }
 }
