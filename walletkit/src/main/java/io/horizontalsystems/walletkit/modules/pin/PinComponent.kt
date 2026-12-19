@@ -3,11 +3,13 @@ package io.horizontalsystems.walletkit.modules.pin
 import android.content.Context
 import io.horizontalsystems.walletkit.IPinComponent
 import io.horizontalsystems.walletkit.IPinSettingsStorage
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.BackgroundManager
 import io.horizontalsystems.walletkit.core.BackgroundManagerState
 import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.managers.UserManager
 import io.horizontalsystems.walletkit.modules.pin.core.AppLockManager
+import io.horizontalsystems.walletkit.modules.pin.core.CashierPinStorage
 import io.horizontalsystems.walletkit.modules.pin.core.PinDbStorage
 import io.horizontalsystems.walletkit.modules.pin.core.PinManager
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +40,12 @@ class PinComponent(
     private val lockManager: AppLockManager by lazy {
         AppLockManager(context, pinManager, localStorage)
     }
+
+    private val cashierPins = CashierPinStorage(context)
+    private val _isCashierModeOnFlow = MutableStateFlow(cashierPins.isSet)
+
+    override var isCashierSession = false
+        private set
 
     init {
         observeBackgroundState()
@@ -118,6 +126,8 @@ class PinComponent(
     }
 
     override fun disablePin() {
+        // Without the owner's passcode nothing could keep the cashier in Merchant Mode.
+        disableCashierMode()
         scope.launch {
             pinManager.disablePin(userManager.getUserLevel())
             userManager.disallowAccountsForDuress()
@@ -133,15 +143,49 @@ class PinComponent(
 
     // Unlock operations
     override fun unlock(pin: String): Boolean {
-        val pinLevel = pinManager.getPinLevelSync(pin) ?: return false
+        val pinLevel = pinManager.getPinLevelSync(pin) ?: return unlockAsCashier(pin)
 
+        isCashierSession = false
         lockManager.unlock()
         userManager.setUserLevel(pinLevel)
 
         return true
     }
 
+    // The cashier's passcode opens the owner's wallets, but only Merchant Mode is reachable: the
+    // navigation takes the cashier there and keeps them there (see Nav3).
+    private fun unlockAsCashier(pin: String): Boolean {
+        if (!_isCashierModeOnFlow.value || !cashierPins.matches(pin)) return false
+        // A wallet action asked for while locked is not the cashier's to finish.
+        App.lockGate.cancelUnlockRequest()
+        isCashierSession = true
+        lockManager.unlock()
+        userManager.setUserLevel(cashierPins.ownerLevel)
+        return true
+    }
+
+    override val isCashierModeOnFlow: StateFlow<Boolean>
+        get() = _isCashierModeOnFlow
+
+    override fun isCashierPinFree(pin: String): Boolean = pinManager.getPinLevelSync(pin) == null
+
+    override fun setCashierPin(pin: String) {
+        cashierPins.store(pin, userManager.getUserLevel())
+        _isCashierModeOnFlow.value = true
+    }
+
+    override fun disableCashierMode() {
+        isCashierSession = false
+        cashierPins.clear()
+        _isCashierModeOnFlow.value = false
+    }
+
+    override fun lockNow() {
+        lockManager.lock()
+    }
+
     override fun onBiometricUnlock() {
+        isCashierSession = false
         lockManager.unlock()
         userManager.setUserLevel(pinManager.getPinLevelLast())
     }

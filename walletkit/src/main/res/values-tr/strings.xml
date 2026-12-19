@@ -2077,4 +2077,9 @@
     <string name="Merchant_RefundByOwner">Bu cüzdan ödemeleri yalnızca izleyebilir. İadeleri sahibi ana cüzdandan yapar.</string>
     <string name="Merchant_OverpaymentReceived">Fazla ödeme alındı</string>
     <string name="Merchant_OverpaymentReceivedText">INV-%3$s fiyatından %1$s (%2$s) fazla. Farkı müşteriye iade edin.</string>
+    <string name="CashierPin_Title">Kasiyer şifresi</string>
+    <string name="CashierPin_Description">Kasiyer uygulamayı bu şifreyle açar ve yalnızca ödeme alabilir. Satıcı modundan çıkmak, iadeler ve cüzdan sizin şifrenizi ister.</string>
+    <string name="CashierMode_PinRequired">Önce cüzdan için bir şifre belirleyin: kasiyer modu, para çıkabileceği her durumda bunu sorar.</string>
+    <string name="CashierMode_TurnOn">Kasiyer modu</string>
+    <string name="CashierMode_TurnOff">Kasiyer modunu kapat</string>
 </resources>

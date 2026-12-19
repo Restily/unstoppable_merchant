@@ -251,6 +251,7 @@ object TestTags {
     // percent: 0, 5 or 10
     fun merchantTip(percent: Int) = "merchant_tip_$percent"
     fun merchantTips(currencyCode: String) = "merchant_tips_${currencyCode.lowercase()}"
+    const val MERCHANT_CASHIER_MODE = "merchant_cashier_mode"
 
     const val SETTINGS_MANAGE_WALLETS = "settings_manage_wallets"
     const val SETTINGS_BLOCKCHAIN = "settings_blockchain"

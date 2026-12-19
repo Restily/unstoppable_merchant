@@ -99,6 +99,12 @@ fun Nav3(entryPage: HSPage) {
 
     LaunchedEffect(isLocked) {
         if (!isLocked) {
+            if (App.pinComponent.isCashierModeOnFlow.value) {
+                // Whoever unlocked, the cashier's phone opens in Merchant Mode. WalletConnect
+                // waits for cashier mode to end: it could sign for the owner's wallets.
+                openCashierHome(hsNavigation)
+                return@LaunchedEffect
+            }
             // Pair with any `wc:` link that arrived while locked, then re-show any WC
             // request/proposal that arrived while locked
             App.wcManager.flushPendingPairing()
@@ -172,7 +178,8 @@ private fun HandleNavigateToMain(
 ) {
     val navigateToMain by viewModel.navigateToMainLiveData.observeAsState()
     LaunchedEffect(navigateToMain) {
-        if (navigateToMain != null) {
+        // The cashier stays in Merchant Mode.
+        if (navigateToMain != null && !App.pinComponent.isCashierModeOnFlow.value) {
             navigation.removeLastUntil(EntryPage::class, false)
             viewModel.onNavigatedToMain()
         }
@@ -189,6 +196,8 @@ private fun IntentEffect(viewModel: MainActivityViewModel, navigation: HSNavigat
     LaunchedEffect(Unit) {
         if (launchIntentHandled) return@LaunchedEffect
         launchIntentHandled = true
+        // A link may open a send screen: not while the cashier has the phone.
+        if (App.pinComponent.isCashierModeOnFlow.value) return@LaunchedEffect
         activity?.intent?.let {
             when {
                 handleWalletConnectDeepLink(it, navigation) -> {}
@@ -200,6 +209,7 @@ private fun IntentEffect(viewModel: MainActivityViewModel, navigation: HSNavigat
     }
     DisposableEffect(activity) {
         val consumer = Consumer<Intent> {
+            if (App.pinComponent.isCashierModeOnFlow.value) return@Consumer
             when {
                 handleWalletConnectDeepLink(it, navigation) -> {}
                 handleMarketDeepLink(it, activity, navigation, openPage = true) -> {}
@@ -328,7 +338,7 @@ private fun HandleWcEvent(
         // Don't open WC bottom sheets while the app is locked. The event is retained in
         // WCDelegate and re-emitted via reEmitPendingWcEventIfNeeded() once the user unlocks,
         // so the request/proposal isn't lost behind the pin screen.
-        val deferWhileLocked = App.pinComponent.isLocked &&
+        val deferWhileLocked = (App.pinComponent.isLocked || App.pinComponent.isCashierModeOnFlow.value) &&
                 (event is HSDAppEvent.SessionRequest || event is HSDAppEvent.SessionProposal)
         if (deferWhileLocked) {
             viewModel.onWcEventHandled()

@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 class PinSetViewModel(
     private val pinComponent: IPinComponent,
     private val forDuress: Boolean,
+    private val forCashier: Boolean = false,
 ) : ViewModelUiState<PinSetViewState>() {
 
     private var enteredPin = ""
@@ -57,7 +58,7 @@ class PinSetViewModel(
 
         when {
             stage == Enter -> {
-                if (pinComponent.isUnique(enteredPin, forDuress)) {
+                if (isFree(enteredPin)) {
                     submittedPin = enteredPin
 
                     enteredPin = ""
@@ -77,7 +78,9 @@ class PinSetViewModel(
             submittedPin.isNotEmpty() -> {
                 if (submittedPin == enteredPin) {
                     try {
-                        if (forDuress) {
+                        if (forCashier) {
+                            pinComponent.setCashierPin(submittedPin)
+                        } else if (forDuress) {
                             pinComponent.setDuressPin(submittedPin)
                         } else {
                             pinComponent.setPin(submittedPin)
@@ -94,6 +97,9 @@ class PinSetViewModel(
             }
         }
     }
+
+    private fun isFree(pin: String): Boolean =
+        if (forCashier) pinComponent.isCashierPinFree(pin) else pinComponent.isUnique(pin, forDuress)
 
     private fun resetWithError(errorMessage: Int) {
         submittedPin = ""

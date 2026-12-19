@@ -52,6 +52,23 @@ interface IPinComponent {
     fun updateLastExitDateBeforeRestart()
     fun isUnique(pin: String, forDuress: Boolean): Boolean
     fun keepUnlocked()
+
+    /**
+     * Whether Merchant Mode is locked for a cashier: their passcode unlocks the app into Merchant
+     * Mode, and leaving it takes the owner's passcode.
+     */
+    val isCashierModeOnFlow: StateFlow<Boolean>
+
+    /** A cashier's passcode must not be one that already unlocks the wallet. */
+    fun isCashierPinFree(pin: String): Boolean
+    fun setCashierPin(pin: String)
+    fun disableCashierMode()
+
+    /** Whether the app was last unlocked with the cashier's passcode rather than the owner's. */
+    val isCashierSession: Boolean
+
+    /** Locks the app at once, as after the auto-lock time. */
+    fun lockNow()
 }
 
 interface ILockoutStorage {

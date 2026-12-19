@@ -2064,4 +2064,9 @@
     <string name="Merchant_RefundByOwner">این کیف پول فقط می‌تواند پرداخت‌ها را ببیند. بازپرداخت را مالک از کیف پول اصلی انجام می‌دهد.</string>
     <string name="Merchant_OverpaymentReceived">اضافه‌پرداخت دریافت شد</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) بیشتر از قیمت INV-%3$s. مابه‌التفاوت را به مشتری برگردانید.</string>
+    <string name="CashierPin_Title">رمز صندوقدار</string>
+    <string name="CashierPin_Description">صندوقدار با این رمز برنامه را باز می‌کند و فقط می‌تواند پرداخت دریافت کند. خروج از حالت فروشنده، بازپرداخت و کیف پول به رمز شما نیاز دارد.</string>
+    <string name="CashierMode_PinRequired">ابتدا برای کیف پول رمز بگذارید: حالت صندوقدار هر بار که ممکن است پول خارج شود آن را می‌پرسد.</string>
+    <string name="CashierMode_TurnOn">حالت صندوقدار</string>
+    <string name="CashierMode_TurnOff">خاموش کردن حالت صندوقدار</string>
 </resources>

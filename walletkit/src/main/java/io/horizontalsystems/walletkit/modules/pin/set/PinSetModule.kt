@@ -6,11 +6,14 @@ import io.horizontalsystems.walletkit.core.App
 
 object PinSetModule {
 
-    class Factory(private val forDuress: Boolean) : ViewModelProvider.Factory {
+    class Factory(
+        private val forDuress: Boolean,
+        private val forCashier: Boolean = false,
+    ) : ViewModelProvider.Factory {
 
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return PinSetViewModel(App.pinComponent, forDuress) as T
+            return PinSetViewModel(App.pinComponent, forDuress, forCashier) as T
         }
     }
 

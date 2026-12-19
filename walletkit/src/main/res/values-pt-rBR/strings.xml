@@ -2081,4 +2081,9 @@
     <string name="Merchant_RefundByOwner">Esta carteira só pode ver os pagamentos. As devoluções são feitas pelo proprietário na carteira principal.</string>
     <string name="Merchant_OverpaymentReceived">Pagamento a mais recebido</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) a mais que o preço de INV-%3$s. Devolva a diferença ao cliente.</string>
+    <string name="CashierPin_Title">Código do caixa</string>
+    <string name="CashierPin_Description">O caixa desbloqueia o app com este código e só pode receber pagamentos. Sair do modo lojista, devoluções e a carteira exigem o seu código.</string>
+    <string name="CashierMode_PinRequired">Defina primeiro um código para a carteira: o modo caixa o pede sempre que o dinheiro puder sair.</string>
+    <string name="CashierMode_TurnOn">Modo caixa</string>
+    <string name="CashierMode_TurnOff">Desativar modo caixa</string>
 </resources>

@@ -18,7 +18,8 @@ fun PinSet(
     onBackPress: () -> Unit,
     modifier: Modifier = Modifier,
     forDuress: Boolean = false,
-    viewModel: PinSetViewModel = viewModel(factory = PinSetModule.Factory(forDuress))
+    forCashier: Boolean = false,
+    viewModel: PinSetViewModel = viewModel(factory = PinSetModule.Factory(forDuress, forCashier))
 ) {
     if (viewModel.uiState.finished) {
         dismissWithSuccess.invoke()

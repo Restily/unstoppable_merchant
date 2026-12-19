@@ -2075,4 +2075,9 @@
     <string name="Merchant_RefundByOwner">此钱包只能查看付款。退款由所有者在主钱包中进行。</string>
     <string name="Merchant_OverpaymentReceived">收到多付款项</string>
     <string name="Merchant_OverpaymentReceivedText">比 INV-%3$s 的价格多 %1$s（%2$s）。请把差额退还给顾客。</string>
+    <string name="CashierPin_Title">收银员密码</string>
+    <string name="CashierPin_Description">收银员用此密码打开应用，只能收款。退出商家模式、退款和打开钱包都需要你的密码。</string>
+    <string name="CashierMode_PinRequired">请先为钱包设置密码：每当资金可能转出时，收银员模式都会要求输入它。</string>
+    <string name="CashierMode_TurnOn">收银员模式</string>
+    <string name="CashierMode_TurnOff">关闭收银员模式</string>
 </resources>

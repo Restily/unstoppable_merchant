@@ -2078,4 +2078,9 @@
     <string name="Merchant_RefundByOwner">Ce portefeuille ne peut que voir les paiements. Les remboursements sont faits par le propriétaire depuis le portefeuille principal.</string>
     <string name="Merchant_OverpaymentReceived">Trop-perçu reçu</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) de plus que le prix de INV-%3$s. Rendez la différence au client.</string>
+    <string name="CashierPin_Title">Code caissier</string>
+    <string name="CashierPin_Description">Le caissier déverrouille l\'app avec ce code et peut seulement encaisser. Quitter le mode marchand, rembourser et ouvrir le portefeuille demandent votre code.</string>
+    <string name="CashierMode_PinRequired">Définissez d\'abord un code pour le portefeuille : le mode caissier le demande chaque fois que de l\'argent pourrait sortir.</string>
+    <string name="CashierMode_TurnOn">Mode caissier</string>
+    <string name="CashierMode_TurnOff">Désactiver le mode caissier</string>
 </resources>

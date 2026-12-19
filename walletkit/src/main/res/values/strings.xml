@@ -2430,4 +2430,9 @@
     <string name="Merchant_RefundByOwner">This wallet can only watch payments. Refunds are made by the owner from the main wallet.</string>
     <string name="Merchant_OverpaymentReceived">Overpayment received</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) more than the price of INV-%3$s. Return the difference to the customer.</string>
+    <string name="CashierPin_Title">Cashier Passcode</string>
+    <string name="CashierPin_Description">The cashier unlocks the app with this passcode and can only take payments. Leaving Merchant Mode, refunds and the wallet need your passcode.</string>
+    <string name="CashierMode_PinRequired">Set a passcode for the wallet first: cashier mode asks for it whenever money could leave.</string>
+    <string name="CashierMode_TurnOn">Cashier Mode</string>
+    <string name="CashierMode_TurnOff">Turn Off Cashier Mode</string>
 </resources>

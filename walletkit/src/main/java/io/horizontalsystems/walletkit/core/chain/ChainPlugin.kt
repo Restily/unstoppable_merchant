@@ -373,6 +373,13 @@ interface ChainPlugin {
      */
     fun tokenActivationInfo(wallet: Wallet): io.horizontalsystems.walletkit.core.TokenActivationInfo? = null
 
+    /**
+     * The page a cashier is kept on while cashier mode is on (Zcash's Merchant Mode), or null
+     * when this chain has none or its wallet is not active. Waits a little for the wallets to
+     * load after a start.
+     */
+    suspend fun cashierHomePage(): HSPage? = null
+
     /** Extra cells on the token balance screen (e.g. Monero account picker). */
     @Composable
     fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) = Unit

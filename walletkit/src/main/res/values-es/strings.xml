@@ -2076,4 +2076,9 @@
     <string name="Merchant_RefundByOwner">Esta billetera solo puede ver los pagos. Las devoluciones las hace el propietario desde la billetera principal.</string>
     <string name="Merchant_OverpaymentReceived">Pago de más recibido</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) más que el precio de INV-%3$s. Devuelve la diferencia al cliente.</string>
+    <string name="CashierPin_Title">Código de cajero</string>
+    <string name="CashierPin_Description">El cajero desbloquea la app con este código y solo puede cobrar. Salir del modo comerciante, las devoluciones y la billetera requieren tu código.</string>
+    <string name="CashierMode_PinRequired">Primero configura un código para la billetera: el modo cajero lo pide siempre que el dinero pueda salir.</string>
+    <string name="CashierMode_TurnOn">Modo cajero</string>
+    <string name="CashierMode_TurnOff">Desactivar modo cajero</string>
 </resources>

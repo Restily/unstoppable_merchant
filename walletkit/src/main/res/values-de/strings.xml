@@ -2081,4 +2081,9 @@
     <string name="Merchant_RefundByOwner">Diese Wallet kann Zahlungen nur beobachten. Rückerstattungen macht der Inhaber aus der Haupt-Wallet.</string>
     <string name="Merchant_OverpaymentReceived">Überzahlung erhalten</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) mehr als der Preis von INV-%3$s. Erstatte dem Kunden die Differenz.</string>
+    <string name="CashierPin_Title">Kassierer-Code</string>
+    <string name="CashierPin_Description">Der Kassierer entsperrt die App mit diesem Code und kann nur Zahlungen annehmen. Zum Verlassen des Händlermodus, für Rückerstattungen und die Wallet braucht es deinen Code.</string>
+    <string name="CashierMode_PinRequired">Lege zuerst einen Code für die Wallet fest: Der Kassierermodus fragt danach, wann immer Geld abfließen könnte.</string>
+    <string name="CashierMode_TurnOn">Kassierermodus</string>
+    <string name="CashierMode_TurnOff">Kassierermodus beenden</string>
 </resources>

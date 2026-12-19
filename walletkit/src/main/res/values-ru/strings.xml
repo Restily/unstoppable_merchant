@@ -2085,4 +2085,9 @@
     <string name="Merchant_RefundByOwner">Этот кошелёк только для просмотра. Возврат делает владелец из основного кошелька.</string>
     <string name="Merchant_OverpaymentReceived">Пришла переплата</string>
     <string name="Merchant_OverpaymentReceivedText">На %1$s (%2$s) больше цены INV-%3$s. Верните разницу покупателю.</string>
+    <string name="CashierPin_Title">Код кассира</string>
+    <string name="CashierPin_Description">Кассир открывает приложение этим кодом и может только принимать оплату. Для выхода из режима продавца, возвратов и кошелька нужен ваш код.</string>
+    <string name="CashierMode_PinRequired">Сначала задайте код для кошелька: режим кассира спрашивает его каждый раз, когда деньги могут уйти.</string>
+    <string name="CashierMode_TurnOn">Режим кассира</string>
+    <string name="CashierMode_TurnOff">Выключить режим кассира</string>
 </resources>
