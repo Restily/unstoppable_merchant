@@ -17,7 +17,7 @@ A cash register for shielded ZEC inside the wallet. It is opened from the Zcash 
 **What it does**
 
 - A price in USD, EUR or KZT becomes an invoice with a ZIP-321 QR code: each invoice has its own Orchard address and a reference in the memo. Payment is always in ZEC at the rate locked when the invoice is made, from the market or typed by hand.
-- The invoice follows the payment: waiting, seen in the mempool, paid at one confirmation, underpaid, overpaid, expired or canceled. The customer has 15 minutes to pay; a payment sent in that time is still accepted for 5 more minutes, and an invoice does not expire while the wallet is behind the chain.
+- The invoice follows the payment: waiting, seen in the mempool, paid at one confirmation (three for a large sale), underpaid, overpaid, expired or canceled. The customer has 15 minutes to pay; a payment sent in that time is still accepted for 5 more minutes, and an invoice does not expire while the wallet is behind the chain.
 - Too much, too little or too late: the merchant can return the difference or the whole payment, or accept an underpayment. A refund opens the wallet's own send screen filled in, with a receipt in the encrypted memo that only the customer can read.
 - A bill can be split equally among up to 10 people, each paying an invoice of their own.
 - The customer can add a tip of 5% or 10% before paying. Tips are kept apart from the price.
@@ -40,8 +40,8 @@ The owner opens Merchant Settings (the gear icon, behind their passcode), taps C
 
 - The cashier unlocks the app with their passcode and always lands on the new sale screen of the active account's Zcash wallet; whatever the owner left open above it is closed. The owner also lands in Merchant Mode until they turn cashier mode off, but keeps the pages they had open.
 - The cashier creates invoices, splits bills, lets customers tip and sees sales paid. An invoice that was open when the phone locked is still in the sales list.
-- Leaving Merchant Mode, switching to a rate typed by hand, cancelling an invoice, accepting an underpayment, exporting sales and Merchant Settings (with the viewing key and turning cashier mode off) ask for the owner's passcode. A typed rate stays within 10% of the market rate whoever types it.
-- A refund starts with the cashier: "Return the Difference" scans the customer's code. The send screen opens filled in, and its Send button asks for the owner's passcode, so the owner checks the address and the amount they approve. While cashier mode is on, every send asks for it, and the owner's contacts and recent addresses are not shown.
+- Leaving Merchant Mode, switching to a rate typed by hand, cancelling an invoice, accepting an underpayment, exporting sales and Merchant Settings (with the viewing key and turning cashier mode off) ask for the owner's passcode. A typed rate stays within 10% of the market rate. While a cashier has the phone it holds for one sale only, and with no market rate to check it against it is refused.
+- A refund starts with the cashier: "Return the Difference" scans the customer's code. The send screen opens filled in, and its Send button asks for the owner's passcode, so the owner checks the address and the amount they approve. While cashier mode is on, every send asks for it, the Private tab of the send screen is hidden, and the owner's contacts and recent addresses are not shown.
 - Fingerprint and face unlock are off while cashier mode is on: any finger enrolled on the phone would count as the owner's.
 - Links that would open a send screen are ignored while cashier mode is on. WalletConnect requests wait and show once cashier mode is off.
 
@@ -83,13 +83,14 @@ With their passcode the waiter sees only the watch wallet: they create invoices 
 
 - Merchant Mode never spends by itself: a refund is confirmed by the merchant on the send screen.
 - Nothing runs in the background. Payments are matched while a Merchant Mode screen is open, and on the next opening for those that came while it was closed.
-- A sale counts as paid at one confirmation, and from about 50 US dollars (₸25 000, €50; the owner changes this in Merchant Settings) only at three, about four minutes: a payment one block deep can still be undone by a reorganization of the chain. A reorganization deeper than that is not detected.
+- A sale counts as paid at one confirmation, and from about 50 US dollars (₸25 000, €50; the owner changes this in Merchant Settings) only at three, about four minutes: a payment one block deep can still be undone by a reorganization of the chain. A reorganization deeper than that is not detected, and a payment that a reorganization removes after the sale was paid stays counted.
+- The market rate is taken from the wallet's price service for as long as that service does not call it outdated, which can be up to about an hour, and it is not checked against a second source. The KZT rate goes through USD at the official rate of the National Bank of Kazakhstan, which can be a few days old.
 - A shielded payment does not show its sender, so a refund needs the customer's address. It is only ever scanned off the customer's phone at the counter (or pasted): never taken from a memo, which anyone who saw the invoice's code could write.
 - A transaction that names several invoices counts for none of them, since the wallet knows only its total. It is still in the wallet's own history. When one person pays a whole split bill to one part's code, that part shows as overpaid by the others' shares.
 - The time to pay and "paid late" go by the phone's clock (the block's time for a payment first seen in a block). A phone with a wrong clock gets these wrong.
 - A refund counts as sent from the moment the wallet lists it, before it is in a block; if it expires unmined, it is due again. Two refund screens opened one after the other, before either is sent, offer the same amount.
 - The viewing key shows outgoing payments too, and it cannot be revoked once given.
-- Prices are those of mainnet ZEC, also on testnet. The KZT rate comes from the National Bank of Kazakhstan through USD.
+- Prices are those of mainnet ZEC, also on testnet.
 - The refund receipt is in English.
 
 ## Supported Android Versions
