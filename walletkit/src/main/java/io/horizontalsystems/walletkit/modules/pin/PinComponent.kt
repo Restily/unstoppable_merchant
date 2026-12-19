@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PinComponent(
     private val context: Context,
@@ -144,8 +145,17 @@ class PinComponent(
     }
 
     // Unlock operations
-    override fun unlock(pin: String): Boolean {
-        val pinLevel = pinManager.getPinLevelSync(pin) ?: return unlockAsCashier(pin)
+    override fun unlock(pin: String): Boolean = unlock(pin) { cashierPins.matches(pin) }
+
+    // The cashier's passcode takes many hash rounds, which would stall the keypad.
+    override suspend fun unlockOffMainThread(pin: String): Boolean {
+        val isCashierPin = _isCashierModeOnFlow.value && pinManager.getPinLevelSync(pin) == null &&
+            withContext(Dispatchers.Default) { cashierPins.matches(pin) }
+        return unlock(pin) { isCashierPin }
+    }
+
+    private fun unlock(pin: String, isCashierPin: () -> Boolean): Boolean {
+        val pinLevel = pinManager.getPinLevelSync(pin) ?: return unlockAsCashier(isCashierPin)
 
         isCashierSession = false
         lockManager.unlock()
@@ -156,8 +166,8 @@ class PinComponent(
 
     // The cashier's passcode opens the owner's wallets, but only Merchant Mode is reachable: the
     // navigation takes the cashier there and keeps them there (see Nav3).
-    private fun unlockAsCashier(pin: String): Boolean {
-        if (!_isCashierModeOnFlow.value || !cashierPins.matches(pin)) return false
+    private fun unlockAsCashier(isCashierPin: () -> Boolean): Boolean {
+        if (!_isCashierModeOnFlow.value || !isCashierPin()) return false
         // A wallet action asked for while locked is not the cashier's to finish.
         App.lockGate.cancelUnlockRequest()
         isCashierSession = true

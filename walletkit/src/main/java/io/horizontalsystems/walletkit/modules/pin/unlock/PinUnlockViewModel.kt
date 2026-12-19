@@ -97,14 +97,15 @@ class PinUnlockViewModel(
             emitState()
 
             if (enteredPin.length == PinModule.PIN_COUNT) {
-                if (unlock(enteredPin)) {
-                    unlocked = true
-                    emitState()
-                } else {
-                    showShakeAnimation = true
-                    emitState()
+                val pin = enteredPin
+                viewModelScope.launch {
+                    if (unlock(pin)) {
+                        unlocked = true
+                        emitState()
+                    } else {
+                        showShakeAnimation = true
+                        emitState()
 
-                    viewModelScope.launch {
                         delay(500)
                         enteredPin = ""
 
@@ -166,8 +167,8 @@ class PinUnlockViewModel(
         }
     }
 
-    private fun unlock(pin: String): Boolean {
-        if (pinComponent.unlock(pin)) {
+    private suspend fun unlock(pin: String): Boolean {
+        if (pinComponent.unlockOffMainThread(pin)) {
             lockoutManager.dropFailedAttempts()
             return true
         } else {

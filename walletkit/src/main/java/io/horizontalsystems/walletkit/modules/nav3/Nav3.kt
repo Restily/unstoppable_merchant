@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.core.util.Consumer
@@ -110,7 +111,10 @@ fun Nav3(entryPage: HSPage) {
         val eventBusNavEntryDecorator = rememberResultEventBusNavEntryDecorator<HSPage>()
         val bottomSheetStrategy = remember { BottomSheetSceneStrategy<HSPage>() }
         NavDisplay(
-            modifier = Modifier.fillMaxSize(),
+            // Under the cover, the pages are hidden from screen readers too.
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (coverForCashier) Modifier.clearAndSetSemantics {} else Modifier),
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberSharedViewModelStoreNavEntryDecorator(),

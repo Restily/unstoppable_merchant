@@ -63,7 +63,9 @@ internal fun cashierHomePending(isLocked: Boolean, navigation: HSNavigation, onU
             pending = false
         }
     }
-    return pending && !isLocked
+    // Until the effect above has run, the frame right after an unlock is covered too.
+    val justUnlocked = wasLocked && isCashierMode
+    return (pending || justUnlocked) && !isLocked
 }
 
 /** Hides the pages and takes every touch and back press while the cashier's page is on its way. */

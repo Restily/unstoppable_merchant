@@ -46,6 +46,9 @@ interface IPinComponent {
     fun disableDuressPin()
     fun isDuressPinSet(): Boolean
     fun unlock(pin: String): Boolean
+
+    /** [unlock], with the slow check of the cashier's passcode done off the main thread. */
+    suspend fun unlockOffMainThread(pin: String): Boolean
     fun validateCurrentLevel(pin: String): Boolean
     fun onBiometricUnlock()
     fun initDefaultPinLevel()
