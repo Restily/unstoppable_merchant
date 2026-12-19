@@ -10,6 +10,46 @@ It is built with care and adheres to best programming practices and implementati
 
 More at [https://unstoppable.money](https://unstoppable.money)
 
+## Merchant Mode (this fork)
+
+A cash register for shielded ZEC inside the wallet. It is opened from the Zcash token page.
+
+**What it does**
+
+- A price in USD, EUR or KZT becomes an invoice with a ZIP-321 QR code: each invoice has its own Orchard address and a reference in the memo. Payment is always in ZEC at the rate locked when the invoice is made, from the market or typed by hand.
+- The invoice follows the payment: waiting, seen in the mempool, paid at one confirmation, underpaid, overpaid, expired or canceled. The customer has 15 minutes to pay; a payment sent in that time is still accepted for 5 more minutes, and an invoice does not expire while the wallet is behind the chain.
+- Too much, too little or too late: the merchant can return the difference or the whole payment, or accept an underpayment. A refund opens the wallet's own send screen filled in, with a receipt in the encrypted memo that only the customer can read.
+- A bill can be split equally among up to 10 people, each paying an invoice of their own.
+- The customer can add a tip of 5% or 10% before paying. Tips are kept apart from the price.
+- Sales by period with totals, exported as CSV.
+- A key icon shows the wallet's viewing key for the accountant: it sees every payment but cannot spend.
+
+**Build and try it**
+
+The `zcashTestnet` build type puts the Zcash wallet on testnet in a separate app:
+
+    ./gradlew :app:assembleBaseZcashTestnet
+    adb install -r app/build/outputs/apk/base/zcashTestnet/app-base-zcashTestnet.apk
+
+Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testnet ZEC from a faucet, open the Zcash token page and tap Merchant Mode.
+
+**Tests**
+
+    ./gradlew :walletkit-chain-zcash:testDebugUnitTest
+    ./gradlew detekt :architecture-tests:test
+    python .github/scripts/check_translations.py
+
+**Limitations**
+
+- Merchant Mode never spends by itself: a refund is confirmed by the merchant on the send screen.
+- Nothing runs in the background. Payments are matched while a Merchant Mode screen is open, and on the next opening for those that came while it was closed.
+- A payment counts as paid at one confirmation. A block reorganization that removes a confirmed payment is not detected.
+- A shielded payment does not show its sender, so a refund needs the customer's address, from the memo or scanned at the counter.
+- A transaction that names several invoices counts for none of them, since the wallet knows only its total.
+- The viewing key shows outgoing payments too, and it cannot be revoked once given.
+- Prices are those of mainnet ZEC, also on testnet. The KZT rate comes from the National Bank of Kazakhstan through USD.
+- The refund receipt is in English.
+
 ## Supported Android Versions
 
 Devices with Android versions 8.1 and above
