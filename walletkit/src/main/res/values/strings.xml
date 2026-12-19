@@ -2427,4 +2427,5 @@
     <string name="Merchant_PaymentReceived">Payment received</string>
     <string name="Merchant_PaymentReceivedText">%1$s for INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Merchant Mode payments</string>
+    <string name="Merchant_RefundByOwner">This wallet can only watch payments. Refunds are made by the owner from the main wallet.</string>
 </resources>

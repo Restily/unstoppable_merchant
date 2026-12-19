@@ -2073,4 +2073,5 @@
     <string name="Merchant_PaymentReceived">Pago recibido</string>
     <string name="Merchant_PaymentReceivedText">%1$s por INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Pagos del modo comerciante</string>
+    <string name="Merchant_RefundByOwner">Esta billetera solo puede ver los pagos. Las devoluciones las hace el propietario desde la billetera principal.</string>
 </resources>

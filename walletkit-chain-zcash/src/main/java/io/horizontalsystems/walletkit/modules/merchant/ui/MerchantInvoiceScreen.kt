@@ -81,7 +81,13 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
                 VSpacer(16.dp)
                 Status(invoice.status)
                 if (!uiState.isWalletSynced) SyncNotice()
-                MerchantDecision(invoice, uiState.refunds, actions.onAccept, actions.onRefund)
+                MerchantDecision(
+                    invoice = invoice,
+                    refunds = uiState.refunds,
+                    isRefundForOwner = uiState.isRefundForOwner,
+                    onAccept = actions.onAccept,
+                    onRefund = actions.onRefund,
+                )
                 VSpacer(24.dp)
                 Details(invoice.record)
                 VSpacer(24.dp)

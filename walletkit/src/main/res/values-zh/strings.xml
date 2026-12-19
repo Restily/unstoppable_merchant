@@ -2072,4 +2072,5 @@
     <string name="Merchant_PaymentReceived">已收到付款</string>
     <string name="Merchant_PaymentReceivedText">INV-%2$s：%1$s</string>
     <string name="Merchant_PaymentsChannel">商家模式付款</string>
+    <string name="Merchant_RefundByOwner">此钱包只能查看付款。退款由所有者在主钱包中进行。</string>
 </resources>

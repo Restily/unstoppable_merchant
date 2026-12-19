@@ -36,10 +36,8 @@ class MerchantInvoiceViewModel(
         paymentRequest = invoice?.let(::paymentRequest),
         isWalletSynced = isWalletSynced,
         canTip = (invoice?.status as? InvoiceStatus.Waiting)?.let { it.secondsLeft > 0 } == true,
-        refunds = invoice?.takeIf { canSend }
-            ?.let { invoice -> InvoiceRefund.Scope.entries.filter { InvoiceRefund.due(invoice, it) != null } }
-            .orEmpty()
-            .toSet(),
+        refunds = refunds().takeIf { canSend }.orEmpty(),
+        isRefundForOwner = !canSend && refunds().isNotEmpty(),
     )
 
     fun onCancel() {
@@ -52,6 +50,11 @@ class MerchantInvoiceViewModel(
 
     fun onAccept() {
         viewModelScope.launch { service.accept(invoiceId) }
+    }
+
+    private fun refunds(): Set<InvoiceRefund.Scope> {
+        val invoice = invoice ?: return emptySet()
+        return InvoiceRefund.Scope.entries.filter { InvoiceRefund.due(invoice, it) != null }.toSet()
     }
 
     // Asks for what is still missing, so the same screen serves to complete an underpayment.
@@ -80,4 +83,9 @@ data class MerchantInvoiceUiState(
     val canTip: Boolean,
     /** What can be returned now. Nothing in a wallet that is only watched. */
     val refunds: Set<InvoiceRefund.Scope>,
+    /**
+     * Something could be returned, but this wallet is only watched: it has no key to send with,
+     * so the owner returns it from the wallet that has.
+     */
+    val isRefundForOwner: Boolean,
 )

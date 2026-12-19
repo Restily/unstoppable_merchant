@@ -32,6 +32,7 @@ import io.horizontalsystems.walletkit.uiv3.TestTags
 internal fun MerchantDecision(
     invoice: MerchantInvoice,
     refunds: Set<InvoiceRefund.Scope>,
+    isRefundForOwner: Boolean,
     onAccept: () -> Unit,
     onRefund: (InvoiceRefund.Scope) -> Unit,
 ) {
@@ -41,7 +42,8 @@ internal fun MerchantDecision(
     val canReturnDifference = InvoiceRefund.Scope.Overpayment in refunds
     val canReturnAll = InvoiceRefund.Scope.Everything in refunds && (isUnderpaid || isLate)
 
-    val texts = messages(status, isLate, canReturnDifference)
+    val texts = messages(status, isLate, canReturnDifference) +
+        listOfNotNull(stringResource(R.string.Merchant_RefundByOwner).takeIf { isRefundForOwner })
     if (texts.isEmpty()) return
 
     Column(

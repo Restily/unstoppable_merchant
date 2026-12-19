@@ -2082,4 +2082,5 @@
     <string name="Merchant_PaymentReceived">Оплата получена</string>
     <string name="Merchant_PaymentReceivedText">%1$s за INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Оплаты в режиме продавца</string>
+    <string name="Merchant_RefundByOwner">Этот кошелёк только для просмотра. Возврат делает владелец из основного кошелька.</string>
 </resources>
