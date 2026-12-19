@@ -2441,7 +2441,7 @@
     <string name="Merchant_ProtectionHint">From, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirming</string>
     <string name="Merchant_ConfirmingInfo">Block %1$d of %2$d. A large sale counts as paid once its payment is %2$d blocks deep.</string>
-    <string name="Merchant_SplitBill">Split the Bill</string>
+    <string name="Merchant_SplitBillButton">Split the Bill</string>
     <string name="Merchant_CustomTip">Other</string>
     <string name="Merchant_CustomTipHint">Percent, 0–%1$d</string>
 </resources>

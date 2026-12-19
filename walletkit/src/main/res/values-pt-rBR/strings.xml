@@ -2092,7 +2092,7 @@
     <string name="Merchant_ProtectionHint">A partir de, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirmando</string>
     <string name="Merchant_ConfirmingInfo">Bloco %1$d de %2$d. Uma venda grande conta como paga quando o pagamento tem %2$d blocos.</string>
-    <string name="Merchant_SplitBill">Dividir a conta</string>
+    <string name="Merchant_SplitBillButton">Dividir a conta</string>
     <string name="Merchant_CustomTip">Outra</string>
     <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
 </resources>
