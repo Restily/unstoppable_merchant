@@ -11,7 +11,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
@@ -42,16 +48,19 @@ class NewSaleViewModel(
     private var parts = 1
     private var created: CreatedSale? = null
     private var ratesJob: Job? = null
-    private var isAppOpen = true
+    private val isAppOpen = MutableStateFlow(true)
+
+    /** Whether this screen is in view. The rate is refreshed only then, and the app is open. */
+    val isOnScreen = MutableStateFlow(false)
 
     init {
         viewModelScope.launch {
-            appStates.collect { isAppOpen = it == BackgroundManagerState.EnterForeground }
+            appStates.collect { isAppOpen.value = it == BackgroundManagerState.EnterForeground }
         }
         viewModelScope.launch {
             val watcher = PaidInvoiceWatcher()
             service.invoices.flowOn(Dispatchers.IO).collect { invoices ->
-                watcher.newlyPaid(invoices).forEach { onPaid(it, isAppOpen) }
+                watcher.newlyPaid(invoices).forEach { onPaid(it, isAppOpen.value) }
             }
         }
         viewModelScope.launch {
@@ -164,16 +173,14 @@ class NewSaleViewModel(
 
     private fun saleRate() = SaleRate.of(manualRateText, marketRate, System.currentTimeMillis() / 1000)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun followRate() {
         ratesJob?.cancel()
         marketRate = MerchantRateState.Loading
         ratesJob = viewModelScope.launch {
-            val refresh = flow {
-                while (true) {
-                    emit(Unit)
-                    delay(RATE_REFRESH_MILLIS)
-                }
-            }
+            val refresh = combine(isOnScreen, isAppOpen) { onScreen, open -> onScreen && open }
+                .distinctUntilChanged()
+                .flatMapLatest { visible -> if (visible) everyRateRefresh() else emptyFlow() }
             rateRepository.rates(currency, refresh).flowOn(Dispatchers.IO).collect {
                 marketRate = it
                 emitState()
@@ -183,7 +190,6 @@ class NewSaleViewModel(
 
     companion object {
         private const val MAX_NOTE_LENGTH = 60
-        private const val RATE_REFRESH_MILLIS = 30_000L
         private val amountRegex = Regex("""\d{0,12}([.,]\d{0,2})?""")
 
         // A comma is what most keyboards in the region offer for the decimal point.
@@ -219,6 +225,16 @@ data class NewSaleUiState(
     val canCreate: Boolean
         get() = split != null && isWalletReady
 }
+
+// A new market rate every 30 seconds while the new sale screen is in view.
+private fun everyRateRefresh(): Flow<Unit> = flow {
+    while (true) {
+        emit(Unit)
+        delay(RATE_REFRESH_MILLIS)
+    }
+}
+
+private const val RATE_REFRESH_MILLIS = 30_000L
 
 /** What the new sale screen opens once the sale is made. */
 sealed class CreatedSale {

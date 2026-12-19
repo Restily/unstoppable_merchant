@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +71,11 @@ internal fun NewSaleScreen(
     val uiState = viewModel.uiState
 
     AskToNotify()
+    // The market rate is refreshed while this screen is in view, not under an invoice.
+    DisposableEffect(viewModel) {
+        viewModel.isOnScreen.value = true
+        onDispose { viewModel.isOnScreen.value = false }
+    }
 
     val openSale by rememberUpdatedState(onOpenSale)
     LaunchedEffect(uiState.created) {
