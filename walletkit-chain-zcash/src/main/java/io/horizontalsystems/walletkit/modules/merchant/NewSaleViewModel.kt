@@ -149,7 +149,7 @@ class NewSaleViewModel(
         created = null
         amountText = ""
         note = ""
-        parts = 1""
+        parts = 1
         emitState()
     }
 
