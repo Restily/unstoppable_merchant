@@ -22,7 +22,7 @@ A cash register for shielded ZEC inside the wallet. It is opened from the Zcash 
 - A bill can be split equally among up to 10 people, each paying an invoice of their own.
 - The customer can add a tip of 5% or 10% before paying. Tips are kept apart from the price.
 - Sales by period with totals, exported as CSV.
-- A key icon shows the wallet's viewing key for the accountant: it sees every payment but cannot spend.
+- A key icon shows the wallet's viewing key for the accountant, behind the wallet's passcode and out of screenshots: it sees every payment but cannot spend. A copied key is marked sensitive and cleared from the clipboard after a while.
 
 **Build and try it**
 

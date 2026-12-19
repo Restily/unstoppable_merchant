@@ -124,7 +124,7 @@ private fun Key(key: String) {
                 icon = painterResource(R.drawable.copy_24),
                 title = stringResource(R.string.Button_Copy),
                 onClick = {
-                    TextHelper.copyText(key)
+                    TextHelper.copySecret(key)
                     HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
                 },
             )
