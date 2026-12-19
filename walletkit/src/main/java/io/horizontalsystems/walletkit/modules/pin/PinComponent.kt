@@ -182,6 +182,8 @@ class PinComponent(
     override fun isCashierPinFree(pin: String): Boolean = pinManager.getPinLevelSync(pin) == null
 
     override fun setCashierPin(pin: String) {
+        // Without the owner's passcode nothing could keep the cashier in Merchant Mode.
+        check(isPinSet) { "Cashier mode needs the owner's passcode first" }
         cashierPins.store(pin, userManager.getUserLevel())
         _isCashierModeOnFlow.value = true
     }

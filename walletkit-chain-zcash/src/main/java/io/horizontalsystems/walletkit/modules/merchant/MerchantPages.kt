@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.entities.Wallet
+import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.merchant.ui.CashierSettings
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
@@ -121,8 +123,15 @@ data class MerchantSettingsPage(val wallet: Wallet) : HSPage(requireAuthorizatio
     @Composable
     override fun GetContent(navigation: HSNavigation) {
         val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
-        val turnOnCashierMode = navigation.ensurePinSet(R.string.CashierMode_PinRequired) {
-            navigation.slideFromRight(SetCashierPinPage)
+        val view = LocalView.current
+        // The passcode typed next is always the cashier's: it never sets up the owner's one, which
+        // has to be there already.
+        val turnOnCashierMode = {
+            if (App.pinComponent.isPinSet) {
+                navigation.slideFromRight(SetCashierPinPage)
+            } else {
+                HudHelper.showErrorMessage(view, textRes = R.string.CashierMode_PinRequired)
+            }
         }
         val viewModel = viewModel<MerchantSettingsViewModel>(factory = MerchantModule.SettingsFactory())
         MerchantSettingsScreen(
