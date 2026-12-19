@@ -6,12 +6,16 @@ import io.horizontalsystems.walletkit.core.adapters.zcash.zcashPaymentRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class MerchantInvoiceViewModel(
     private val service: MerchantInvoiceService,
     private val invoiceId: String,
     private val canSend: Boolean,
 ) : ViewModelUiState<MerchantInvoiceUiState>() {
+
+    private val tipMutex = Mutex()
 
     private var invoice: MerchantInvoice? = null
     private var isWalletSynced = true
@@ -44,8 +48,9 @@ class MerchantInvoiceViewModel(
         viewModelScope.launch { service.cancel(invoiceId) }
     }
 
+    // One at a time and in order: a tip typed digit by digit must end at the last digit.
     fun onSelectTip(percent: Int) {
-        viewModelScope.launch { service.setTip(invoiceId, percent) }
+        viewModelScope.launch { tipMutex.withLock { service.setTip(invoiceId, percent) } }
     }
 
     fun onAccept() {

@@ -2096,4 +2096,7 @@
     <string name="Merchant_ProtectionHint">От, %1$s</string>
     <string name="Merchant_Status_Confirming">Подтверждается</string>
     <string name="Merchant_ConfirmingInfo">Блок %1$d из %2$d. Крупная продажа считается оплаченной, когда над платежом %2$d блока.</string>
+    <string name="Merchant_SplitBill">Разделить счёт</string>
+    <string name="Merchant_CustomTip">Свои</string>
+    <string name="Merchant_CustomTipHint">Процент, 0–%1$d</string>
 </resources>

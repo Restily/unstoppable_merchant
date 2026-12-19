@@ -170,6 +170,18 @@ private fun AskToNotify() {
 /** How many people share the bill, and what each of them pays. */
 @Composable
 private fun Split(uiState: NewSaleUiState, onChangeParts: (Int) -> Unit) {
+    // Splitting is an option: the counter opens at two people and closes again back at one.
+    if (uiState.parts == 1) {
+        HSButton(
+            modifier = Modifier.testTag(TestTags.MERCHANT_SPLIT_BILL),
+            variant = ButtonVariant.Secondary,
+            style = ButtonStyle.Transparent,
+            size = ButtonSize.Small,
+            title = stringResource(R.string.Merchant_SplitBill),
+            onClick = { onChangeParts(2) },
+        )
+        return
+    }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -184,7 +196,6 @@ private fun Split(uiState: NewSaleUiState, onChangeParts: (Int) -> Unit) {
                 size = ButtonSize.Small,
                 icon = painterResource(R.drawable.minus_24),
                 contentDescription = stringResource(R.string.Merchant_SplitLess),
-                enabled = uiState.parts > 1,
                 onClick = { onChangeParts(uiState.parts - 1) },
             )
             Text(
@@ -254,7 +265,7 @@ private fun CustomerPays(uiState: NewSaleUiState) {
     ) {
         Text(
             text = stringResource(R.string.Merchant_CustomerPays),
-            style = ComposeAppTheme.typography.subhead,
+            style = ComposeAppTheme.typography.body,
             color = ComposeAppTheme.colors.grey,
         )
         VSpacer(4.dp)
@@ -267,7 +278,7 @@ private fun CustomerPays(uiState: NewSaleUiState) {
         VSpacer(4.dp)
         Text(
             text = stringResource(R.string.Merchant_PaidInZec, uiState.currency.code),
-            style = ComposeAppTheme.typography.caption,
+            style = ComposeAppTheme.typography.subhead,
             color = ComposeAppTheme.colors.grey,
             textAlign = TextAlign.Center,
         )
@@ -317,12 +328,12 @@ private fun MarketRate(state: MerchantRateState, currency: MerchantCurrency) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.Merchant_Rate, formatFiat(state.rate.value, currency.code)),
-            style = ComposeAppTheme.typography.subhead,
+            style = ComposeAppTheme.typography.body,
             color = ComposeAppTheme.colors.leah,
         )
         Text(
             text = stringResource(R.string.Merchant_RateUpdated, formatTime(state.rate.updatedAt)),
-            style = ComposeAppTheme.typography.caption,
+            style = ComposeAppTheme.typography.subhead,
             color = ComposeAppTheme.colors.grey,
         )
     }

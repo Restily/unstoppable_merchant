@@ -160,7 +160,7 @@ class MerchantInvoiceService(
      * payment has arrived or the invoice is closed.
      */
     suspend fun setTip(invoiceId: String, percent: Int) {
-        require(percent in InvoiceTip.PERCENTS) { "No such tip" }
+        require(percent in 0..InvoiceTip.MAX_PERCENT) { "No such tip" }
         val record = dao.observe(accountId).first().firstOrNull { it.id == invoiceId } ?: return
         val isOpen = record.receivedZatoshi == 0L && record.canceledAt == null && now() < record.expiresAt
         if (!isOpen) return
