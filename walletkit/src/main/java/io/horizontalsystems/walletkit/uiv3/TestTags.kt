@@ -245,6 +245,9 @@ object TestTags {
     // index: the part's number, from 1
     fun merchantSplitPart(index: Int) = "merchant_split_part_$index"
     const val MERCHANT_VIEWING_KEY = "merchant_viewing_key"
+    const val MERCHANT_SETTINGS = "merchant_settings"
+    const val MERCHANT_SETTINGS_SAVE = "merchant_settings_save"
+    fun merchantProtectionThreshold(currencyCode: String) = "merchant_protection_threshold_$currencyCode"
     const val MERCHANT_VIEWING_KEY_SHOW = "merchant_viewing_key_show"
     const val MERCHANT_VIEWING_KEY_COPY = "merchant_viewing_key_copy"
     const val MERCHANT_VIEWING_KEY_SHARE = "merchant_viewing_key_share"

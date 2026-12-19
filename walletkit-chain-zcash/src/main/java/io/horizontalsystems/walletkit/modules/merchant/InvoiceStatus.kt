@@ -35,6 +35,12 @@ sealed class InvoiceStatus {
         val forgivenZatoshi: Long = 0,
     ) : InvoiceStatus()
 
+    /**
+     * The price is in a block, but a large sale waits for more blocks before it counts as paid:
+     * until then a reorganization of the chain could still undo the payment.
+     */
+    data class Confirming(val confirmations: Long, val required: Int) : InvoiceStatus()
+
     /** The customer was sent the money back, so the price is not covered any more. */
     data object Refunded : InvoiceStatus()
 
@@ -67,12 +73,14 @@ sealed class InvoiceStatus {
         private fun ofReceived(invoice: MerchantInvoiceRecord, now: Long, chainTip: Long?): InvoiceStatus {
             // The fee of a refund comes out of what is returned, so it is not missing from the price.
             val missing = invoice.zatoshi - (invoice.receivedZatoshi - invoice.refundedZatoshi)
+            val confirmations = confirmations(invoice.minedHeight, chainTip)
             return when {
                 missing > 0 && invoice.refundedZatoshi > 0 && invoice.heldZatoshi <= InvoiceAmount.MIN_ZATOSHI -> Refunded
                 missing > 0 && invoice.acceptedAt == null -> Underpaid(missing, canPayRest = now < invoice.expiresAt)
                 invoice.confirmedZatoshi < minOf(invoice.zatoshi, invoice.receivedZatoshi) -> Seen
+                confirmations < invoice.requiredConfirmations -> Confirming(confirmations, invoice.requiredConfirmations)
                 else -> Paid(
-                    confirmations = confirmations(invoice.minedHeight, chainTip),
+                    confirmations = confirmations,
                     overpaidZatoshi = (-missing - invoice.refundFeeZatoshi).coerceAtLeast(0),
                     forgivenZatoshi = missing.coerceAtLeast(0),
                 )

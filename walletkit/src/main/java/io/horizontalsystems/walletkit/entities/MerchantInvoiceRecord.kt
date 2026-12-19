@@ -60,4 +60,6 @@ data class MerchantInvoiceRecord(
      * when the wallet loses sight of a transaction, so that [firstPaymentAt] does not move.
      */
     @ColumnInfo(defaultValue = "") val paymentsSeenAt: String = "",
+    /** Blocks the payment must be under before the sale counts as paid, set when it is made. */
+    @ColumnInfo(defaultValue = "1") val requiredConfirmations: Int = 1,
 )

@@ -22,6 +22,7 @@ A cash register for shielded ZEC inside the wallet. It is opened from the Zcash 
 - A bill can be split equally among up to 10 people, each paying an invoice of their own.
 - The customer can add a tip of 5% or 10% before paying. Tips are kept apart from the price.
 - Sales by period with totals, exported as CSV.
+- Merchant Settings, behind the wallet's passcode, set the currency a new sale starts in and the prices from which a sale waits for three blocks.
 - A key icon shows the wallet's viewing key for the accountant, behind the wallet's passcode and out of screenshots: it sees every payment but cannot spend. A copied key is marked sensitive and cleared from the clipboard after a while.
 
 **Build and try it**
@@ -62,7 +63,7 @@ With their passcode the waiter sees only the watch wallet: they create invoices 
 
 - Merchant Mode never spends by itself: a refund is confirmed by the merchant on the send screen.
 - Nothing runs in the background. Payments are matched while a Merchant Mode screen is open, and on the next opening for those that came while it was closed.
-- A payment counts as paid at one confirmation. A block reorganization that removes a confirmed payment is not detected.
+- A sale counts as paid at one confirmation, and from about 50 US dollars (₸25 000, €50; the owner changes this in Merchant Settings) only at three, about four minutes: a payment one block deep can still be undone by a reorganization of the chain. A reorganization deeper than that is not detected.
 - A shielded payment does not show its sender, so a refund needs the customer's address. It is only ever scanned off the customer's phone at the counter (or pasted): never taken from a memo, which anyone who saw the invoice's code could write.
 - A transaction that names several invoices counts for none of them, since the wallet knows only its total. It is still in the wallet's own history. When one person pays a whole split bill to one part's code, that part shows as overpaid by the others' shares.
 - The time to pay and "paid late" go by the phone's clock (the block's time for a payment first seen in a block). A phone with a wrong clock gets these wrong.

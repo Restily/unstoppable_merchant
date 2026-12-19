@@ -2085,4 +2085,11 @@
     <string name="Merchant_ManualRateUnchecked">Es gibt keinen Marktkurs, mit dem dieser Kurs verglichen werden kann. Prüfe ihn: Der Kunde zahlt zu diesem Kurs.</string>
     <string name="Merchant_ManualRateMark">Manueller Kurs</string>
     <string name="Merchant_TipNotPaid">Es fehlt genau das Trinkgeld: Der Kunde hat den Code vielleicht vor der Wahl des Trinkgelds gescannt. Nimm an, um den Verkauf zum Preis abzuschließen.</string>
+    <string name="Merchant_Settings">Händlereinstellungen</string>
+    <string name="Merchant_DefaultCurrency">Währung eines neuen Verkaufs</string>
+    <string name="Merchant_Protection">Große Verkäufe</string>
+    <string name="Merchant_ProtectionInfo">Eine Zahlung in einem Block kann noch rückgängig gemacht werden. Ein Verkauf ab diesen Beträgen gilt nach %1$d Blöcken als bezahlt, etwa 4 Minuten; ein kleinerer nach einem Block.</string>
+    <string name="Merchant_ProtectionHint">Ab, %1$s</string>
+    <string name="Merchant_Status_Confirming">Wird bestätigt</string>
+    <string name="Merchant_ConfirmingInfo">Block %1$d von %2$d. Ein großer Verkauf gilt als bezahlt, sobald die Zahlung %2$d Blöcke tief liegt.</string>
 </resources>

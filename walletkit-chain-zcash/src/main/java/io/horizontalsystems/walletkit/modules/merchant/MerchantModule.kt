@@ -26,6 +26,7 @@ object MerchantModule {
             .onStart { emit(Unit) }
             .map { App.adapterManager.getAdapterForWallet<ZcashAdapter>(wallet)?.invoiceAdapter }
             .distinctUntilChanged(),
+        safeThresholds = { SafePayment.parse(App.localStorage.merchantSafeThresholds) },
     )
 
     @Suppress("UNCHECKED_CAST")
@@ -37,6 +38,12 @@ object MerchantModule {
             appStates = App.backgroundManager.stateFlow,
             onPaid = paymentAlert::announce,
         ) as T
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    class SettingsFactory : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            MerchantSettingsViewModel(App.localStorage) as T
     }
 
     @Suppress("UNCHECKED_CAST")

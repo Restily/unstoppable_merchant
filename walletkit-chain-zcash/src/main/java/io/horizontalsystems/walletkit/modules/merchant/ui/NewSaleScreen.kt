@@ -64,6 +64,7 @@ internal fun NewSaleScreen(
     onOpenSale: (CreatedSale) -> Unit,
     onOpenSales: () -> Unit,
     onOpenViewingKey: () -> Unit,
+    onOpenSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uiState = viewModel.uiState
@@ -83,6 +84,12 @@ internal fun NewSaleScreen(
         onBack = onBack,
         menuItems = listOf(
             // The sales history stays in the top right corner.
+            MenuItem(
+                title = TranslatableString.ResString(R.string.Merchant_Settings),
+                icon = R.drawable.gear_24,
+                testTag = TestTags.MERCHANT_SETTINGS,
+                onClick = onOpenSettings,
+            ),
             MenuItem(
                 title = TranslatableString.ResString(R.string.Merchant_ViewingKey),
                 icon = R.drawable.key_24,

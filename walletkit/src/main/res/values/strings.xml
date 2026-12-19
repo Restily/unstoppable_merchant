@@ -2434,4 +2434,11 @@
     <string name="Merchant_ManualRateUnchecked">There is no market rate to check this rate against. Make sure it is right: the customer pays at this rate.</string>
     <string name="Merchant_ManualRateMark">Manual rate</string>
     <string name="Merchant_TipNotPaid">Exactly the tip is missing: the customer may have scanned the code before the tip was chosen. Accept to close the sale at the price.</string>
+    <string name="Merchant_Settings">Merchant Settings</string>
+    <string name="Merchant_DefaultCurrency">Currency of a new sale</string>
+    <string name="Merchant_Protection">Large Sales</string>
+    <string name="Merchant_ProtectionInfo">A payment in one block can still be undone. A sale from these prices counts as paid after %1$d blocks, about 4 minutes; a smaller one after one block.</string>
+    <string name="Merchant_ProtectionHint">From, %1$s</string>
+    <string name="Merchant_Status_Confirming">Confirming</string>
+    <string name="Merchant_ConfirmingInfo">Block %1$d of %2$d. A large sale counts as paid once its payment is %2$d blocks deep.</string>
 </resources>

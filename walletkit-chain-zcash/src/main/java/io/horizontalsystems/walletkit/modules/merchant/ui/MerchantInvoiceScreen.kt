@@ -182,7 +182,8 @@ private fun PaymentRequest(request: String) {
 private fun StatusIcon(status: InvoiceStatus) {
     val icon = when (status) {
         is InvoiceStatus.Paid -> R.drawable.done_e_filled_24
-        InvoiceStatus.Seen -> R.drawable.radar_24
+        InvoiceStatus.Seen,
+        is InvoiceStatus.Confirming -> R.drawable.radar_24
         InvoiceStatus.Refunded -> R.drawable.back_e_filled_24
         InvoiceStatus.Canceled -> R.drawable.close_e_filled_24
         else -> R.drawable.clock_filled_24
@@ -217,6 +218,11 @@ private fun Status(status: InvoiceStatus) {
             }
             is InvoiceStatus.Underpaid -> stringResource(R.string.Merchant_Missing, formatZec(status.missingZatoshi))
             InvoiceStatus.Seen -> stringResource(R.string.Merchant_SeenInfo)
+            is InvoiceStatus.Confirming -> stringResource(
+                R.string.Merchant_ConfirmingInfo,
+                status.confirmations,
+                status.required,
+            )
             is InvoiceStatus.Paid -> stringResource(R.string.Merchant_Confirmations, status.confirmations.toString())
             InvoiceStatus.Expired -> stringResource(R.string.Merchant_ExpiredInfo)
             InvoiceStatus.Refunded,

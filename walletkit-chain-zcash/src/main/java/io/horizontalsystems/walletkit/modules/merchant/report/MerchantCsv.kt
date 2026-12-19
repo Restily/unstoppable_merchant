@@ -59,6 +59,7 @@ class MerchantCsv(private val zone: ZoneId, locale: Locale) {
         is InvoiceStatus.Waiting -> "waiting"
         is InvoiceStatus.Underpaid -> "underpaid"
         InvoiceStatus.Seen -> "unconfirmed"
+        is InvoiceStatus.Confirming -> "confirming"
         is InvoiceStatus.Paid -> if (status.forgivenZatoshi > 0) "paid_in_part" else "paid"
         InvoiceStatus.Refunded -> "refunded"
         InvoiceStatus.Expired -> "expired"

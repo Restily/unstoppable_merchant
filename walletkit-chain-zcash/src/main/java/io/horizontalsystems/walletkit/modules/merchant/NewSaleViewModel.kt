@@ -32,7 +32,7 @@ class NewSaleViewModel(
     onPaid: (MerchantInvoice, isAppOpen: Boolean) -> Unit,
 ) : ViewModelUiState<NewSaleUiState>() {
 
-    private var currency = MerchantCurrency.of(localStorage.merchantCurrencyCode) ?: MerchantCurrency.KZT
+    private var currency = defaultCurrency
     private var amountText = ""
     private var note = ""
     private var marketRate: MerchantRateState = MerchantRateState.Loading
@@ -88,8 +88,8 @@ class NewSaleViewModel(
 
     fun onSelectCurrency(value: MerchantCurrency) {
         if (value == currency) return
+        // For this sale only: the currency a sale starts in is the owner's setting.
         currency = value
-        localStorage.merchantCurrencyCode = value.code
         // A rate typed for another currency means nothing in this one.
         manualRateText = null
         followRate()
@@ -151,8 +151,16 @@ class NewSaleViewModel(
         amountText = ""
         note = ""
         parts = 1
+        if (currency != defaultCurrency) {
+            currency = defaultCurrency
+            manualRateText = null
+            followRate()
+        }
         emitState()
     }
+
+    private val defaultCurrency: MerchantCurrency
+        get() = MerchantCurrency.of(localStorage.merchantCurrencyCode) ?: MerchantCurrency.KZT
 
     private fun saleRate() = SaleRate.of(manualRateText, marketRate, System.currentTimeMillis() / 1000)
 

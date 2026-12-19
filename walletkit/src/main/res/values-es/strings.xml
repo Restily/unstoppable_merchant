@@ -2080,4 +2080,11 @@
     <string name="Merchant_ManualRateUnchecked">No hay tipo de mercado con el que comparar este. Asegúrate de que es correcto: el cliente paga a este tipo.</string>
     <string name="Merchant_ManualRateMark">Tipo manual</string>
     <string name="Merchant_TipNotPaid">Falta exactamente la propina: quizá el cliente escaneó el código antes de elegirla. Acepta para cerrar la venta al precio.</string>
+    <string name="Merchant_Settings">Ajustes del comerciante</string>
+    <string name="Merchant_DefaultCurrency">Moneda de una venta nueva</string>
+    <string name="Merchant_Protection">Ventas grandes</string>
+    <string name="Merchant_ProtectionInfo">Un pago en un solo bloque aún puede deshacerse. Una venta desde estos importes cuenta como pagada tras %1$d bloques, unos 4 minutos; una menor, tras un bloque.</string>
+    <string name="Merchant_ProtectionHint">Desde, %1$s</string>
+    <string name="Merchant_Status_Confirming">Confirmando</string>
+    <string name="Merchant_ConfirmingInfo">Bloque %1$d de %2$d. Una venta grande cuenta como pagada cuando su pago tiene %2$d bloques.</string>
 </resources>

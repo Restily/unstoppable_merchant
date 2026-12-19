@@ -32,6 +32,7 @@ internal fun InvoiceStatus.title(): String = stringResource(
         is InvoiceStatus.Waiting -> R.string.Merchant_Status_Waiting
         is InvoiceStatus.Underpaid -> R.string.Merchant_Status_Underpaid
         InvoiceStatus.Seen -> R.string.Merchant_Status_Seen
+        is InvoiceStatus.Confirming -> R.string.Merchant_Status_Confirming
         is InvoiceStatus.Paid -> R.string.Merchant_Status_Paid
         InvoiceStatus.Refunded -> R.string.Merchant_Status_Refunded
         InvoiceStatus.Expired -> R.string.Merchant_Status_Expired
@@ -43,6 +44,7 @@ internal fun InvoiceStatus.title(): String = stringResource(
 internal fun InvoiceStatus.color(): Color = when (this) {
     is InvoiceStatus.Waiting -> ComposeAppTheme.colors.leah
     is InvoiceStatus.Underpaid,
+    is InvoiceStatus.Confirming,
     InvoiceStatus.Seen -> ComposeAppTheme.colors.jacob
 
     is InvoiceStatus.Paid -> ComposeAppTheme.colors.remus

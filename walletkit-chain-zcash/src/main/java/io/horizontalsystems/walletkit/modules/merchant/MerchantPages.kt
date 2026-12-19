@@ -33,6 +33,7 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
             },
             onOpenSales = { navigation.slideFromRight(MerchantSalesPage(wallet)) },
             onOpenViewingKey = { navigation.slideFromRight(MerchantViewingKeyPage(wallet)) },
+            onOpenSettings = { navigation.slideFromRight(MerchantSettingsPage) },
             onBack = navigation::removeLastOrNull,
         )
     }
@@ -92,6 +93,23 @@ data class MerchantViewingKeyPage(val wallet: Wallet) :
         MerchantViewingKeyScreen(
             uiState = viewModel.uiState,
             onReveal = viewModel::onReveal,
+            onBack = navigation::removeLastOrNull,
+        )
+    }
+}
+
+// A setting that guards the owner's money, so it takes the owner's passcode.
+@Serializable
+data object MerchantSettingsPage : HSPage(requireAuthorization = true) {
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<MerchantSettingsViewModel>(factory = MerchantModule.SettingsFactory())
+        MerchantSettingsScreen(
+            uiState = viewModel.uiState,
+            onSelectCurrency = viewModel::onSelectCurrency,
+            onEnter = viewModel::onEnter,
+            onSave = viewModel::onSave,
             onBack = navigation::removeLastOrNull,
         )
     }

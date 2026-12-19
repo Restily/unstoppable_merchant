@@ -44,6 +44,7 @@ class MerchantInvoiceService(
     private val dao: MerchantInvoiceDao,
     private val adapters: Flow<IZcashInvoiceAdapter?>,
     private val now: () -> Long = { System.currentTimeMillis() / 1000 },
+    private val safeThresholds: () -> Map<MerchantCurrency, BigDecimal> = { SafePayment.DEFAULT_THRESHOLDS },
 ) {
     /** Whether a new address can be made, which takes a synced wallet. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -121,6 +122,8 @@ class MerchantInvoiceService(
 
         val createdAt = now()
         val splitId = if (parts > 1) UUID.randomUUID().toString() else null
+        // A split sale is as large as its whole price, whoever pays each part.
+        val confirmations = SafePayment.confirmations(fiatAmount, currency, safeThresholds())
         val records = shares.mapIndexed { index, share ->
             MerchantInvoiceRecord(
                 id = UUID.randomUUID().toString(),
@@ -138,6 +141,7 @@ class MerchantInvoiceService(
                 splitId = splitId,
                 splitIndex = index + 1,
                 splitCount = parts,
+                requiredConfirmations = confirmations,
             )
         }
         dao.insertAll(records)

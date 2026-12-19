@@ -2089,4 +2089,11 @@
     <string name="Merchant_ManualRateUnchecked">Нет рыночного курса, чтобы проверить этот. Убедитесь, что он верный: покупатель заплатит по нему.</string>
     <string name="Merchant_ManualRateMark">Курс вручную</string>
     <string name="Merchant_TipNotPaid">Не хватает ровно чаевых: возможно, покупатель отсканировал код до того, как выбрал чаевые. Примите, чтобы закрыть продажу по цене.</string>
+    <string name="Merchant_Settings">Настройки продавца</string>
+    <string name="Merchant_DefaultCurrency">Валюта новой продажи</string>
+    <string name="Merchant_Protection">Крупные продажи</string>
+    <string name="Merchant_ProtectionInfo">Платёж в одном блоке ещё можно отменить. Продажа от этих сумм считается оплаченной после %1$d блоков, около 4 минут; меньшая — после одного блока.</string>
+    <string name="Merchant_ProtectionHint">От, %1$s</string>
+    <string name="Merchant_Status_Confirming">Подтверждается</string>
+    <string name="Merchant_ConfirmingInfo">Блок %1$d из %2$d. Крупная продажа считается оплаченной, когда над платежом %2$d блока.</string>
 </resources>
