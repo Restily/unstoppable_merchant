@@ -2076,4 +2076,6 @@
     <string name="Merchant_PaymentReceivedText">%1$s pour INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Paiements du mode marchand</string>
     <string name="Merchant_RefundByOwner">Ce portefeuille ne peut que voir les paiements. Les remboursements sont faits par le propriétaire depuis le portefeuille principal.</string>
+    <string name="Merchant_OverpaymentReceived">Trop-perçu reçu</string>
+    <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) de plus que le prix de INV-%3$s. Rendez la différence au client.</string>
 </resources>

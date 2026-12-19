@@ -2073,4 +2073,6 @@
     <string name="Merchant_PaymentReceivedText">INV-%2$s：%1$s</string>
     <string name="Merchant_PaymentsChannel">商家模式付款</string>
     <string name="Merchant_RefundByOwner">此钱包只能查看付款。退款由所有者在主钱包中进行。</string>
+    <string name="Merchant_OverpaymentReceived">收到多付款项</string>
+    <string name="Merchant_OverpaymentReceivedText">比 INV-%3$s 的价格多 %1$s（%2$s）。请把差额退还给顾客。</string>
 </resources>

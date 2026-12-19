@@ -2075,4 +2075,6 @@
     <string name="Merchant_PaymentReceivedText">INV-%2$s için %1$s</string>
     <string name="Merchant_PaymentsChannel">Satıcı modu ödemeleri</string>
     <string name="Merchant_RefundByOwner">Bu cüzdan ödemeleri yalnızca izleyebilir. İadeleri sahibi ana cüzdandan yapar.</string>
+    <string name="Merchant_OverpaymentReceived">Fazla ödeme alındı</string>
+    <string name="Merchant_OverpaymentReceivedText">INV-%3$s fiyatından %1$s (%2$s) fazla. Farkı müşteriye iade edin.</string>
 </resources>

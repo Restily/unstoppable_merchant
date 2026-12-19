@@ -55,8 +55,8 @@ data class MerchantInvoicePage(val wallet: Wallet, val invoiceId: String) : HSPa
                 onCancel = viewModel::onCancel,
                 onAccept = viewModel::onAccept,
                 onSelectTip = viewModel::onSelectTip,
-                onRefund = { scope ->
-                    val address = viewModel.uiState.invoice?.replyAddress
+                onRefund = { scope, scanned ->
+                    val address = scanned ?: viewModel.uiState.invoice?.replyAddress
                     navigation.slideFromRight(MerchantRefundPage(wallet, invoiceId, scope, address))
                 },
                 onBack = navigation::removeLastOrNull,

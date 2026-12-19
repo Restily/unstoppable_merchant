@@ -2079,4 +2079,6 @@
     <string name="Merchant_PaymentReceivedText">%1$s für INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Zahlungen im Händlermodus</string>
     <string name="Merchant_RefundByOwner">Diese Wallet kann Zahlungen nur beobachten. Rückerstattungen macht der Inhaber aus der Haupt-Wallet.</string>
+    <string name="Merchant_OverpaymentReceived">Überzahlung erhalten</string>
+    <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) mehr als der Preis von INV-%3$s. Erstatte dem Kunden die Differenz.</string>
 </resources>

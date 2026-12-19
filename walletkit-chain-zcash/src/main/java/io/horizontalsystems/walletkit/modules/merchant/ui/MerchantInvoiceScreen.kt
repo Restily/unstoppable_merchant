@@ -1,6 +1,9 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
+import android.app.Activity
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +20,10 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,13 +40,16 @@ import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.utils.ModuleField
 import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.helpers.DateHelper
 import io.horizontalsystems.walletkit.helpers.HudHelper
+import io.horizontalsystems.walletkit.modules.merchant.InvoiceRefund
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceStatus
 import io.horizontalsystems.walletkit.modules.merchant.totalFiat
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoiceUiState
+import io.horizontalsystems.walletkit.modules.qrscanner.QRScannerActivity
 import io.horizontalsystems.walletkit.modules.receive.ui.QrCodeImage
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
@@ -61,6 +71,7 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
     KeepScreenOn()
 
     val invoice = uiState.invoice
+    val refund = rememberRefund(invoice?.replyAddress, actions.onRefund)
     HSScaffold(
         title = merchantTitle(stringResource(R.string.Merchant_Invoice)),
         onBack = actions.onBack,
@@ -86,7 +97,7 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
                     refunds = uiState.refunds,
                     isRefundForOwner = uiState.isRefundForOwner,
                     onAccept = actions.onAccept,
-                    onRefund = actions.onRefund,
+                    onRefund = refund,
                 )
                 VSpacer(24.dp)
                 Details(invoice.record)
@@ -296,6 +307,35 @@ private fun BottomButtons(status: InvoiceStatus, onCancel: () -> Unit, onNewSale
                 title = stringResource(R.string.Button_Done),
                 onClick = onNewSale,
             )
+        }
+    }
+}
+
+/**
+ * Starts a refund with the camera on the customer's receive code, unless they left their address
+ * in the memo. A canceled scan still goes on, to paste the address instead.
+ */
+@Composable
+private fun rememberRefund(
+    replyAddress: String?,
+    onRefund: (InvoiceRefund.Scope, String?) -> Unit,
+): (InvoiceRefund.Scope) -> Unit {
+    val context = LocalContext.current
+    var scanning by rememberSaveable { mutableStateOf<InvoiceRefund.Scope?>(null) }
+    val scanner = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val scope = scanning ?: return@rememberLauncherForActivityResult
+        scanning = null
+        val scanned = result.data?.getStringExtra(ModuleField.SCAN_ADDRESS)
+            ?.takeIf { result.resultCode == Activity.RESULT_OK }
+            ?.let(InvoiceRefund::scannedAddress)
+        onRefund(scope, scanned)
+    }
+    return { scope ->
+        if (replyAddress != null) {
+            onRefund(scope, null)
+        } else {
+            scanning = scope
+            scanner.launch(QRScannerActivity.getScanQrIntent(context, showPasteButton = true))
         }
     }
 }

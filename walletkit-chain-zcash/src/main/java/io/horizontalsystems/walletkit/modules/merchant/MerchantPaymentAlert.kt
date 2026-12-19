@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.modules.merchant.ui.formatFiat
+import io.horizontalsystems.walletkit.modules.merchant.ui.formatZec
 import timber.log.Timber
 
 /**
@@ -29,12 +30,13 @@ class MerchantPaymentAlert(private val context: Context) {
 
     /** @param isAppOpen whether the app is on screen, where a notification would only repeat it. */
     fun announce(invoice: MerchantInvoice, isAppOpen: Boolean) {
+        val overpaid = (invoice.status as? InvoiceStatus.Paid)?.overpaidZatoshi ?: 0
         if (isAppOpen) {
             chime()
-            vibrate()
-        } else {
-            notify(invoice)
+            vibrate(if (overpaid > 0) OVERPAID_VIBRATION else VIBRATION)
         }
+        // An overpayment asks the cashier to do something, so it is written out even on screen.
+        if (!isAppOpen || overpaid > 0) notify(invoice, overpaid)
     }
 
     private fun chime() {
@@ -45,26 +47,38 @@ class MerchantPaymentAlert(private val context: Context) {
         }
     }
 
-    private fun vibrate() {
+    private fun vibrate(pattern: LongArray) {
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
             context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
-        vibrator?.vibrate(VibrationEffect.createWaveform(VIBRATION, -1))
+        vibrator?.vibrate(VibrationEffect.createWaveform(pattern, -1))
     }
 
-    private fun notify(invoice: MerchantInvoice) {
+    private fun notify(invoice: MerchantInvoice, overpaidZatoshi: Long) {
         if (!canNotify(context)) return
         createChannel()
         val record = invoice.record
-        val title = context.getString(R.string.Merchant_PaymentReceived)
-        val text = context.getString(
-            R.string.Merchant_PaymentReceivedText,
-            formatFiat(record.totalFiat, record.fiatCode),
-            record.reference,
-        )
+        val title: String
+        val text: String
+        if (overpaidZatoshi > 0) {
+            title = context.getString(R.string.Merchant_OverpaymentReceived)
+            text = context.getString(
+                R.string.Merchant_OverpaymentReceivedText,
+                formatFiat(InvoiceAmount.zec(overpaidZatoshi) * record.rate, record.fiatCode),
+                formatZec(overpaidZatoshi),
+                record.reference,
+            )
+        } else {
+            title = context.getString(R.string.Merchant_PaymentReceived)
+            text = context.getString(
+                R.string.Merchant_PaymentReceivedText,
+                formatFiat(record.totalFiat, record.fiatCode),
+                record.reference,
+            )
+        }
         // On the lock screen only that a payment came, not how much or for what.
         val public = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.shopbag_24)
@@ -74,6 +88,7 @@ class MerchantPaymentAlert(private val context: Context) {
             .setSmallIcon(R.drawable.shopbag_24)
             .setContentTitle(title)
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -105,6 +120,7 @@ class MerchantPaymentAlert(private val context: Context) {
     companion object {
         private const val CHANNEL_ID = "merchant_payments"
         private val VIBRATION = longArrayOf(0, 150, 100, 150)
+        private val OVERPAID_VIBRATION = longArrayOf(0, 150, 100, 150, 100, 400)
 
         /** Whether the system lets the app post notifications; from Android 13 the user decides. */
         fun canNotify(context: Context): Boolean =

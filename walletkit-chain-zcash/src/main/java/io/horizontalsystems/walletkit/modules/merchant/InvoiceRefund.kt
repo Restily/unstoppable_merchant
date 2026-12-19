@@ -104,6 +104,26 @@ object InvoiceRefund {
     fun replyAddress(memos: List<String>): String? =
         memos.flatMap { memo -> unifiedAddressRegex.findAll(memo).map { it.value } }.distinct().singleOrNull()
 
+    /**
+     * The address in what was scanned off the customer's phone: a bare address, or a ZIP 321
+     * request that names one, as a wallet's receive screen shows it. Null when there is none.
+     */
+    fun scannedAddress(text: String): String? {
+        val trimmed = text.trim()
+        val address = if (trimmed.startsWith(URI_SCHEME, ignoreCase = true)) {
+            uriAddress(trimmed.substring(URI_SCHEME.length))
+        } else {
+            trimmed
+        }
+        return address?.ifEmpty { null }
+    }
+
+    private fun uriAddress(rest: String): String? = rest.substringBefore('?').ifEmpty {
+        rest.substringAfter('?', "").split('&').firstOrNull { it.startsWith("address=") }?.substringAfter('=')
+    }
+
+    private const val URI_SCHEME = "zcash:"
+
     // Unified addresses of mainnet and testnet: Bech32m, at least one receiver long.
     private val unifiedAddressRegex = Regex("""\b(?:u1|utest1)[02-9ac-hj-np-z]{60,}\b""")
 }

@@ -2428,4 +2428,6 @@
     <string name="Merchant_PaymentReceivedText">%1$s for INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Merchant Mode payments</string>
     <string name="Merchant_RefundByOwner">This wallet can only watch payments. Refunds are made by the owner from the main wallet.</string>
+    <string name="Merchant_OverpaymentReceived">Overpayment received</string>
+    <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) more than the price of INV-%3$s. Return the difference to the customer.</string>
 </resources>

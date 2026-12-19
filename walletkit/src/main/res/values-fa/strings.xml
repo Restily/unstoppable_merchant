@@ -2062,4 +2062,6 @@
     <string name="Merchant_PaymentReceivedText">%1$s برای INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">پرداخت‌های حالت فروشنده</string>
     <string name="Merchant_RefundByOwner">این کیف پول فقط می‌تواند پرداخت‌ها را ببیند. بازپرداخت را مالک از کیف پول اصلی انجام می‌دهد.</string>
+    <string name="Merchant_OverpaymentReceived">اضافه‌پرداخت دریافت شد</string>
+    <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) بیشتر از قیمت INV-%3$s. مابه‌التفاوت را به مشتری برگردانید.</string>
 </resources>

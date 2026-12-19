@@ -2079,4 +2079,6 @@
     <string name="Merchant_PaymentReceivedText">%1$s por INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Pagamentos do modo lojista</string>
     <string name="Merchant_RefundByOwner">Esta carteira só pode ver os pagamentos. As devoluções são feitas pelo proprietário na carteira principal.</string>
+    <string name="Merchant_OverpaymentReceived">Pagamento a mais recebido</string>
+    <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) a mais que o preço de INV-%3$s. Devolva a diferença ao cliente.</string>
 </resources>

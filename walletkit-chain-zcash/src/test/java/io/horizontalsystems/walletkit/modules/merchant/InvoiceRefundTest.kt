@@ -114,6 +114,16 @@ class InvoiceRefundTest {
         assertNull(InvoiceRefund.replyAddress(listOf("INV-AAAA2222 u1 t1abc")))
     }
 
+    @Test
+    fun `the address is taken from what was scanned off the customer's phone`() {
+        assertEquals("u1abc", InvoiceRefund.scannedAddress(" u1abc\n"))
+        assertEquals("u1abc", InvoiceRefund.scannedAddress("zcash:u1abc?amount=1"))
+        assertEquals("u1abc", InvoiceRefund.scannedAddress("ZCASH:u1abc"))
+        assertEquals("u1abc", InvoiceRefund.scannedAddress("zcash:?address=u1abc&amount=1"))
+        assertNull(InvoiceRefund.scannedAddress("zcash:?amount=1"))
+        assertNull(InvoiceRefund.scannedAddress("  "))
+    }
+
     private fun prepare(invoice: MerchantInvoice, scope: Scope) =
         runBlocking { InvoiceRefund.prepare(invoice, scope, wallet, "u1customer") }
 
