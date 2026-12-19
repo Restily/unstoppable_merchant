@@ -84,29 +84,68 @@ class MerchantInvoiceService(
         currency: MerchantCurrency,
         rate: MerchantRate,
         note: String?,
+    ): String = createAll(fiatAmount, currency, rate, note, parts = 1).single().id
+
+    /**
+     * Splits a sale equally among [parts] people: each gets an invoice with an address of its
+     * own, and the invoices add up to the price.
+     *
+     * @return the id of the split, which [split] takes.
+     */
+    suspend fun createSplit(
+        fiatAmount: BigDecimal,
+        currency: MerchantCurrency,
+        rate: MerchantRate,
+        note: String?,
+        parts: Int,
     ): String {
+        require(parts > 1) { "A split needs two parts or more" }
+        return checkNotNull(createAll(fiatAmount, currency, rate, note, parts).first().splitId)
+    }
+
+    /** The invoices of a split sale, in their order. */
+    fun split(splitId: String): Flow<List<MerchantInvoice>> =
+        invoices.map { list -> list.filter { it.record.splitId == splitId }.sortedBy { it.record.splitIndex } }
+            .distinctUntilChanged()
+
+    private suspend fun createAll(
+        fiatAmount: BigDecimal,
+        currency: MerchantCurrency,
+        rate: MerchantRate,
+        note: String?,
+        parts: Int,
+    ): List<MerchantInvoiceRecord> {
         val zatoshi = requireNotNull(InvoiceAmount.zatoshi(fiatAmount, rate.value)) { "The amount cannot be paid in ZEC" }
-        val address = checkNotNull(adapters.first()) { "The Zcash wallet is not available" }.newInvoiceAddress()
+        val shares = requireNotNull(InvoiceSplit.split(fiatAmount, zatoshi, parts)) { "A part cannot be paid in ZEC" }
+        val adapter = checkNotNull(adapters.first()) { "The Zcash wallet is not available" }
+        val addresses = List(parts) { adapter.newInvoiceAddress() }
         // Two invoices on one address could not be told apart, so a repeated one is refused.
-        check(dao.observe(accountId).first().none { it.address?.value == address }) { "The wallet repeated an address" }
+        val known = dao.observe(accountId).first().mapNotNull { it.address?.value }.toSet()
+        check(addresses.distinct().size == parts && addresses.none { it in known }) { "The wallet repeated an address" }
 
         val createdAt = now()
-        val record = MerchantInvoiceRecord(
-            id = UUID.randomUUID().toString(),
-            accountId = accountId,
-            reference = InvoiceMemo.newReference(),
-            address = SecretString(address),
-            note = note?.trim()?.takeIf { it.isNotEmpty() }?.let(::SecretString),
-            zatoshi = zatoshi,
-            fiatCode = currency.code,
-            fiatAmount = fiatAmount,
-            rate = rate.value,
-            rateIsManual = rate.isManual,
-            createdAt = createdAt,
-            expiresAt = createdAt + LIFETIME_SECONDS,
-        )
-        dao.insert(record)
-        return record.id
+        val splitId = if (parts > 1) UUID.randomUUID().toString() else null
+        val records = shares.mapIndexed { index, share ->
+            MerchantInvoiceRecord(
+                id = UUID.randomUUID().toString(),
+                accountId = accountId,
+                reference = InvoiceMemo.newReference(),
+                address = SecretString(addresses[index]),
+                note = note?.trim()?.takeIf { it.isNotEmpty() }?.let(::SecretString),
+                zatoshi = share.zatoshi,
+                fiatCode = currency.code,
+                fiatAmount = share.fiatAmount,
+                rate = rate.value,
+                rateIsManual = rate.isManual,
+                createdAt = createdAt,
+                expiresAt = createdAt + LIFETIME_SECONDS,
+                splitId = splitId,
+                splitIndex = index + 1,
+                splitCount = parts,
+            )
+        }
+        dao.insertAll(records)
+        return records
     }
 
     suspend fun cancel(invoiceId: String) = dao.cancel(invoiceId, now())

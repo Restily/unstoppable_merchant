@@ -2051,4 +2051,12 @@
     <string name="Merchant_ReportSaved">Rapor kaydedildi</string>
     <string name="Merchant_ReportFailed">Rapor kaydedilemedi. Tekrar deneyin.</string>
     <string name="Merchant_NoSales">Bu dönemde satış yok</string>
+    <string name="Merchant_SplitBetween">Bölüşecek kişi</string>
+    <string name="Merchant_SplitLess">Daha az kişi</string>
+    <string name="Merchant_SplitMore">Daha fazla kişi</string>
+    <string name="Merchant_SplitEach">Kişi başı yaklaşık %s</string>
+    <string name="Merchant_SplitTooSmall">Bir pay ZEC ile ödenemeyecek kadar küçük. Daha az kişiye bölün.</string>
+    <string name="Merchant_SplitBill">Hesabı böl</string>
+    <string name="Merchant_SplitPart">Pay %1$s / %2$s</string>
+    <string name="Merchant_SplitPaid">Ödenen: %1$s / %2$s</string>
 </resources>

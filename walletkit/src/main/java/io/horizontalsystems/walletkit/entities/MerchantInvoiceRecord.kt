@@ -46,4 +46,9 @@ data class MerchantInvoiceRecord(
     @ColumnInfo(defaultValue = "0") val refundedZatoshi: Long = 0,
     @ColumnInfo(defaultValue = "0") val refundFeeZatoshi: Long = 0,
     @ColumnInfo(defaultValue = "") val refundTxIds: String = "",
+    /** Shared by the invoices of a sale split among several people; null for a sale paid by one. */
+    val splitId: String? = null,
+    /** Which part of the split this is, from 1, out of [splitCount]. */
+    @ColumnInfo(defaultValue = "1") val splitIndex: Int = 1,
+    @ColumnInfo(defaultValue = "1") val splitCount: Int = 1,
 )

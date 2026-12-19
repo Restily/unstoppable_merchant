@@ -2049,4 +2049,12 @@
     <string name="Merchant_ReportSaved">报告已保存</string>
     <string name="Merchant_ReportFailed">报告未保存。请重试。</string>
     <string name="Merchant_NoSales">此期间没有销售</string>
+    <string name="Merchant_SplitBetween">分摊人数</string>
+    <string name="Merchant_SplitLess">减少人数</string>
+    <string name="Merchant_SplitMore">增加人数</string>
+    <string name="Merchant_SplitEach">每人约付 %s</string>
+    <string name="Merchant_SplitTooSmall">每份金额太小，无法用 ZEC 支付。请减少人数。</string>
+    <string name="Merchant_SplitBill">分账</string>
+    <string name="Merchant_SplitPart">第 %1$s 份，共 %2$s 份</string>
+    <string name="Merchant_SplitPaid">已付 %1$s / %2$s</string>
 </resources>

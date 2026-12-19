@@ -2052,4 +2052,12 @@
     <string name="Merchant_ReportSaved">Rapport enregistré</string>
     <string name="Merchant_ReportFailed">Le rapport n\'a pas été enregistré. Réessayez.</string>
     <string name="Merchant_NoSales">Aucune vente sur cette période</string>
+    <string name="Merchant_SplitBetween">Partager entre</string>
+    <string name="Merchant_SplitLess">Moins de personnes</string>
+    <string name="Merchant_SplitMore">Plus de personnes</string>
+    <string name="Merchant_SplitEach">Chacun paie environ %s</string>
+    <string name="Merchant_SplitTooSmall">Une part est trop petite pour être payée en ZEC. Partagez entre moins de personnes.</string>
+    <string name="Merchant_SplitBill">Partager l\'addition</string>
+    <string name="Merchant_SplitPart">Part %1$s sur %2$s</string>
+    <string name="Merchant_SplitPaid">Payées : %1$s sur %2$s</string>
 </resources>

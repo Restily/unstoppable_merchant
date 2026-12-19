@@ -31,7 +31,8 @@ class NewSaleViewModel(
     private var manualRateText: String? = null
     private var isWalletReady = false
     private var createFailed = false
-    private var createdInvoiceId: String? = null
+    private var parts = 1
+    private var created: CreatedSale? = null
     private var ratesJob: Job? = null
 
     init {
@@ -48,6 +49,7 @@ class NewSaleViewModel(
         val amount = parseAmount(amountText)
         val rate = rate()
         val zatoshi = if (amount != null && rate != null) InvoiceAmount.zatoshi(amount, rate.value) else null
+        val split = if (amount != null && zatoshi != null) InvoiceSplit.split(amount, zatoshi, parts) else null
         return NewSaleUiState(
             currency = currency,
             amountText = amountText,
@@ -58,7 +60,9 @@ class NewSaleViewModel(
             isAmountRejected = amount != null && amount.signum() > 0 && rate != null && zatoshi == null,
             isWalletReady = isWalletReady,
             createFailed = createFailed,
-            createdInvoiceId = createdInvoiceId,
+            created = created,
+            parts = parts,
+            split = split,
         )
     }
 
@@ -76,6 +80,11 @@ class NewSaleViewModel(
         if (!isAmountInput(text)) return
         amountText = text
         createFailed = false
+        emitState()
+    }
+
+    fun onChangeParts(value: Int) {
+        parts = value.coerceIn(1, InvoiceSplit.MAX_PARTS)
         emitState()
     }
 
@@ -100,7 +109,13 @@ class NewSaleViewModel(
         val rate = rate() ?: return
         createFailed = false
         try {
-            createdInvoiceId = withContext(Dispatchers.IO) { service.create(amount, currency, rate, note) }
+            created = withContext(Dispatchers.IO) {
+                if (parts == 1) {
+                    CreatedSale.Invoice(service.create(amount, currency, rate, note))
+                } else {
+                    CreatedSale.Split(service.createSplit(amount, currency, rate, note, parts))
+                }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (expected: Exception) {
@@ -110,11 +125,12 @@ class NewSaleViewModel(
         emitState()
     }
 
-    /** The invoice is on screen; the next sale starts from an empty form. */
-    fun onInvoiceOpened() {
-        createdInvoiceId = null
+    /** The sale is on screen; the next one starts from an empty form. */
+    fun onSaleOpened() {
+        created = null
         amountText = ""
         note = ""
+        parts = 1""
         emitState()
     }
 
@@ -164,8 +180,22 @@ data class NewSaleUiState(
     val isAmountRejected: Boolean,
     val isWalletReady: Boolean,
     val createFailed: Boolean,
-    val createdInvoiceId: String?,
+    val created: CreatedSale?,
+    /** How many people share the sale; 1 when it is not split. */
+    val parts: Int,
+    /** What each person pays; null when the price or a part cannot be paid in ZEC. */
+    val split: List<InvoiceSplit.Part>?,
 ) {
+    /** The sale divides, but a part would be too small to pay. */
+    val isSplitRejected: Boolean
+        get() = parts > 1 && zatoshi != null && split == null
+
     val canCreate: Boolean
-        get() = zatoshi != null && isWalletReady
+        get() = split != null && isWalletReady
+}
+
+/** What the new sale screen opens once the sale is made. */
+sealed class CreatedSale {
+    data class Invoice(val id: String) : CreatedSale()
+    data class Split(val id: String) : CreatedSale()
 }

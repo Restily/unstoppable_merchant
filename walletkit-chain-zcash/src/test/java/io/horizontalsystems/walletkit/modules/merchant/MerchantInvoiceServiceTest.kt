@@ -150,6 +150,52 @@ class MerchantInvoiceServiceTest {
         assertEquals(reply, invoice!!.replyAddress)
     }
 
+    @Test
+    fun `a split sale is shared by invoices with their own addresses`() = runBlocking {
+        val splitId = createSplit(parts = 3)
+
+        val parts = withTimeout(5_000) { service.split(splitId).first { it.size == 3 } }
+
+        assertEquals(listOf(1, 2, 3), parts.map { it.record.splitIndex })
+        assertEquals(1_000_000, parts.sumOf { it.record.zatoshi })
+        assertEquals(BigDecimal("3000.00"), parts.sumOf { it.record.fiatAmount })
+        assertEquals(3, parts.map { it.record.address!!.value }.distinct().size)
+        assertEquals(3, parts.map { it.record.reference }.distinct().size)
+        assertTrue(parts.all { it.record.splitCount == 3 })
+    }
+
+    @Test
+    fun `each part of a split is paid on its own`() = runBlocking {
+        val splitId = createSplit(parts = 2)
+        val parts = withTimeout(5_000) { service.split(splitId).first { it.size == 2 } }
+        val first = parts.first().record
+
+        wallet.payments.value = listOf(
+            payment("tx", zatoshi = first.zatoshi, addresses = setOf(first.address!!.value), minedHeight = 100)
+        )
+
+        val paid = withTimeout(5_000) {
+            service.split(splitId).first { list -> list.first().status is InvoiceStatus.Paid }
+        }
+        assertTrue(paid.last().status is InvoiceStatus.Waiting)
+    }
+
+    @Test
+    fun `no part is saved when the wallet repeats an address`() {
+        wallet.nextAddress = { "u1same" }
+
+        assertThrows(IllegalStateException::class.java) { runBlocking { createSplit(parts = 2) } }
+        assertTrue(dao.records.value.isEmpty())
+    }
+
+    private suspend fun createSplit(parts: Int) = service.createSplit(
+        fiatAmount = BigDecimal("3000"),
+        currency = MerchantCurrency.KZT,
+        rate = MerchantRate(BigDecimal("300000"), NOW),
+        note = "Dinner",
+        parts = parts,
+    )
+
     private suspend fun create() = service.create(
         fiatAmount = BigDecimal("3000"),
         currency = MerchantCurrency.KZT,
@@ -180,6 +226,9 @@ class MerchantInvoiceServiceTest {
         val records = MutableStateFlow<List<MerchantInvoiceRecord>>(emptyList())
 
         override suspend fun insert(record: MerchantInvoiceRecord) = records.update { listOf(record) + it }
+
+        override suspend fun insertAll(records: List<MerchantInvoiceRecord>) =
+            this.records.update { records + it }
 
         override fun observe(accountId: String): Flow<List<MerchantInvoiceRecord>> =
             records.map { list -> list.filter { it.accountId == accountId } }

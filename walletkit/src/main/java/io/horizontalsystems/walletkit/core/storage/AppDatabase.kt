@@ -64,6 +64,7 @@ import io.horizontalsystems.walletkit.core.storage.migrations.Migration_86_87
 import io.horizontalsystems.walletkit.core.storage.migrations.Migration87To88
 import io.horizontalsystems.walletkit.core.storage.migrations.Migration88To89
 import io.horizontalsystems.walletkit.core.storage.migrations.Migration89To90
+import io.horizontalsystems.walletkit.core.storage.migrations.Migration90To91
 import io.horizontalsystems.walletkit.entities.ActiveAccount
 import io.horizontalsystems.walletkit.entities.BlockchainSettingRecord
 import io.horizontalsystems.walletkit.entities.EnabledWallet
@@ -94,7 +95,7 @@ import io.horizontalsystems.walletkit.modules.pin.core.PinDao
 import io.horizontalsystems.walletkit.modules.walletconnect.storage.WCSessionDao
 import io.horizontalsystems.walletkit.modules.walletconnect.storage.WalletConnectV2Session
 
-@Database(version = 90, exportSchema = false, entities = [
+@Database(version = 91, exportSchema = false, entities = [
     EnabledWallet::class,
     EnabledWalletCache::class,
     AccountRecord::class,
@@ -230,6 +231,7 @@ abstract class AppDatabase : RoomDatabase() {
                     Migration87To88,
                     Migration88To89,
                     Migration89To90,
+                    Migration90To91,
                 )
                 .build()
         }

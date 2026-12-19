@@ -12,6 +12,10 @@ interface MerchantInvoiceDao {
     @Insert
     suspend fun insert(record: MerchantInvoiceRecord)
 
+    // The parts of a split sale are saved together or not at all.
+    @Insert
+    suspend fun insertAll(records: List<MerchantInvoiceRecord>)
+
     @Query("SELECT * FROM MerchantInvoiceRecord WHERE accountId = :accountId ORDER BY createdAt DESC")
     fun observe(accountId: String): Flow<List<MerchantInvoiceRecord>>
 

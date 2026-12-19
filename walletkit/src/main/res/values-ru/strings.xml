@@ -2059,4 +2059,12 @@
     <string name="Merchant_ReportSaved">Отчёт сохранён</string>
     <string name="Merchant_ReportFailed">Отчёт не сохранён. Попробуйте ещё раз.</string>
     <string name="Merchant_NoSales">Нет продаж за этот период</string>
+    <string name="Merchant_SplitBetween">Разделить на</string>
+    <string name="Merchant_SplitLess">Меньше человек</string>
+    <string name="Merchant_SplitMore">Больше человек</string>
+    <string name="Merchant_SplitEach">Каждый платит около %s</string>
+    <string name="Merchant_SplitTooSmall">Доля слишком мала для оплаты в ZEC. Разделите на меньшее число людей.</string>
+    <string name="Merchant_SplitBill">Разделение счёта</string>
+    <string name="Merchant_SplitPart">Часть %1$s из %2$s</string>
+    <string name="Merchant_SplitPaid">Оплачено %1$s из %2$s</string>
 </resources>

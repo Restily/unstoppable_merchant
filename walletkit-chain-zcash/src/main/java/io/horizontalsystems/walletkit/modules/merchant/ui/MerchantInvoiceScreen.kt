@@ -205,6 +205,9 @@ private fun Details(record: MerchantInvoiceRecord) {
     Section {
         record.note?.value?.let { DetailRow(stringResource(R.string.Merchant_Item), it) }
         DetailRow(stringResource(R.string.Merchant_Reference), record.reference)
+        if (record.splitCount > 1) {
+            DetailRow(stringResource(R.string.Merchant_SplitBill), "${record.splitIndex}/${record.splitCount}")
+        }
         if (record.receivedZatoshi > 0 && record.receivedZatoshi != record.zatoshi) {
             DetailRow(stringResource(R.string.Merchant_Received), formatZec(record.receivedZatoshi))
         }

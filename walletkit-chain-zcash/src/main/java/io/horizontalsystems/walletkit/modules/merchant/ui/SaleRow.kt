@@ -26,7 +26,9 @@ internal fun SaleRow(
             modifier = modifier.testTag(TestTags.merchantSale(record.reference)),
             middle = {
                 CellMiddleInfo(
-                    title = (record.note?.value ?: record.reference).hs,
+                    title = (record.note?.value ?: record.reference).let { title ->
+                        if (record.splitCount > 1) "$title · ${record.splitIndex}/${record.splitCount}" else title
+                    }.hs,
                     subtitle = DateHelper.getDayAndTime(Date(record.createdAt * 1000)).hs,
                     description = invoice.status.title().hs(color = invoice.status.color()),
                 )

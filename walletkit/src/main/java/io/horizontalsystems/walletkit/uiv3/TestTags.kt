@@ -236,6 +236,14 @@ object TestTags {
     fun merchantPeriod(period: String) = "merchant_period_${period.lowercase()}"
     fun merchantTotal(currencyCode: String) = "merchant_total_${currencyCode.lowercase()}"
     const val MERCHANT_EXPORT = "merchant_export"
+    const val MERCHANT_SPLIT_LESS = "merchant_split_less"
+    const val MERCHANT_SPLIT_MORE = "merchant_split_more"
+    const val MERCHANT_SPLIT_COUNT = "merchant_split_count"
+    const val MERCHANT_SPLIT_EACH = "merchant_split_each"
+    const val MERCHANT_SPLIT_PROGRESS = "merchant_split_progress"
+    const val MERCHANT_SPLIT_DONE = "merchant_split_done"
+    // index: the part's number, from 1
+    fun merchantSplitPart(index: Int) = "merchant_split_part_$index"
 
     const val SETTINGS_MANAGE_WALLETS = "settings_manage_wallets"
     const val SETTINGS_BLOCKCHAIN = "settings_blockchain"

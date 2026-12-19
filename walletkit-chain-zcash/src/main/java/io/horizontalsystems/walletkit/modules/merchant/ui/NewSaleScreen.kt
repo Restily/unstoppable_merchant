@@ -1,9 +1,11 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -27,9 +30,12 @@ import io.horizontalsystems.designkit.components.ButtonSize
 import io.horizontalsystems.designkit.components.ButtonStyle
 import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
+import io.horizontalsystems.designkit.components.HSIconButton
 import io.horizontalsystems.designkit.components.HSInput
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.modules.merchant.CreatedSale
+import io.horizontalsystems.walletkit.modules.merchant.InvoiceSplit
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleUiState
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleViewModel
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
@@ -48,17 +54,17 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun NewSaleScreen(
     viewModel: NewSaleViewModel,
-    onOpenInvoice: (String) -> Unit,
+    onOpenSale: (CreatedSale) -> Unit,
     onOpenSales: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uiState = viewModel.uiState
 
-    val openInvoice by rememberUpdatedState(onOpenInvoice)
-    LaunchedEffect(uiState.createdInvoiceId) {
-        uiState.createdInvoiceId?.let {
-            openInvoice(it)
-            viewModel.onInvoiceOpened()
+    val openSale by rememberUpdatedState(onOpenSale)
+    LaunchedEffect(uiState.created) {
+        uiState.created?.let {
+            openSale(it)
+            viewModel.onSaleOpened()
         }
     }
 
@@ -83,6 +89,8 @@ internal fun NewSaleScreen(
         ) {
             VSpacer(12.dp)
             SaleInputs(uiState, viewModel::onEnterAmount, viewModel::onSelectCurrency, viewModel::onEnterNote)
+            VSpacer(12.dp)
+            Split(uiState, viewModel::onChangeParts)
             VSpacer(24.dp)
             CustomerPays(uiState)
             VSpacer(24.dp)
@@ -120,6 +128,59 @@ private fun SaleInputs(
             singleLine = true,
             textFieldModifier = Modifier.testTag(TestTags.MERCHANT_NOTE),
         )
+    }
+}
+
+/** How many people share the bill, and what each of them pays. */
+@Composable
+private fun Split(uiState: NewSaleUiState, onChangeParts: (Int) -> Unit) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.Merchant_SplitBetween),
+                style = ComposeAppTheme.typography.subhead,
+                color = ComposeAppTheme.colors.grey,
+            )
+            HSIconButton(
+                modifier = Modifier.testTag(TestTags.MERCHANT_SPLIT_LESS),
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Small,
+                icon = painterResource(R.drawable.minus_24),
+                contentDescription = stringResource(R.string.Merchant_SplitLess),
+                enabled = uiState.parts > 1,
+                onClick = { onChangeParts(uiState.parts - 1) },
+            )
+            Text(
+                modifier = Modifier
+                    .widthIn(min = 48.dp)
+                    .testTag(TestTags.MERCHANT_SPLIT_COUNT),
+                text = uiState.parts.toString(),
+                style = ComposeAppTheme.typography.headline1,
+                color = ComposeAppTheme.colors.leah,
+                textAlign = TextAlign.Center,
+            )
+            HSIconButton(
+                modifier = Modifier.testTag(TestTags.MERCHANT_SPLIT_MORE),
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Small,
+                icon = painterResource(R.drawable.plus_24),
+                contentDescription = stringResource(R.string.Merchant_SplitMore),
+                enabled = uiState.parts < InvoiceSplit.MAX_PARTS,
+                onClick = { onChangeParts(uiState.parts + 1) },
+            )
+        }
+        // The first part carries what does not divide evenly, so the others show the share.
+        val share = uiState.split?.takeIf { uiState.parts > 1 }?.last()
+        if (share != null) {
+            VSpacer(4.dp)
+            Text(
+                modifier = Modifier.testTag(TestTags.MERCHANT_SPLIT_EACH),
+                text = stringResource(R.string.Merchant_SplitEach, formatFiat(share.fiatAmount, uiState.currency.code)),
+                style = ComposeAppTheme.typography.caption,
+                color = ComposeAppTheme.colors.grey,
+            )
+        }
     }
 }
 
@@ -237,6 +298,7 @@ private fun Notices(uiState: NewSaleUiState) {
     val texts = buildList {
         if (isRateMissing) add(R.string.Merchant_RateUnavailable)
         if (uiState.isAmountRejected) add(R.string.Merchant_AmountRejected)
+        if (uiState.isSplitRejected) add(R.string.Merchant_SplitTooSmall)
         if (!uiState.isWalletReady) add(R.string.Merchant_WaitSync)
         if (uiState.createFailed) add(R.string.Merchant_CreateFailed)
     }

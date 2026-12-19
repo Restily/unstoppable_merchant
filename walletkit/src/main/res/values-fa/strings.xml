@@ -2038,4 +2038,12 @@
     <string name="Merchant_ReportSaved">گزارش ذخیره شد</string>
     <string name="Merchant_ReportFailed">گزارش ذخیره نشد. دوباره تلاش کنید.</string>
     <string name="Merchant_NoSales">در این دوره فروشی نیست</string>
+    <string name="Merchant_SplitBetween">تقسیم بین</string>
+    <string name="Merchant_SplitLess">افراد کمتر</string>
+    <string name="Merchant_SplitMore">افراد بیشتر</string>
+    <string name="Merchant_SplitEach">سهم هر نفر حدود %s</string>
+    <string name="Merchant_SplitTooSmall">یک سهم برای پرداخت با ZEC خیلی کوچک است. بین افراد کمتری تقسیم کنید.</string>
+    <string name="Merchant_SplitBill">تقسیم صورت‌حساب</string>
+    <string name="Merchant_SplitPart">بخش %1$s از %2$s</string>
+    <string name="Merchant_SplitPaid">پرداخت‌شده: %1$s از %2$s</string>
 </resources>

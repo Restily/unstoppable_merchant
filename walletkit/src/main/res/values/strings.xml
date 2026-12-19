@@ -2404,4 +2404,12 @@
     <string name="Merchant_ReportSaved">Report saved</string>
     <string name="Merchant_ReportFailed">The report wasn\'t saved. Try again.</string>
     <string name="Merchant_NoSales">No sales in this period</string>
+    <string name="Merchant_SplitBetween">Split between</string>
+    <string name="Merchant_SplitLess">Fewer people</string>
+    <string name="Merchant_SplitMore">More people</string>
+    <string name="Merchant_SplitEach">Each pays about %s</string>
+    <string name="Merchant_SplitTooSmall">A part is too small to pay in ZEC. Split among fewer people.</string>
+    <string name="Merchant_SplitBill">Split Bill</string>
+    <string name="Merchant_SplitPart">Part %1$s of %2$s</string>
+    <string name="Merchant_SplitPaid">Paid %1$s of %2$s</string>
 </resources>

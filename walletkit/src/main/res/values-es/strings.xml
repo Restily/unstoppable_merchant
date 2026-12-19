@@ -2050,4 +2050,12 @@
     <string name="Merchant_ReportSaved">Informe guardado</string>
     <string name="Merchant_ReportFailed">El informe no se guardó. Inténtalo de nuevo.</string>
     <string name="Merchant_NoSales">No hay ventas en este período</string>
+    <string name="Merchant_SplitBetween">Dividir entre</string>
+    <string name="Merchant_SplitLess">Menos personas</string>
+    <string name="Merchant_SplitMore">Más personas</string>
+    <string name="Merchant_SplitEach">Cada uno paga unos %s</string>
+    <string name="Merchant_SplitTooSmall">Una parte es demasiado pequeña para pagarla en ZEC. Divide entre menos personas.</string>
+    <string name="Merchant_SplitBill">Dividir la cuenta</string>
+    <string name="Merchant_SplitPart">Parte %1$s de %2$s</string>
+    <string name="Merchant_SplitPaid">Pagadas: %1$s de %2$s</string>
 </resources>

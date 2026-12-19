@@ -7,6 +7,7 @@ import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantRefundScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSalesScreen
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSplitScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.NewSaleScreen
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
@@ -21,7 +22,14 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
         val viewModel = viewModel<NewSaleViewModel>(factory = MerchantModule.NewSaleFactory(wallet))
         NewSaleScreen(
             viewModel = viewModel,
-            onOpenInvoice = { navigation.slideFromRight(MerchantInvoicePage(wallet, it)) },
+            onOpenSale = { sale ->
+                navigation.slideFromRight(
+                    when (sale) {
+                        is CreatedSale.Invoice -> MerchantInvoicePage(wallet, sale.id)
+                        is CreatedSale.Split -> MerchantSplitPage(wallet, sale.id)
+                    }
+                )
+            },
             onOpenSales = { navigation.slideFromRight(MerchantSalesPage(wallet)) },
             onBack = navigation::removeLastOrNull,
         )
@@ -50,6 +58,23 @@ data class MerchantInvoicePage(val wallet: Wallet, val invoiceId: String) : HSPa
                 },
                 onBack = navigation::removeLastOrNull,
             ),
+        )
+    }
+}
+
+@Serializable
+data class MerchantSplitPage(val wallet: Wallet, val splitId: String) : HSPage() {
+
+    // Each split keeps its own view model.
+    override fun contentKey() = "MerchantSplitPage-$splitId"
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<MerchantSplitViewModel>(factory = MerchantModule.SplitFactory(wallet, splitId))
+        MerchantSplitScreen(
+            uiState = viewModel.uiState,
+            onOpenInvoice = { navigation.slideFromRight(MerchantInvoicePage(wallet, it)) },
+            onBack = navigation::removeLastOrNull,
         )
     }
 }
