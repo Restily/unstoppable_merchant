@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
+import androidx.compose.runtime.Immutable
 import io.horizontalsystems.walletkit.core.AdapterState
 import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashInvoiceAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashPayments
@@ -23,7 +24,11 @@ import kotlinx.coroutines.flow.retryWhen
 import java.math.BigDecimal
 import java.util.UUID
 
-/** An invoice and where it stands now. */
+/**
+ * An invoice and where it stands now. Its record is never changed in place, only copied, so the
+ * screens may skip a row whose invoice is equal to the last one.
+ */
+@Immutable
 data class MerchantInvoice(
     val record: MerchantInvoiceRecord,
     val status: InvoiceStatus,

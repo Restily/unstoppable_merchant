@@ -175,6 +175,9 @@ android {
         // separate applicationId keeps its wallets apart from the ones on mainnet.
         create("zcashTestnet") {
             initWith(getByName("debug"))
+            // Not debuggable: Android runs a debuggable app's Compose UI far slower, and this build
+            // is the one shown and tried by hand. Same signing and id, so it installs over the old one.
+            isDebuggable = false
             applicationIdSuffix = ".testnet"
             matchingFallbacks += "debug"
             buildConfigField("boolean", "ZCASH_TESTNET", "true")

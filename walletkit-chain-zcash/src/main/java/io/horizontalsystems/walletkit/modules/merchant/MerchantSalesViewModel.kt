@@ -6,6 +6,7 @@ import io.horizontalsystems.walletkit.modules.merchant.report.MerchantCsv
 import io.horizontalsystems.walletkit.modules.merchant.report.SalesPeriod
 import io.horizontalsystems.walletkit.modules.merchant.report.SalesSummary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -22,10 +23,16 @@ class MerchantSalesViewModel(service: MerchantInvoiceService) : ViewModelUiState
 
     init {
         viewModelScope.launch {
-            service.invoices.flowOn(Dispatchers.IO).collect {
-                invoices = it
-                emitState()
-            }
+            service.invoices
+                // The list shows no countdown, so its seconds ticking down change nothing here.
+                .distinctUntilChangedBy { list ->
+                    list.map { it.record to it.status.takeUnless { status -> status is InvoiceStatus.Waiting } }
+                }
+                .flowOn(Dispatchers.IO)
+                .collect {
+                    invoices = it
+                    emitState()
+                }
         }
     }
 
