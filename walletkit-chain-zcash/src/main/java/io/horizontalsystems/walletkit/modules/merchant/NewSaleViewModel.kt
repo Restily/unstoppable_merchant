@@ -11,10 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -32,7 +30,6 @@ class NewSaleViewModel(
     private var marketRate: MerchantRateState = MerchantRateState.Loading
     private var manualRateText: String? = null
     private var isWalletReady = false
-    private var recentSales: List<MerchantInvoice> = emptyList()
     private var createFailed = false
     private var createdInvoiceId: String? = null
     private var ratesJob: Job? = null
@@ -41,12 +38,6 @@ class NewSaleViewModel(
         viewModelScope.launch {
             service.isReady.collect {
                 isWalletReady = it
-                emitState()
-            }
-        }
-        viewModelScope.launch {
-            service.invoices.flowOn(Dispatchers.IO).map { it.take(RECENT_SALES) }.distinctUntilChanged().collect {
-                recentSales = it
                 emitState()
             }
         }
@@ -68,7 +59,6 @@ class NewSaleViewModel(
             isWalletReady = isWalletReady,
             createFailed = createFailed,
             createdInvoiceId = createdInvoiceId,
-            recentSales = recentSales,
         )
     }
 
@@ -152,7 +142,6 @@ class NewSaleViewModel(
     }
 
     companion object {
-        private const val RECENT_SALES = 3
         private const val MAX_NOTE_LENGTH = 60
         private const val RATE_REFRESH_MILLIS = 30_000L
         private val amountRegex = Regex("""\d{0,12}([.,]\d{0,2})?""")
@@ -176,8 +165,6 @@ data class NewSaleUiState(
     val isWalletReady: Boolean,
     val createFailed: Boolean,
     val createdInvoiceId: String?,
-    /** The newest ones, newest first. */
-    val recentSales: List<MerchantInvoice>,
 ) {
     val canCreate: Boolean
         get() = zatoshi != null && isWalletReady

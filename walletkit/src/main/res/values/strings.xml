@@ -2381,10 +2381,7 @@
     <string name="Merchant_LockedRate">Locked rate for 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Manual rate for 1 ZEC</string>
     <string name="Merchant_Created">Created</string>
-    <string name="Merchant_AllSales">All Sales</string>
-    <string name="Merchant_RecentSales">Recent sales</string>
-    <string name="Merchant_ChangeRate">Change</string>
-    <string name="Merchant_ScanHint">Scan with a Zcash wallet</string>
+    <string name="Merchant_ManualRate">Set Rate Manually</string>
     <string name="Merchant_Status_Refunded">Refunded</string>
     <string name="Merchant_Received">Received</string>
     <string name="Merchant_Returned">Returned</string>

@@ -2022,10 +2022,7 @@
     <string name="Merchant_LockedRate">1 ZEC 고정 시세</string>
     <string name="Merchant_LockedManualRate">1 ZEC 수동 시세</string>
     <string name="Merchant_Created">생성됨</string>
-    <string name="Merchant_AllSales">전체 판매</string>
-    <string name="Merchant_RecentSales">최근 판매</string>
-    <string name="Merchant_ChangeRate">변경</string>
-    <string name="Merchant_ScanHint">Zcash 지갑으로 스캔하세요</string>
+    <string name="Merchant_ManualRate">환율 직접 입력</string>
     <string name="Merchant_Status_Refunded">환불됨</string>
     <string name="Merchant_Received">받은 금액</string>
     <string name="Merchant_Returned">돌려준 금액</string>

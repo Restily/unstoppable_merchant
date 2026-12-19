@@ -2029,10 +2029,7 @@
     <string name="Merchant_LockedRate">Cours fixé pour 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Cours manuel pour 1 ZEC</string>
     <string name="Merchant_Created">Créée</string>
-    <string name="Merchant_AllSales">Toutes les ventes</string>
-    <string name="Merchant_RecentSales">Ventes récentes</string>
-    <string name="Merchant_ChangeRate">Modifier</string>
-    <string name="Merchant_ScanHint">Scannez avec un portefeuille Zcash</string>
+    <string name="Merchant_ManualRate">Définir le cours manuellement</string>
     <string name="Merchant_Status_Refunded">Remboursée</string>
     <string name="Merchant_Received">Reçu</string>
     <string name="Merchant_Returned">Rendu</string>

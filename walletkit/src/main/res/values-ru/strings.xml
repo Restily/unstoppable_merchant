@@ -2036,10 +2036,7 @@
     <string name="Merchant_LockedRate">Курс за 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Курс за 1 ZEC (вручную)</string>
     <string name="Merchant_Created">Создан</string>
-    <string name="Merchant_AllSales">Все продажи</string>
-    <string name="Merchant_RecentSales">Последние продажи</string>
-    <string name="Merchant_ChangeRate">Изменить</string>
-    <string name="Merchant_ScanHint">Отсканируйте кошельком Zcash</string>
+    <string name="Merchant_ManualRate">Задать курс вручную</string>
     <string name="Merchant_Status_Refunded">Возвращён</string>
     <string name="Merchant_Received">Получено</string>
     <string name="Merchant_Returned">Возвращено</string>

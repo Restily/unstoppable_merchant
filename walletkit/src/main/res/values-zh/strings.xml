@@ -2026,10 +2026,7 @@
     <string name="Merchant_LockedRate">1 ZEC 锁定汇率</string>
     <string name="Merchant_LockedManualRate">1 ZEC 手动汇率</string>
     <string name="Merchant_Created">创建时间</string>
-    <string name="Merchant_AllSales">全部销售</string>
-    <string name="Merchant_RecentSales">最近销售</string>
-    <string name="Merchant_ChangeRate">更改</string>
-    <string name="Merchant_ScanHint">使用 Zcash 钱包扫描</string>
+    <string name="Merchant_ManualRate">手动设置汇率</string>
     <string name="Merchant_Status_Refunded">已退款</string>
     <string name="Merchant_Received">已收到</string>
     <string name="Merchant_Returned">已退回</string>

@@ -2028,10 +2028,7 @@
     <string name="Merchant_LockedRate">1 ZEC için sabit kur</string>
     <string name="Merchant_LockedManualRate">1 ZEC için elle girilen kur</string>
     <string name="Merchant_Created">Oluşturuldu</string>
-    <string name="Merchant_AllSales">Tüm satışlar</string>
-    <string name="Merchant_RecentSales">Son satışlar</string>
-    <string name="Merchant_ChangeRate">Değiştir</string>
-    <string name="Merchant_ScanHint">Bir Zcash cüzdanıyla tarayın</string>
+    <string name="Merchant_ManualRate">Kuru elle belirle</string>
     <string name="Merchant_Status_Refunded">İade edildi</string>
     <string name="Merchant_Received">Alınan</string>
     <string name="Merchant_Returned">İade edilen</string>

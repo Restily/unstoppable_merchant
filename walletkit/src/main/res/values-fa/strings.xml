@@ -2015,10 +2015,7 @@
     <string name="Merchant_LockedRate">نرخ ثابت 1 ZEC</string>
     <string name="Merchant_LockedManualRate">نرخ دستی 1 ZEC</string>
     <string name="Merchant_Created">ایجاد شده</string>
-    <string name="Merchant_AllSales">همه فروش‌ها</string>
-    <string name="Merchant_RecentSales">فروش‌های اخیر</string>
-    <string name="Merchant_ChangeRate">تغییر</string>
-    <string name="Merchant_ScanHint">با یک کیف پول Zcash اسکن کنید</string>
+    <string name="Merchant_ManualRate">تعیین دستی نرخ</string>
     <string name="Merchant_Status_Refunded">بازپرداخت شد</string>
     <string name="Merchant_Received">دریافت‌شده</string>
     <string name="Merchant_Returned">بازگردانده‌شده</string>

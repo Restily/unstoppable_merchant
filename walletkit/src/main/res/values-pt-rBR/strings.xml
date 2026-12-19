@@ -2032,10 +2032,7 @@
     <string name="Merchant_LockedRate">Cotação fixada de 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Cotação manual de 1 ZEC</string>
     <string name="Merchant_Created">Criada</string>
-    <string name="Merchant_AllSales">Todas as vendas</string>
-    <string name="Merchant_RecentSales">Vendas recentes</string>
-    <string name="Merchant_ChangeRate">Alterar</string>
-    <string name="Merchant_ScanHint">Escaneie com uma carteira Zcash</string>
+    <string name="Merchant_ManualRate">Definir cotação manualmente</string>
     <string name="Merchant_Status_Refunded">Reembolsado</string>
     <string name="Merchant_Received">Recebido</string>
     <string name="Merchant_Returned">Devolvido</string>

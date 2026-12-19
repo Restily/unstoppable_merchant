@@ -19,22 +19,22 @@ internal fun SaleRow(
     invoice: MerchantInvoice,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    hasDivider: Boolean = true,
 ) {
     val record = invoice.record
-    BoxBordered(bottom = hasDivider) {
+    BoxBordered(bottom = true) {
         CellPrimary(
             modifier = modifier.testTag(TestTags.merchantSale(record.reference)),
             middle = {
                 CellMiddleInfo(
                     title = (record.note?.value ?: record.reference).hs,
                     subtitle = DateHelper.getDayAndTime(Date(record.createdAt * 1000)).hs,
+                    description = invoice.status.title().hs(color = invoice.status.color()),
                 )
             },
             right = {
                 CellRightInfo(
                     title = formatFiat(record.fiatAmount, record.fiatCode).hs,
-                    subtitle = invoice.status.title().hs(color = invoice.status.color()),
+                    subtitle = formatZec(record.zatoshi).hs,
                 )
             },
             backgroundColor = ComposeAppTheme.colors.lawrence,

@@ -118,12 +118,6 @@ private fun PaymentRequest(request: String) {
         ) {
             QrCodeImage(request)
         }
-        VSpacer(8.dp)
-        Text(
-            text = stringResource(R.string.Merchant_ScanHint),
-            style = ComposeAppTheme.typography.caption,
-            color = ComposeAppTheme.colors.grey,
-        )
         VSpacer(12.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HSButton(
