@@ -2081,4 +2081,7 @@
     <string name="Merchant_RefundByOwner">Esta carteira só pode ver os pagamentos. As devoluções são feitas pelo proprietário na carteira principal.</string>
     <string name="Merchant_OverpaymentReceived">Pagamento a mais recebido</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) a mais que o preço de INV-%3$s. Devolva a diferença ao cliente.</string>
+    <string name="Merchant_ManualRateTooFar">Uma cotação digitada pode diferir da cotação de mercado (%2$s) em no máximo %1$d%%.</string>
+    <string name="Merchant_ManualRateUnchecked">Não há cotação de mercado para conferir esta. Confira se está certa: o cliente paga por ela.</string>
+    <string name="Merchant_ManualRateMark">Cotação manual</string>
 </resources>

@@ -5,7 +5,6 @@ import io.horizontalsystems.walletkit.core.BackgroundManagerState
 import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
-import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRate
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRateRepository
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRateState
 import kotlinx.coroutines.CancellationException
@@ -66,7 +65,8 @@ class NewSaleViewModel(
 
     override fun createState(): NewSaleUiState {
         val amount = parseAmount(amountText)
-        val rate = rate()
+        val saleRate = saleRate()
+        val rate = saleRate.rate
         val zatoshi = if (amount != null && rate != null) InvoiceAmount.zatoshi(amount, rate.value) else null
         val split = if (amount != null && zatoshi != null) InvoiceSplit.split(amount, zatoshi, parts) else null
         return NewSaleUiState(
@@ -75,6 +75,7 @@ class NewSaleViewModel(
             note = note,
             marketRate = marketRate,
             manualRateText = manualRateText,
+            manualRateCheck = saleRate.manualCheck,
             zatoshi = zatoshi,
             isAmountRejected = amount != null && amount.signum() > 0 && rate != null && zatoshi == null,
             isWalletReady = isWalletReady,
@@ -125,7 +126,7 @@ class NewSaleViewModel(
 
     suspend fun createInvoice() {
         val amount = parseAmount(amountText) ?: return
-        val rate = rate() ?: return
+        val rate = saleRate().rate ?: return
         createFailed = false
         try {
             created = withContext(Dispatchers.IO) {
@@ -153,11 +154,7 @@ class NewSaleViewModel(
         emitState()
     }
 
-    private fun rate(): MerchantRate? {
-        val manual = manualRateText ?: return (marketRate as? MerchantRateState.Available)?.rate
-        return parseAmount(manual)?.takeIf { it.signum() > 0 }
-            ?.let { MerchantRate(it, System.currentTimeMillis() / 1000, isManual = true) }
-    }
+    private fun saleRate() = SaleRate.of(manualRateText, marketRate, System.currentTimeMillis() / 1000)
 
     private fun followRate() {
         ratesJob?.cancel()
@@ -184,7 +181,7 @@ class NewSaleViewModel(
         // A comma is what most keyboards in the region offer for the decimal point.
         fun isAmountInput(text: String): Boolean = amountRegex.matches(text)
 
-        fun parseAmount(text: String): BigDecimal? = text.replace(',', '.').toBigDecimalOrNull()
+        fun parseAmount(text: String): BigDecimal? = parseFiatAmount(text)
     }
 }
 
@@ -195,6 +192,8 @@ data class NewSaleUiState(
     val marketRate: MerchantRateState,
     /** Null while the market rate is used. */
     val manualRateText: String?,
+    /** How the typed rate compares with the market; null until a rate is typed. */
+    val manualRateCheck: ManualRateCheck?,
     val zatoshi: Long?,
     val isAmountRejected: Boolean,
     val isWalletReady: Boolean,

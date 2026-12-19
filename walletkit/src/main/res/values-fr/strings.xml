@@ -2078,4 +2078,7 @@
     <string name="Merchant_RefundByOwner">Ce portefeuille ne peut que voir les paiements. Les remboursements sont faits par le propriétaire depuis le portefeuille principal.</string>
     <string name="Merchant_OverpaymentReceived">Trop-perçu reçu</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) de plus que le prix de INV-%3$s. Rendez la différence au client.</string>
+    <string name="Merchant_ManualRateTooFar">Un taux saisi peut s\'écarter du taux du marché (%2$s) de %1$d%% au plus.</string>
+    <string name="Merchant_ManualRateUnchecked">Aucun taux du marché pour vérifier ce taux. Assurez-vous qu\'il est juste : le client paie à ce taux.</string>
+    <string name="Merchant_ManualRateMark">Taux manuel</string>
 </resources>

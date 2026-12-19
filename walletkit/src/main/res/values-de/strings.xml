@@ -2081,4 +2081,7 @@
     <string name="Merchant_RefundByOwner">Diese Wallet kann Zahlungen nur beobachten. Rückerstattungen macht der Inhaber aus der Haupt-Wallet.</string>
     <string name="Merchant_OverpaymentReceived">Überzahlung erhalten</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) mehr als der Preis von INV-%3$s. Erstatte dem Kunden die Differenz.</string>
+    <string name="Merchant_ManualRateTooFar">Ein eingegebener Kurs darf höchstens %1$d%% vom Marktkurs (%2$s) abweichen.</string>
+    <string name="Merchant_ManualRateUnchecked">Es gibt keinen Marktkurs, mit dem dieser Kurs verglichen werden kann. Prüfe ihn: Der Kunde zahlt zu diesem Kurs.</string>
+    <string name="Merchant_ManualRateMark">Manueller Kurs</string>
 </resources>

@@ -2085,4 +2085,7 @@
     <string name="Merchant_RefundByOwner">Этот кошелёк только для просмотра. Возврат делает владелец из основного кошелька.</string>
     <string name="Merchant_OverpaymentReceived">Пришла переплата</string>
     <string name="Merchant_OverpaymentReceivedText">На %1$s (%2$s) больше цены INV-%3$s. Верните разницу покупателю.</string>
+    <string name="Merchant_ManualRateTooFar">Курс вручную может отличаться от рыночного (%2$s) не больше чем на %1$d%%.</string>
+    <string name="Merchant_ManualRateUnchecked">Нет рыночного курса, чтобы проверить этот. Убедитесь, что он верный: покупатель заплатит по нему.</string>
+    <string name="Merchant_ManualRateMark">Курс вручную</string>
 </resources>

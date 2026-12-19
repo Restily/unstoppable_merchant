@@ -41,6 +41,7 @@ import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.modules.merchant.CreatedSale
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceSplit
+import io.horizontalsystems.walletkit.modules.merchant.ManualRateCheck
 import io.horizontalsystems.walletkit.modules.merchant.MerchantPaymentAlert
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleUiState
 import io.horizontalsystems.walletkit.modules.merchant.NewSaleViewModel
@@ -330,13 +331,22 @@ private fun Notices(uiState: NewSaleUiState) {
         if (!uiState.isWalletReady) add(R.string.Merchant_WaitSync)
         if (uiState.createFailed) add(R.string.Merchant_CreateFailed)
     }
-    texts.forEach {
+    val rateCheck = when (val check = uiState.manualRateCheck) {
+        is ManualRateCheck.TooFar -> stringResource(
+            R.string.Merchant_ManualRateTooFar,
+            ManualRateCheck.MAX_DEVIATION_PERCENT,
+            formatFiat(check.marketRate, uiState.currency.code),
+        )
+        ManualRateCheck.Unchecked -> stringResource(R.string.Merchant_ManualRateUnchecked)
+        ManualRateCheck.Accepted, null -> null
+    }
+    (listOfNotNull(rateCheck) + texts.map { stringResource(it) }).forEach {
         VSpacer(12.dp)
         AlertCard(
             modifier = Modifier.fillMaxWidth(),
             format = AlertFormat.Inline,
             type = AlertType.Caution,
-            text = stringResource(it),
+            text = it,
         )
     }
 }

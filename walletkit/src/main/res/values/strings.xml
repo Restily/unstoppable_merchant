@@ -2430,4 +2430,7 @@
     <string name="Merchant_RefundByOwner">This wallet can only watch payments. Refunds are made by the owner from the main wallet.</string>
     <string name="Merchant_OverpaymentReceived">Overpayment received</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) more than the price of INV-%3$s. Return the difference to the customer.</string>
+    <string name="Merchant_ManualRateTooFar">A typed rate may differ from the market rate (%2$s) by %1$d%% at most.</string>
+    <string name="Merchant_ManualRateUnchecked">There is no market rate to check this rate against. Make sure it is right: the customer pays at this rate.</string>
+    <string name="Merchant_ManualRateMark">Manual rate</string>
 </resources>

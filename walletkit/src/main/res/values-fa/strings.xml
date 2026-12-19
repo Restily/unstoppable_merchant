@@ -2064,4 +2064,7 @@
     <string name="Merchant_RefundByOwner">این کیف پول فقط می‌تواند پرداخت‌ها را ببیند. بازپرداخت را مالک از کیف پول اصلی انجام می‌دهد.</string>
     <string name="Merchant_OverpaymentReceived">اضافه‌پرداخت دریافت شد</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) بیشتر از قیمت INV-%3$s. مابه‌التفاوت را به مشتری برگردانید.</string>
+    <string name="Merchant_ManualRateTooFar">نرخ واردشده حداکثر %1$d%% می‌تواند با نرخ بازار (%2$s) فرق داشته باشد.</string>
+    <string name="Merchant_ManualRateUnchecked">نرخ بازاری برای بررسی این نرخ وجود ندارد. مطمئن شوید درست است: مشتری با این نرخ پرداخت می‌کند.</string>
+    <string name="Merchant_ManualRateMark">نرخ دستی</string>
 </resources>

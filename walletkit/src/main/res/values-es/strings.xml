@@ -2076,4 +2076,7 @@
     <string name="Merchant_RefundByOwner">Esta billetera solo puede ver los pagos. Las devoluciones las hace el propietario desde la billetera principal.</string>
     <string name="Merchant_OverpaymentReceived">Pago de más recibido</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) más que el precio de INV-%3$s. Devuelve la diferencia al cliente.</string>
+    <string name="Merchant_ManualRateTooFar">Un tipo introducido a mano puede diferir del de mercado (%2$s) como máximo un %1$d%%.</string>
+    <string name="Merchant_ManualRateUnchecked">No hay tipo de mercado con el que comparar este. Asegúrate de que es correcto: el cliente paga a este tipo.</string>
+    <string name="Merchant_ManualRateMark">Tipo manual</string>
 </resources>

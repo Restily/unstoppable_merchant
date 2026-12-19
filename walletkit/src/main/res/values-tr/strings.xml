@@ -2077,4 +2077,7 @@
     <string name="Merchant_RefundByOwner">Bu cüzdan ödemeleri yalnızca izleyebilir. İadeleri sahibi ana cüzdandan yapar.</string>
     <string name="Merchant_OverpaymentReceived">Fazla ödeme alındı</string>
     <string name="Merchant_OverpaymentReceivedText">INV-%3$s fiyatından %1$s (%2$s) fazla. Farkı müşteriye iade edin.</string>
+    <string name="Merchant_ManualRateTooFar">Elle girilen kur piyasa kurundan (%2$s) en fazla %%%1$d farklı olabilir.</string>
+    <string name="Merchant_ManualRateUnchecked">Bu kuru karşılaştıracak piyasa kuru yok. Doğru olduğundan emin olun: müşteri bu kurdan öder.</string>
+    <string name="Merchant_ManualRateMark">Elle girilen kur</string>
 </resources>

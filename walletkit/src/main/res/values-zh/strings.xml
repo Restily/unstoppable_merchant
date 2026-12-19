@@ -2075,4 +2075,7 @@
     <string name="Merchant_RefundByOwner">此钱包只能查看付款。退款由所有者在主钱包中进行。</string>
     <string name="Merchant_OverpaymentReceived">收到多付款项</string>
     <string name="Merchant_OverpaymentReceivedText">比 INV-%3$s 的价格多 %1$s（%2$s）。请把差额退还给顾客。</string>
+    <string name="Merchant_ManualRateTooFar">手动输入的汇率与市场汇率（%2$s）的偏差不能超过 %1$d%%。</string>
+    <string name="Merchant_ManualRateUnchecked">没有可用于核对此汇率的市场汇率。请确认无误：顾客将按此汇率付款。</string>
+    <string name="Merchant_ManualRateMark">手动汇率</string>
 </resources>
