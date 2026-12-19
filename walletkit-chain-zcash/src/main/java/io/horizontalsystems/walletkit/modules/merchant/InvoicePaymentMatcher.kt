@@ -84,9 +84,10 @@ object InvoicePaymentMatcher {
         // The time each transaction was first seen here is kept: its block comes later, and a
         // payment sent in time must not turn late when the wallet loses sight of it for a while.
         val seen = PaymentTimes.parse(invoice.paymentsSeenAt).toMutableMap()
-        if (seen.isEmpty() && invoice.firstPaymentAt != null) {
+        val savedFirstPaymentAt = invoice.firstPaymentAt
+        if (seen.isEmpty() && savedFirstPaymentAt != null) {
             // Saved before these times were kept.
-            invoice.txIds.split(",").filter { it.isNotEmpty() }.forEach { seen[it] = invoice.firstPaymentAt }
+            invoice.txIds.split(",").filter { it.isNotEmpty() }.forEach { seen[it] = savedFirstPaymentAt }
         }
         payments.forEach { seen.putIfAbsent(it.txId, it.timestamp ?: now) }
         return invoice.copy(
