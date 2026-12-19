@@ -2090,4 +2090,6 @@
     <string name="Merchant_SplitBillButton">Dividir la cuenta</string>
     <string name="Merchant_CustomTip">Otra</string>
     <string name="Merchant_CustomTipHint">Porcentaje, 0–%1$d</string>
+    <string name="Merchant_WaiterMode">Modo camarero</string>
+    <string name="Merchant_WaiterModeInfo">Permite a este teléfono cobrar en esta billetera en el modo comerciante. Déjalo desactivado para un contable, que solo necesita las transacciones.</string>
 </resources>

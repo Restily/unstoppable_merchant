@@ -2089,4 +2089,6 @@
     <string name="Merchant_SplitBillButton">分摊账单</string>
     <string name="Merchant_CustomTip">自定义</string>
     <string name="Merchant_CustomTipHint">百分比，0–%1$d</string>
+    <string name="Merchant_WaiterMode">服务员模式</string>
+    <string name="Merchant_WaiterModeInfo">允许此手机在商家模式下向此钱包收款。若给会计使用请保持关闭，他们只需要查看交易。</string>
 </resources>

@@ -41,6 +41,7 @@ The wallet's viewing key and the wallet's Duress Mode together give a waiter a p
 1. Open Merchant Mode in the main wallet, then Merchant Settings, and copy the viewing key.
 2. Add it as a watch wallet: Manage Wallets, Watch Wallet, paste the Zcash UFVK.
 3. In the security settings turn on Duress Mode, set the waiter's passcode and select only that watch wallet.
+4. On that watch wallet's own page (Settings, Manage Wallets, the wallet) turn on Waiter Mode. Without it a watch wallet shows no Merchant Mode: given to an accountant, the same key shows only the transactions.
 
 With their passcode the waiter sees only the watch wallet: they create invoices and see them paid, but that wallet has no spending key, so it cannot send. Its invoices say that refunds are the owner's. With the main passcode the owner sees the same wallet with its sales, and returns money from the main wallet.
 
