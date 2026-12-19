@@ -26,16 +26,19 @@ class MerchantRateRepository(
     private val latestPrice: (coinUid: String, currencyCode: String) -> CoinPrice?,
     private val prices: (coinUid: String, currencyCode: String) -> Flow<CoinPrice>,
     private val kztRateSource: KztRateSource,
+    private val requestPrices: (currencyCode: String) -> Unit = {},
 ) {
     constructor(marketKit: MarketKitWrapper, kztRateSource: KztRateSource) : this(
         latestPrice = marketKit::coinPrice,
         prices = { coinUid, currencyCode -> marketKit.coinPriceObservable("merchant", coinUid, currencyCode) },
         kztRateSource = kztRateSource,
+        requestPrices = { currencyCode -> marketKit.refreshCoinPrices(currencyCode) },
     )
 
     /**
-     * The price of ZEC in [currency], again with each update. [refresh] makes it look at the
-     * last price again, which is how a price that has stopped updating is noticed.
+     * The price of ZEC in [currency], again with each update. Each [refresh] asks the price
+     * service for new prices, which come with the updates, and looks at the last price again,
+     * which is how a price that has stopped updating is noticed.
      */
     fun rates(currency: MerchantCurrency, refresh: Flow<Unit>): Flow<MerchantRateState> = when (currency) {
         MerchantCurrency.USD, MerchantCurrency.EUR -> zecPrice(currency.code, refresh) { it }
@@ -52,7 +55,10 @@ class MerchantRateRepository(
         emit(MerchantRateState.Loading)
         val updates = merge(
             prices(ZEC_UID, currencyCode),
-            refresh.map { latestPrice(ZEC_UID, currencyCode) },
+            refresh.map {
+                requestPrices(currencyCode)
+                latestPrice(ZEC_UID, currencyCode)
+            },
         )
         emitAll(updates.map { state(it, convert) })
     }
