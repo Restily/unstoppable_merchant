@@ -3,10 +3,12 @@ package io.horizontalsystems.walletkit.modules.merchant
 import cash.z.ecc.android.sdk.model.Proposal
 import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter.ZCashAddressType
+import io.horizontalsystems.walletkit.core.storage.SecretString
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceRefund.Scope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
@@ -19,10 +21,12 @@ class InvoiceRefundTest {
         // Asked for 0.017, paid 0.03, at a fee of 0.0001.
         val invoice = paid(due = 1_700_000, received = 3_000_000)
 
-        assertEquals(
-            RefundResult.Ready(BigDecimal("0.0129"), "Refund INV-AAAA2222"),
-            prepare(invoice, Scope.Overpayment),
-        )
+        val memo = "Refund INV-AAAA2222\n" +
+            "Price: 3000 KZT = 0.017 ZEC\n" +
+            "Received: 0.03 ZEC\n" +
+            "Returned: 0.0129 ZEC\n" +
+            "Network fee: 0.0001 ZEC"
+        assertEquals(RefundResult.Ready(BigDecimal("0.0129"), memo), prepare(invoice, Scope.Overpayment))
     }
 
     @Test
@@ -30,7 +34,19 @@ class InvoiceRefundTest {
         val invoice = paid(due = 1_700_000, received = 1_000_000)
 
         assertNull(InvoiceRefund.due(invoice, Scope.Overpayment))
-        assertEquals(RefundResult.Ready(BigDecimal("0.0099"), "Refund INV-AAAA2222"), prepare(invoice, Scope.Everything))
+        val result = prepare(invoice, Scope.Everything) as RefundResult.Ready
+        assertEquals(BigDecimal("0.0099"), result.amount)
+        assertTrue(result.memo.endsWith("Received: 0.01 ZEC\nReturned: 0.0099 ZEC\nNetwork fee: 0.0001 ZEC"))
+    }
+
+    @Test
+    fun `the receipt names the item and is still found as the refund of its sale`() {
+        val invoice = paid(due = 1_700_000, received = 3_000_000) { it.copy(note = SecretString("Latte")) }
+
+        val memo = (prepare(invoice, Scope.Overpayment) as RefundResult.Ready).memo
+
+        assertEquals("Item: Latte", memo.lines()[1])
+        assertEquals("AAAA2222", InvoiceMemo.refundReference(memo))
     }
 
     @Test

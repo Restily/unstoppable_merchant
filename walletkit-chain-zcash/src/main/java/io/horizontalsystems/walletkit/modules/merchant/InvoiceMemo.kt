@@ -34,8 +34,12 @@ object InvoiceMemo {
     fun references(memo: String): Set<String> =
         referenceRegex.findAll(memo).map { it.groupValues[1] }.toSet()
 
-    /** The memo of money sent back. It is also how the wallet's history tells what was returned for which sale. */
-    fun composeRefund(reference: String): String = REFUND_PREFIX + PREFIX + reference
+    /**
+     * The memo of money sent back. Its first line is also how the wallet's history tells what
+     * was returned for which sale; [receipt] lines follow it, for the customer to keep.
+     */
+    fun composeRefund(reference: String, receipt: List<String> = emptyList()): String =
+        (listOf(REFUND_PREFIX + PREFIX + reference) + receipt).joinToString("\n").truncateToBytes(MAX_BYTES)
 
     fun refundReference(memo: String): String? = refundRegex.find(memo)?.groupValues?.get(1)
 

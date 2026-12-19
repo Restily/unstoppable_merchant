@@ -2,6 +2,7 @@ package io.horizontalsystems.walletkit.modules.merchant
 
 import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter.ZCashAddressType
+import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import java.math.BigDecimal
 
 /**
@@ -53,16 +54,44 @@ object InvoiceRefund {
             // A transparent transfer is public and cannot carry the memo the refund is found by.
             wallet.validate(address) == ZCashAddressType.Transparent -> RefundResult.NotShielded
             wallet.availableBalance < InvoiceAmount.zec(due) -> RefundResult.NotSpendable
-            else -> lessFee(due, wallet, address, InvoiceMemo.composeRefund(invoice.record.reference))
+            else -> lessFee(invoice.record, due, wallet, address)
         }
     }
 
-    private suspend fun lessFee(due: Long, wallet: ISendZcashAdapter, address: String, memo: String): RefundResult {
+    private suspend fun lessFee(
+        record: MerchantInvoiceRecord,
+        due: Long,
+        wallet: ISendZcashAdapter,
+        address: String,
+    ): RefundResult {
         // The fee grows with the number of notes spent, so it is asked for and not assumed.
-        val fee = wallet.fee(InvoiceAmount.zec(due - InvoiceAmount.MIN_ZATOSHI), address, memo)
+        // It does not depend on what the memo says, so the receipt can be written after it.
+        val marker = InvoiceMemo.composeRefund(record.reference)
+        val fee = wallet.fee(InvoiceAmount.zec(due - InvoiceAmount.MIN_ZATOSHI), address, marker)
         val amount = InvoiceAmount.zec(due) - fee
-        return if (amount.signum() > 0) RefundResult.Ready(amount.stripTrailingZeros(), memo) else RefundResult.TooSmall
+        if (amount.signum() <= 0) return RefundResult.TooSmall
+
+        val returned = amount.movePointRight(ZEC_DECIMALS).longValueExact()
+        val memo = InvoiceMemo.composeRefund(record.reference, receipt(record, returned, due - returned))
+        return RefundResult.Ready(amount.stripTrailingZeros(), memo)
     }
+
+    /**
+     * What the customer gets in the encrypted memo of a refund: what they bought, what they
+     * paid, and how the amount sent back was made up. In English, as the CSV report, since the
+     * customer's language is not known.
+     */
+    fun receipt(record: MerchantInvoiceRecord, returnedZatoshi: Long, feeZatoshi: Long): List<String> = listOfNotNull(
+        record.note?.value?.trim()?.takeIf { it.isNotEmpty() }?.let { "Item: $it" },
+        "Price: ${record.fiatAmount.stripTrailingZeros().toPlainString()} ${record.fiatCode} = ${zec(record.zatoshi)}",
+        "Received: ${zec(record.receivedZatoshi)}",
+        "Returned: ${zec(returnedZatoshi)}",
+        "Network fee: ${zec(feeZatoshi)}",
+    )
+
+    private fun zec(zatoshi: Long): String = "${InvoiceAmount.zec(zatoshi).stripTrailingZeros().toPlainString()} ZEC"
+
+    private const val ZEC_DECIMALS = 8
 
     /**
      * The address the customer left in the memo of the payment to get money back to. Null when
