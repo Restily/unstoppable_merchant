@@ -35,9 +35,10 @@ internal suspend fun openCashierHome(navigation: HSNavigation) {
 }
 
 /**
- * Takes the phone to the cashier's home page after each unlock in cashier mode, and says whether
- * the pages must stay covered until it is there. Outside cashier mode, [onUnlock] runs on each
- * unlock and when cashier mode is turned off.
+ * Takes the phone to the cashier's home page after each unlock with the cashier's passcode, and
+ * says whether the pages must stay covered until it is there. The owner's passcode opens the
+ * wallet as usual. Outside cashier mode, [onUnlock] runs on each unlock and when cashier mode is
+ * turned off.
  */
 @Composable
 internal fun cashierHomePending(isLocked: Boolean, navigation: HSNavigation, onUnlock: () -> Unit): Boolean {
@@ -53,7 +54,7 @@ internal fun cashierHomePending(isLocked: Boolean, navigation: HSNavigation, onU
         wasLocked = isLocked
         when {
             isLocked -> Unit
-            isCashierMode -> if (justUnlocked) pending = true
+            isCashierMode -> if (justUnlocked && App.pinComponent.isCashierSession) pending = true
             else -> currentOnUnlock()
         }
     }
@@ -64,7 +65,7 @@ internal fun cashierHomePending(isLocked: Boolean, navigation: HSNavigation, onU
         }
     }
     // Until the effect above has run, the frame right after an unlock is covered too.
-    val justUnlocked = wasLocked && isCashierMode
+    val justUnlocked = wasLocked && isCashierMode && App.pinComponent.isCashierSession
     return (pending || justUnlocked) && !isLocked
 }
 
