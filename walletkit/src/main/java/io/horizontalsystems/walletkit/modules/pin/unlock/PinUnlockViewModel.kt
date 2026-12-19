@@ -16,6 +16,7 @@ import io.horizontalsystems.walletkit.modules.pin.core.OneTimeTimer
 import io.horizontalsystems.walletkit.modules.pin.core.OneTimerDelegate
 import io.horizontalsystems.walletkit.modules.pin.unlock.PinUnlockModule.PinUnlockViewState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class PinUnlockViewModel(
@@ -32,7 +33,7 @@ class PinUnlockViewModel(
         private set
 
     private var enteredCount = 0
-    private var biometricEnabled = systemInfoManager.biometricAuthSupported && pinComponent.isBiometricAuthEnabled
+    private var biometricEnabled = biometricAllowed
 
     private var unlocked = false
     private var showShakeAnimation = false
@@ -40,12 +41,20 @@ class PinUnlockViewModel(
 
     init {
         viewModelScope.launch {
-            pinComponent.isBiometricAuthEnabledFlow.collect {
-                biometricEnabled = systemInfoManager.biometricAuthSupported && pinComponent.isBiometricAuthEnabled
-                emitState()
-            }
+            combine(pinComponent.isBiometricAuthEnabledFlow, pinComponent.isCashierModeOnFlow) { _, _ -> }
+                .collect {
+                    biometricEnabled = biometricAllowed
+                    emitState()
+                }
         }
     }
+
+    // Any fingerprint enrolled on a cashier's phone could be an employee's, and it would count as
+    // the owner's: in cashier mode only a passcode unlocks.
+    private val biometricAllowed
+        get() = systemInfoManager.biometricAuthSupported &&
+            pinComponent.isBiometricAuthEnabled &&
+            !pinComponent.isCashierModeOnFlow.value
 
     override fun createState() = PinUnlockViewState(
         enteredCount = enteredCount,

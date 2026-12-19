@@ -13,7 +13,11 @@ import java.security.MessageDigest
  */
 class CashierPinStorage(context: Context) {
 
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).also { prefs ->
+        // A passcode kept by the first version (a plain SHA-256) cannot be checked any more:
+        // cashier mode is off until the owner sets a new one.
+        if (prefs.contains(KEY_LEGACY_HASH)) prefs.edit { clear() }
+    }
 
     val isSet: Boolean
         get() = prefs.contains(KEY_HASH)
@@ -44,8 +48,8 @@ class CashierPinStorage(context: Context) {
     companion object {
         private const val PREFS_NAME = "cashier_pin_prefs"
         private const val KEY_SALT = "salt"
-        private const val KEY_HASH = "hash"
+        private const val KEY_LEGACY_HASH = "hash"
+        private const val KEY_HASH = "pbkdf2_hash"
         private const val KEY_OWNER_LEVEL = "owner_level"
-
     }
 }

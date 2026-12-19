@@ -92,6 +92,8 @@ class PinComponent(
 
     // PIN validation
     override fun isUnique(pin: String, forDuress: Boolean): Boolean {
+        // The cashier's passcode would open the cashier's unlock instead of this level.
+        if (_isCashierModeOnFlow.value && cashierPins.matches(pin)) return false
         val level = if (forDuress) {
             userManager.getUserLevel() + 1
         } else {
