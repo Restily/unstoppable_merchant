@@ -23,7 +23,7 @@ A cash register for shielded ZEC inside the wallet. It is opened from the Zcash 
 - The customer can add a tip of 5% or 10% before paying. Tips are kept apart from the price.
 - Sales by period with totals, exported as CSV.
 - Merchant Settings, behind the wallet's passcode, set the currency a new sale starts in and the prices from which a sale waits for three blocks.
-- A key icon shows the wallet's viewing key for the accountant, behind the wallet's passcode and out of screenshots: it sees every payment but cannot spend. A copied key is marked sensitive and cleared from the clipboard after a while.
+- Merchant Settings also show the wallet's viewing key for the accountant, behind the wallet's passcode and out of screenshots: it sees every payment but cannot spend. A copied key is marked sensitive and cleared from the clipboard after a while.
 
 **Build and try it**
 
@@ -38,7 +38,7 @@ Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testne
 
 The wallet's viewing key and the wallet's Duress Mode together give a waiter a passcode of their own that takes payments and cannot send any:
 
-1. Open Merchant Mode in the main wallet, tap the key icon and copy the viewing key.
+1. Open Merchant Mode in the main wallet, then Merchant Settings, and copy the viewing key.
 2. Add it as a watch wallet: Manage Wallets, Watch Wallet, paste the Zcash UFVK.
 3. In the security settings turn on Duress Mode, set the waiter's passcode and select only that watch wallet.
 

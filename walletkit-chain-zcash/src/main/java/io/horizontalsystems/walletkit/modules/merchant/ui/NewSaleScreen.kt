@@ -64,7 +64,6 @@ internal fun NewSaleScreen(
     viewModel: NewSaleViewModel,
     onOpenSale: (CreatedSale) -> Unit,
     onOpenSales: () -> Unit,
-    onOpenViewingKey: () -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -95,12 +94,6 @@ internal fun NewSaleScreen(
                 icon = R.drawable.gear_24,
                 testTag = TestTags.MERCHANT_SETTINGS,
                 onClick = onOpenSettings,
-            ),
-            MenuItem(
-                title = TranslatableString.ResString(R.string.Merchant_ViewingKey),
-                icon = R.drawable.key_24,
-                testTag = TestTags.MERCHANT_VIEWING_KEY,
-                onClick = onOpenViewingKey,
             ),
             MenuItem(
                 title = TranslatableString.ResString(R.string.Merchant_Sales),

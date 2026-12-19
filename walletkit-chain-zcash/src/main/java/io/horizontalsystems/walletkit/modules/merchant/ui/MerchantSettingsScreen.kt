@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.components.HSInput
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
@@ -37,6 +38,7 @@ internal fun MerchantSettingsScreen(
     uiState: MerchantSettingsUiState,
     onSelectCurrency: (MerchantCurrency) -> Unit,
     onEnter: (MerchantCurrency, String) -> Unit,
+    onOpenViewingKey: () -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -77,6 +79,15 @@ internal fun MerchantSettingsScreen(
                 CurrencySelector(uiState.currency, onSelectCurrency)
             }
             Thresholds(uiState.thresholds, onEnter)
+            VSpacer(24.dp)
+            HSButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(TestTags.MERCHANT_VIEWING_KEY),
+                variant = ButtonVariant.Secondary,
+                title = stringResource(R.string.Merchant_ViewingKey),
+                onClick = onOpenViewingKey,
+            )
             VSpacer(24.dp)
         }
     }
