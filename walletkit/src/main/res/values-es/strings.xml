@@ -2096,4 +2096,5 @@
     <string name="Merchant_SplitBillButton">Dividir la cuenta</string>
     <string name="Merchant_CustomTip">Otra</string>
     <string name="Merchant_CustomTipHint">Porcentaje, 0–%1$d</string>
+    <string name="PinSet_OwnerRequired">Configura el código de la billetera. Es el código del propietario: desbloquea la billetera, confirma los envíos y abre los ajustes del comerciante.</string>
 </resources>

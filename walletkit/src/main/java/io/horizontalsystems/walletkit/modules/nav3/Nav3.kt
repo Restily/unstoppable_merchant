@@ -97,6 +97,7 @@ fun Nav3(entryPage: HSPage) {
     var unlockKeypadDrawn by remember { mutableStateOf(false) }
     ToggleScreenshot(hsNavigation, showUnlock || unlockKeypadDrawn)
     ReportCurrentPageToLockGate(hsNavigation)
+    RequireOwnerPin(hsNavigation)
 
     // Whoever unlocks while cashier mode is on, the phone opens in Merchant Mode. WalletConnect
     // waits for cashier mode to end: it could sign for the owner's wallets.

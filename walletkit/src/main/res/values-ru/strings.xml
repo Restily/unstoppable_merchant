@@ -2105,4 +2105,5 @@
     <string name="Merchant_SplitBillButton">Разделить счёт</string>
     <string name="Merchant_CustomTip">Свои</string>
     <string name="Merchant_CustomTipHint">Процент, 0–%1$d</string>
+    <string name="PinSet_OwnerRequired">Задайте код-пароль кошелька. Это код владельца: он открывает кошелёк, подтверждает отправку и открывает настройки продавца.</string>
 </resources>

@@ -2101,4 +2101,5 @@
     <string name="Merchant_SplitBillButton">Dividir a conta</string>
     <string name="Merchant_CustomTip">Outra</string>
     <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
+    <string name="PinSet_OwnerRequired">Defina o código da carteira. É o código do dono: ele desbloqueia a carteira, confirma envios e abre os ajustes do lojista.</string>
 </resources>

@@ -2084,4 +2084,5 @@
     <string name="Merchant_SplitBillButton">تقسیم صورت‌حساب</string>
     <string name="Merchant_CustomTip">دیگر</string>
     <string name="Merchant_CustomTipHint">درصد، ۰ تا %1$d</string>
+    <string name="PinSet_OwnerRequired">رمز کیف پول را تعیین کنید. این رمز مالک است: کیف پول را باز می‌کند، ارسال را تأیید می‌کند و تنظیمات فروشنده را باز می‌کند.</string>
 </resources>

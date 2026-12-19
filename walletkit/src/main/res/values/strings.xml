@@ -2450,4 +2450,5 @@
     <string name="Merchant_SplitBillButton">Split the Bill</string>
     <string name="Merchant_CustomTip">Other</string>
     <string name="Merchant_CustomTipHint">Percent, 0–%1$d</string>
+    <string name="PinSet_OwnerRequired">Set the wallet\'s passcode. It is the owner\'s passcode: it unlocks the wallet, confirms sending and opens Merchant Settings.</string>
 </resources>
