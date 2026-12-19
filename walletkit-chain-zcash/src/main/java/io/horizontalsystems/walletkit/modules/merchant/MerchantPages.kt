@@ -1,7 +1,9 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
@@ -22,6 +24,8 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
     @Composable
     override fun GetContent(navigation: HSNavigation) {
         val viewModel = viewModel<NewSaleViewModel>(factory = MerchantModule.NewSaleFactory(wallet))
+        // The customer sees this phone, so the wallet's balance is hidden from here on.
+        LaunchedEffect(Unit) { App.balanceHiddenManager.hideBalance() }
         NewSaleScreen(
             viewModel = viewModel,
             onOpenSale = { sale ->

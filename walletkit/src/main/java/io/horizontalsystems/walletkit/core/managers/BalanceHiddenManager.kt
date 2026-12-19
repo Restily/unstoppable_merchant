@@ -40,6 +40,11 @@ class BalanceHiddenManager(
         }
     }
 
+    /** Hides the balance, as Merchant Mode does when it opens: the screen faces customers. */
+    fun hideBalance() {
+        setBalanceHidden(true)
+    }
+
     fun toggleBalanceHidden() {
         setBalanceHidden(!localStorage.balanceHidden)
     }
