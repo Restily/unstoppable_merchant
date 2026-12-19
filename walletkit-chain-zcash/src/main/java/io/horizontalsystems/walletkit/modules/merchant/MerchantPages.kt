@@ -12,6 +12,7 @@ import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantRefundScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSalesScreen
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSettingsScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSplitScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantViewingKeyScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.NewSaleScreen
