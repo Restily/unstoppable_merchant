@@ -2433,4 +2433,5 @@
     <string name="Merchant_ManualRateTooFar">A typed rate may differ from the market rate (%2$s) by %1$d%% at most.</string>
     <string name="Merchant_ManualRateUnchecked">There is no market rate to check this rate against. Make sure it is right: the customer pays at this rate.</string>
     <string name="Merchant_ManualRateMark">Manual rate</string>
+    <string name="Merchant_TipNotPaid">Exactly the tip is missing: the customer may have scanned the code before the tip was chosen. Accept to close the sale at the price.</string>
 </resources>

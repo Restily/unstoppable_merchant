@@ -2084,4 +2084,5 @@
     <string name="Merchant_ManualRateTooFar">Ein eingegebener Kurs darf höchstens %1$d%% vom Marktkurs (%2$s) abweichen.</string>
     <string name="Merchant_ManualRateUnchecked">Es gibt keinen Marktkurs, mit dem dieser Kurs verglichen werden kann. Prüfe ihn: Der Kunde zahlt zu diesem Kurs.</string>
     <string name="Merchant_ManualRateMark">Manueller Kurs</string>
+    <string name="Merchant_TipNotPaid">Es fehlt genau das Trinkgeld: Der Kunde hat den Code vielleicht vor der Wahl des Trinkgelds gescannt. Nimm an, um den Verkauf zum Preis abzuschließen.</string>
 </resources>

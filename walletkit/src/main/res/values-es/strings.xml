@@ -2079,4 +2079,5 @@
     <string name="Merchant_ManualRateTooFar">Un tipo introducido a mano puede diferir del de mercado (%2$s) como máximo un %1$d%%.</string>
     <string name="Merchant_ManualRateUnchecked">No hay tipo de mercado con el que comparar este. Asegúrate de que es correcto: el cliente paga a este tipo.</string>
     <string name="Merchant_ManualRateMark">Tipo manual</string>
+    <string name="Merchant_TipNotPaid">Falta exactamente la propina: quizá el cliente escaneó el código antes de elegirla. Acepta para cerrar la venta al precio.</string>
 </resources>

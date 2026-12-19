@@ -2081,4 +2081,5 @@
     <string name="Merchant_ManualRateTooFar">Un taux saisi peut s\'écarter du taux du marché (%2$s) de %1$d%% au plus.</string>
     <string name="Merchant_ManualRateUnchecked">Aucun taux du marché pour vérifier ce taux. Assurez-vous qu\'il est juste : le client paie à ce taux.</string>
     <string name="Merchant_ManualRateMark">Taux manuel</string>
+    <string name="Merchant_TipNotPaid">Il manque exactement le pourboire : le client a peut-être scanné le code avant de le choisir. Acceptez pour clore la vente au prix.</string>
 </resources>

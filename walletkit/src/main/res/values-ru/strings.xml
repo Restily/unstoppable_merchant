@@ -2088,4 +2088,5 @@
     <string name="Merchant_ManualRateTooFar">Курс вручную может отличаться от рыночного (%2$s) не больше чем на %1$d%%.</string>
     <string name="Merchant_ManualRateUnchecked">Нет рыночного курса, чтобы проверить этот. Убедитесь, что он верный: покупатель заплатит по нему.</string>
     <string name="Merchant_ManualRateMark">Курс вручную</string>
+    <string name="Merchant_TipNotPaid">Не хватает ровно чаевых: возможно, покупатель отсканировал код до того, как выбрал чаевые. Примите, чтобы закрыть продажу по цене.</string>
 </resources>

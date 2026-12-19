@@ -2084,4 +2084,5 @@
     <string name="Merchant_ManualRateTooFar">Uma cotação digitada pode diferir da cotação de mercado (%2$s) em no máximo %1$d%%.</string>
     <string name="Merchant_ManualRateUnchecked">Não há cotação de mercado para conferir esta. Confira se está certa: o cliente paga por ela.</string>
     <string name="Merchant_ManualRateMark">Cotação manual</string>
+    <string name="Merchant_TipNotPaid">Falta exatamente a gorjeta: talvez o cliente tenha lido o código antes de escolhê-la. Aceite para fechar a venda pelo preço.</string>
 </resources>

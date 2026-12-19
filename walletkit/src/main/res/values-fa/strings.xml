@@ -2067,4 +2067,5 @@
     <string name="Merchant_ManualRateTooFar">نرخ واردشده حداکثر %1$d%% می‌تواند با نرخ بازار (%2$s) فرق داشته باشد.</string>
     <string name="Merchant_ManualRateUnchecked">نرخ بازاری برای بررسی این نرخ وجود ندارد. مطمئن شوید درست است: مشتری با این نرخ پرداخت می‌کند.</string>
     <string name="Merchant_ManualRateMark">نرخ دستی</string>
+    <string name="Merchant_TipNotPaid">دقیقاً انعام کم است: شاید مشتری کد را پیش از انتخاب انعام اسکن کرده باشد. برای بستن فروش با همان قیمت، بپذیرید.</string>
 </resources>
