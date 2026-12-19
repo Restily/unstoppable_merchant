@@ -2066,4 +2066,8 @@
     <string name="Merchant_GraceInfo">O tempo para pagar acabou. Um pagamento já enviado ainda será contado.</string>
     <string name="Merchant_UnderpaidClosedInfo">Chegou menos que o preço e o tempo para pagar acabou. Aceite o valor pago ou devolva-o.</string>
     <string name="Merchant_InvoiceSyncing">A carteira está sincronizando. Um pagamento pode aparecer com atraso.</string>
+    <string name="Merchant_ViewingKey">Chave para o contador</string>
+    <string name="Merchant_ViewingKeyInfo">Entregue esta chave ao seu contador. Em uma carteira Zcash, como esta, ele a adiciona como carteira somente leitura e vê todas as vendas e o saldo. A chave não pode gastar.</string>
+    <string name="Merchant_ViewingKeyWarning">Quem tiver esta chave vê todos os pagamentos desta carteira, recebidos e enviados, inclusive os futuros. Ela não pode ser revogada, então entregue-a apenas a alguém de confiança.</string>
+    <string name="Merchant_ShowKey">Mostrar chave</string>
 </resources>

@@ -2060,4 +2060,8 @@
     <string name="Merchant_GraceInfo">付款时间已到。已发送的付款仍会被计入。</string>
     <string name="Merchant_UnderpaidClosedInfo">到账金额少于价格，且付款时间已到。请接受已付金额或将其退回。</string>
     <string name="Merchant_InvoiceSyncing">钱包正在同步。付款可能会延迟显示。</string>
+    <string name="Merchant_ViewingKey">给会计的密钥</string>
+    <string name="Merchant_ViewingKeyInfo">把这个密钥交给你的会计。在 Zcash 钱包（例如本钱包）中将其添加为只读钱包后，可以看到所有销售和余额。该密钥不能花费资金。</string>
+    <string name="Merchant_ViewingKeyWarning">持有此密钥的人可以看到此钱包的所有收款和付款，包括以后的。密钥无法收回，请只交给你信任的人。</string>
+    <string name="Merchant_ShowKey">显示密钥</string>
 </resources>

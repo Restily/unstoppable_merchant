@@ -2070,4 +2070,8 @@
     <string name="Merchant_GraceInfo">Время на оплату вышло. Платёж, который уже отправлен, ещё будет засчитан.</string>
     <string name="Merchant_UnderpaidClosedInfo">Пришло меньше цены, и время на оплату вышло. Примите то, что оплачено, или верните.</string>
     <string name="Merchant_InvoiceSyncing">Кошелёк синхронизируется. Оплата может появиться с задержкой.</string>
+    <string name="Merchant_ViewingKey">Ключ для бухгалтера</string>
+    <string name="Merchant_ViewingKeyInfo">Передайте этот ключ бухгалтеру. В кошельке Zcash, например в этом, он добавит его как кошелёк только для просмотра и увидит все продажи и баланс. Тратить по ключу нельзя.</string>
+    <string name="Merchant_ViewingKeyWarning">Кто получит этот ключ, увидит все платежи кошелька, входящие и исходящие, в том числе будущие. Забрать ключ обратно нельзя, поэтому давайте его только тому, кому доверяете.</string>
+    <string name="Merchant_ShowKey">Показать ключ</string>
 </resources>

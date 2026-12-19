@@ -239,16 +239,7 @@ class ZcashChainPlugin(
     override fun minBirthdayHeight(): Long = 420_000L
 
     override fun publicKeyRows(account: Account): List<ChainKeyRow> {
-        val ufvk = when (val type = account.type) {
-            is AccountType.ZcashViewingKey -> type.ufvk
-            // Same account the adapter syncs: the seed's first ZIP 32 account.
-            is AccountType.Mnemonic -> runBlocking(Dispatchers.IO) {
-                DerivationTool.getInstance()
-                    .deriveUnifiedFullViewingKeys(type.seed, walletZcashNetwork, numberOfAccounts = 1)
-                    .first().encoding
-            }
-            else -> null
-        } ?: return emptyList()
+        val ufvk = runBlocking(Dispatchers.IO) { zcashViewingKey(account) } ?: return emptyList()
 
         return listOf(
             ChainKeyRow(
@@ -404,4 +395,17 @@ internal fun ZcashLightWalletEndpointManager.ZcashEndpoint.toLightWalletEndpoint
         port = uri.port.takeIf { it > 0 } ?: 443,
         isSecure = uri.scheme?.lowercase() == "https"
     )
+}
+
+/**
+ * The Unified Full Viewing Key of the account's Zcash wallet, or null for an account that has
+ * none. It shows the balance and every transaction, but cannot spend.
+ */
+internal suspend fun zcashViewingKey(account: Account): String? = when (val type = account.type) {
+    is AccountType.ZcashViewingKey -> type.ufvk
+    // Same account the adapter syncs: the seed's first ZIP 32 account.
+    is AccountType.Mnemonic -> DerivationTool.getInstance()
+        .deriveUnifiedFullViewingKeys(type.seed, walletZcashNetwork, numberOfAccounts = 1)
+        .first().encoding
+    else -> null
 }

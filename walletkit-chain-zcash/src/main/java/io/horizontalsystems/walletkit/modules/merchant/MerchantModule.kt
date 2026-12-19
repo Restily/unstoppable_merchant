@@ -66,4 +66,10 @@ object MerchantModule {
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             MerchantSplitViewModel(service(wallet), splitId) as T
     }
+
+    @Suppress("UNCHECKED_CAST")
+    class ViewingKeyFactory(private val wallet: Wallet) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            MerchantViewingKeyViewModel(wallet.account) as T
+    }
 }

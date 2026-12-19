@@ -2066,4 +2066,8 @@
     <string name="Merchant_GraceInfo">Die Zahlungsfrist ist abgelaufen. Eine bereits gesendete Zahlung wird noch berücksichtigt.</string>
     <string name="Merchant_UnderpaidClosedInfo">Es ist weniger als der Preis eingegangen, und die Zahlungsfrist ist abgelaufen. Akzeptiere den gezahlten Betrag oder erstatte ihn zurück.</string>
     <string name="Merchant_InvoiceSyncing">Die Wallet wird synchronisiert. Eine Zahlung kann verzögert erscheinen.</string>
+    <string name="Merchant_ViewingKey">Schlüssel für die Buchhaltung</string>
+    <string name="Merchant_ViewingKeyInfo">Gib diesen Schlüssel deiner Buchhaltung. In einer Zcash-Wallet wie dieser wird er als reine Beobachtungs-Wallet hinzugefügt und zeigt alle Verkäufe und den Saldo. Mit dem Schlüssel kann nichts ausgegeben werden.</string>
+    <string name="Merchant_ViewingKeyWarning">Wer diesen Schlüssel hat, sieht jede Zahlung dieser Wallet, eingehend und ausgehend, auch künftige. Er kann nicht zurückgenommen werden, gib ihn also nur Personen, denen du vertraust.</string>
+    <string name="Merchant_ShowKey">Schlüssel anzeigen</string>
 </resources>

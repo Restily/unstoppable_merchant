@@ -8,6 +8,7 @@ import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantRefundScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSalesScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantSplitScreen
+import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantViewingKeyScreen
 import io.horizontalsystems.walletkit.modules.merchant.ui.NewSaleScreen
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
@@ -31,6 +32,7 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
                 )
             },
             onOpenSales = { navigation.slideFromRight(MerchantSalesPage(wallet)) },
+            onOpenViewingKey = { navigation.slideFromRight(MerchantViewingKeyPage(wallet)) },
             onBack = navigation::removeLastOrNull,
         )
     }
@@ -74,6 +76,22 @@ data class MerchantSplitPage(val wallet: Wallet, val splitId: String) : HSPage()
         MerchantSplitScreen(
             uiState = viewModel.uiState,
             onOpenInvoice = { navigation.slideFromRight(MerchantInvoicePage(wallet, it)) },
+            onBack = navigation::removeLastOrNull,
+        )
+    }
+}
+
+/** The viewing key for the accountant. It is private, so it is asked for with the PIN and kept off screenshots. */
+@Serializable
+data class MerchantViewingKeyPage(val wallet: Wallet) :
+    HSPage(screenshotEnabled = false, requireAuthorization = true) {
+
+    @Composable
+    override fun GetContent(navigation: HSNavigation) {
+        val viewModel = viewModel<MerchantViewingKeyViewModel>(factory = MerchantModule.ViewingKeyFactory(wallet))
+        MerchantViewingKeyScreen(
+            uiState = viewModel.uiState,
+            onReveal = viewModel::onReveal,
             onBack = navigation::removeLastOrNull,
         )
     }

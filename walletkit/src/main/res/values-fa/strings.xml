@@ -2049,4 +2049,8 @@
     <string name="Merchant_GraceInfo">زمان پرداخت تمام شد. پرداختی که قبلاً ارسال شده همچنان حساب می‌شود.</string>
     <string name="Merchant_UnderpaidClosedInfo">کمتر از قیمت دریافت شده و زمان پرداخت تمام شد. مبلغ پرداخت‌شده را بپذیرید یا برگردانید.</string>
     <string name="Merchant_InvoiceSyncing">کیف پول در حال همگام‌سازی است. ممکن است پرداخت با تأخیر نمایش داده شود.</string>
+    <string name="Merchant_ViewingKey">کلید برای حسابدار</string>
+    <string name="Merchant_ViewingKeyInfo">این کلید را به حسابدار خود بدهید. او آن را در یک کیف پول Zcash، مانند همین، به‌عنوان کیف پول فقط‌مشاهده اضافه می‌کند و همه فروش‌ها و موجودی را می‌بیند. با این کلید نمی‌توان خرج کرد.</string>
+    <string name="Merchant_ViewingKeyWarning">هر کس این کلید را داشته باشد همه پرداخت‌های دریافتی و ارسالی این کیف پول را، از جمله پرداخت‌های آینده، می‌بیند. نمی‌توان آن را پس گرفت، پس فقط به کسی که به او اعتماد دارید بدهید.</string>
+    <string name="Merchant_ShowKey">نمایش کلید</string>
 </resources>

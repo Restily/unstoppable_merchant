@@ -2062,4 +2062,8 @@
     <string name="Merchant_GraceInfo">Ödeme süresi doldu. Önceden gönderilmiş bir ödeme yine de sayılır.</string>
     <string name="Merchant_UnderpaidClosedInfo">Fiyattan az tutar geldi ve ödeme süresi doldu. Ödeneni kabul edin veya iade edin.</string>
     <string name="Merchant_InvoiceSyncing">Cüzdan senkronize ediliyor. Ödeme gecikmeli görünebilir.</string>
+    <string name="Merchant_ViewingKey">Muhasebeci için anahtar</string>
+    <string name="Merchant_ViewingKeyInfo">Bu anahtarı muhasebecinize verin. Bunun gibi bir Zcash cüzdanına yalnızca izleme cüzdanı olarak ekler ve tüm satışları ve bakiyeyi görür. Anahtarla harcama yapılamaz.</string>
+    <string name="Merchant_ViewingKeyWarning">Bu anahtara sahip olan, bu cüzdanın gelen ve giden tüm ödemelerini, gelecektekiler dahil görür. Geri alınamaz, bu yüzden yalnızca güvendiğiniz birine verin.</string>
+    <string name="Merchant_ShowKey">Anahtarı göster</string>
 </resources>

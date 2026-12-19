@@ -2063,4 +2063,8 @@
     <string name="Merchant_GraceInfo">Le délai de paiement est écoulé. Un paiement déjà envoyé sera encore pris en compte.</string>
     <string name="Merchant_UnderpaidClosedInfo">Moins que le prix est arrivé et le délai de paiement est écoulé. Acceptez ce qui a été payé ou remboursez-le.</string>
     <string name="Merchant_InvoiceSyncing">Le portefeuille se synchronise. Un paiement peut apparaître avec du retard.</string>
+    <string name="Merchant_ViewingKey">Clé pour le comptable</string>
+    <string name="Merchant_ViewingKeyInfo">Donnez cette clé à votre comptable. Dans un portefeuille Zcash, comme celui-ci, il l\'ajoute en lecture seule et voit toutes les ventes et le solde. La clé ne permet pas de dépenser.</string>
+    <string name="Merchant_ViewingKeyWarning">Quiconque possède cette clé voit tous les paiements de ce portefeuille, reçus et envoyés, y compris les futurs. Elle ne peut pas être révoquée : ne la donnez qu\'à une personne de confiance.</string>
+    <string name="Merchant_ShowKey">Afficher la clé</string>
 </resources>

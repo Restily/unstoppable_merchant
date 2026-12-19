@@ -2061,4 +2061,8 @@
     <string name="Merchant_GraceInfo">El tiempo para pagar terminó. Un pago ya enviado se seguirá contando.</string>
     <string name="Merchant_UnderpaidClosedInfo">Llegó menos del precio y el tiempo para pagar terminó. Acepta lo pagado o devuélvelo.</string>
     <string name="Merchant_InvoiceSyncing">La billetera se está sincronizando. Un pago puede aparecer con retraso.</string>
+    <string name="Merchant_ViewingKey">Clave para el contador</string>
+    <string name="Merchant_ViewingKeyInfo">Entrega esta clave a tu contador. En una billetera Zcash, como esta, la agrega como billetera de solo lectura y ve todas las ventas y el saldo. La clave no puede gastar.</string>
+    <string name="Merchant_ViewingKeyWarning">Quien tenga esta clave ve todos los pagos de esta billetera, recibidos y enviados, también los futuros. No se puede revocar, así que dásela solo a alguien de confianza.</string>
+    <string name="Merchant_ShowKey">Mostrar clave</string>
 </resources>
