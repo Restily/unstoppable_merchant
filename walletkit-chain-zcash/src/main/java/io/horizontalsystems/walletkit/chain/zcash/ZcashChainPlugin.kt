@@ -1,5 +1,9 @@
 package io.horizontalsystems.walletkit.chain.zcash
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withTimeoutOrNull
 import android.content.Context
 import androidx.compose.runtime.Composable
 import io.horizontalsystems.walletkit.core.App
@@ -206,6 +210,18 @@ class ZcashChainPlugin(
         App.appDatabase.merchantInvoiceDao().deleteByAccount(accountId)
     }
 
+    // Merchant Mode of the active account's Zcash wallet. Right after a start the wallets are
+    // still loading, so they are waited for a little.
+    override suspend fun cashierHomePage(): HSPage? {
+        val wallet = withTimeoutOrNull(CASHIER_WALLET_WAIT_MILLIS) {
+            App.walletManager.activeWalletsUpdatedFlow
+                .onStart { emit(App.walletManager.activeWallets) }
+                .mapNotNull { wallets -> wallets.firstOrNull { it.token.blockchainType == BlockchainType.Zcash } }
+                .first()
+        }
+        return wallet?.let(::NewSalePage)
+    }
+
     @Composable
     override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
         MerchantModeCell(onClick = { navigation.slideFromRight(NewSalePage(wallet)) })
@@ -409,3 +425,5 @@ internal suspend fun zcashViewingKey(account: Account): String? = when (val type
         .first().encoding
     else -> null
 }
+
+private const val CASHIER_WALLET_WAIT_MILLIS = 10_000L

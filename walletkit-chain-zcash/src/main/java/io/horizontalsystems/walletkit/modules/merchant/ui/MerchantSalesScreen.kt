@@ -52,12 +52,15 @@ internal fun MerchantSalesScreen(
     viewModel: MerchantSalesViewModel,
     onOpenInvoice: (String) -> Unit,
     onBack: () -> Unit,
+    ownerAction: @Composable (() -> Unit) -> () -> Unit,
 ) {
     val uiState = viewModel.uiState
     HSScaffold(
         title = merchantTitle(stringResource(R.string.Merchant_Sales)),
         onBack = onBack,
-        bottomBar = { if (!uiState.invoices.isNullOrEmpty()) ExportButton(viewModel.reportFileName, viewModel::report) },
+        bottomBar = {
+            if (!uiState.invoices.isNullOrEmpty()) ExportButton(viewModel.reportFileName, viewModel::report, ownerAction)
+        },
     ) {
         val invoices = uiState.invoices ?: return@HSScaffold
         Column {
@@ -141,7 +144,11 @@ private fun Summary(summary: SalesSummary) {
 }
 
 @Composable
-private fun ExportButton(fileName: String, report: () -> String) {
+private fun ExportButton(
+    fileName: String,
+    report: () -> String,
+    ownerAction: @Composable (() -> Unit) -> () -> Unit,
+) {
     val context = LocalContext.current
     val view = LocalView.current
     val coroutineScope = rememberCoroutineScope()
@@ -155,6 +162,12 @@ private fun ExportButton(fileName: String, report: () -> String) {
             }
         }
     }
+    // The sales leave the phone with the file, so a cashier needs the owner for it.
+    val export = ownerAction {
+        // The file picker is another app: without this the wallet locks itself behind it.
+        App.pinComponent.keepUnlocked()
+        launcher.launchSafe(fileName, view)
+    }
     ButtonsGroupVertical {
         HSButton(
             modifier = Modifier
@@ -163,11 +176,7 @@ private fun ExportButton(fileName: String, report: () -> String) {
             variant = ButtonVariant.Secondary,
             icon = painterResource(R.drawable.file_24),
             title = stringResource(R.string.Merchant_ExportCsv),
-            onClick = {
-                // The file picker is another app: without this the wallet locks itself behind it.
-                App.pinComponent.keepUnlocked()
-                launcher.launchSafe(fileName, view)
-            },
+            onClick = export,
         )
     }
 }

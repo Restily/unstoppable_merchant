@@ -33,7 +33,19 @@ The `zcashTestnet` build type puts the Zcash wallet on testnet in a separate app
 
 Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testnet ZEC from a faucet, open the Zcash token page and tap Merchant Mode.
 
-**A waiter who cannot move the money**
+**Cashier mode**
+
+The owner taps the lock icon in Merchant Mode, enters their passcode and sets a cashier passcode. From then on:
+
+- The cashier unlocks the app with their passcode and always lands in Merchant Mode; so does the owner, until they turn cashier mode off.
+- The cashier creates invoices, splits bills, lets customers tip and sees sales paid.
+- Leaving Merchant Mode, accepting an underpayment, exporting sales, the viewing key and turning cashier mode off ask for the owner's passcode.
+- A refund starts with the cashier: "Return the Difference" scans the customer's code. The owner then enters their passcode and confirms the send screen.
+- Links that would open a send screen and WalletConnect requests wait until cashier mode is off.
+
+The spending key stays on the phone; the owner's passcode is what keeps it from the cashier. The cashier's passcode is stored only as a salted hash, and it may not be one that already unlocks the wallet.
+
+**Another way: a watch wallet and Duress Mode**
 
 The wallet's viewing key and the wallet's Duress Mode together give a waiter a passcode of their own that takes payments and cannot send any:
 

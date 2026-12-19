@@ -1,7 +1,14 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceActions
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantInvoiceScreen
@@ -12,6 +19,7 @@ import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantViewingKeyScre
 import io.horizontalsystems.walletkit.modules.merchant.ui.NewSaleScreen
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
+import io.horizontalsystems.walletkit.modules.pin.SetCashierPinPage
 import io.horizontalsystems.walletkit.modules.send.v2.SendV2Page
 import kotlinx.serialization.Serializable
 
@@ -21,6 +29,11 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
     @Composable
     override fun GetContent(navigation: HSNavigation) {
         val viewModel = viewModel<NewSaleViewModel>(factory = MerchantModule.NewSaleFactory(wallet))
+        val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
+        val turnOnCashierMode = navigation.ensurePinSet(R.string.CashierMode_PinRequired) {
+            navigation.slideFromRight(SetCashierPinPage)
+        }
+        val turnOffCashierMode = navigation.authorizedAction { App.pinComponent.disableCashierMode() }
         NewSaleScreen(
             viewModel = viewModel,
             onOpenSale = { sale ->
@@ -33,7 +46,9 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
             },
             onOpenSales = { navigation.slideFromRight(MerchantSalesPage(wallet)) },
             onOpenViewingKey = { navigation.slideFromRight(MerchantViewingKeyPage(wallet)) },
-            onBack = navigation::removeLastOrNull,
+            isCashierMode = isCashierMode,
+            onToggleCashierMode = if (isCashierMode) turnOffCashierMode else turnOnCashierMode,
+            onBack = navigation.ownerAction { navigation.removeLastOrNull() },
         )
     }
 }
@@ -53,7 +68,7 @@ data class MerchantInvoicePage(val wallet: Wallet, val invoiceId: String) : HSPa
             uiState = viewModel.uiState,
             actions = MerchantInvoiceActions(
                 onCancel = viewModel::onCancel,
-                onAccept = viewModel::onAccept,
+                onAccept = navigation.ownerAction(viewModel::onAccept),
                 onSelectTip = viewModel::onSelectTip,
                 onRefund = { scope, scanned ->
                     val address = scanned ?: viewModel.uiState.invoice?.replyAddress
@@ -108,6 +123,7 @@ data class MerchantSalesPage(val wallet: Wallet) : HSPage() {
             viewModel = viewModel,
             onOpenInvoice = { navigation.slideFromRight(MerchantInvoicePage(wallet, it)) },
             onBack = navigation::removeLastOrNull,
+            ownerAction = { action -> navigation.ownerAction(action) },
         )
     }
 }
@@ -130,12 +146,11 @@ data class MerchantRefundPage(
         val viewModel = viewModel<MerchantRefundViewModel>(
             factory = MerchantModule.RefundFactory(wallet, invoiceId, scope)
         )
-        MerchantRefundScreen(
-            viewModel = viewModel,
-            navigation = navigation,
-            token = wallet.token,
-            initialAddress = address,
-            onReady = { prefill ->
+        // While a cashier has the phone, the owner enters their passcode before the send screen,
+        // where they check the amount and the address and send it themselves.
+        var ready by remember { mutableStateOf<SendV2Page.Prefill?>(null) }
+        val openSend = navigation.ownerAction {
+            ready?.let { prefill ->
                 navigation.slideFromRight(
                     SendV2Page(
                         wallet = wallet,
@@ -144,6 +159,16 @@ data class MerchantRefundPage(
                         purpose = SendV2Page.Purpose.Transfer(prefill),
                     )
                 )
+            }
+        }
+        MerchantRefundScreen(
+            viewModel = viewModel,
+            navigation = navigation,
+            token = wallet.token,
+            initialAddress = address,
+            onReady = { prefill ->
+                ready = prefill
+                openSend()
             },
         )
     }

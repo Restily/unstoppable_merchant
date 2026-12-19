@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,9 +64,14 @@ internal fun NewSaleScreen(
     onOpenSale: (CreatedSale) -> Unit,
     onOpenSales: () -> Unit,
     onOpenViewingKey: () -> Unit,
+    isCashierMode: Boolean,
+    onToggleCashierMode: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uiState = viewModel.uiState
+
+    // The cashier cannot leave Merchant Mode: going back asks for the owner's passcode.
+    BackHandler(enabled = isCashierMode, onBack = onBack)
 
     AskToNotify()
 
@@ -81,6 +87,14 @@ internal fun NewSaleScreen(
         title = merchantTitle(stringResource(R.string.Merchant_NewSale)),
         onBack = onBack,
         menuItems = listOf(
+            MenuItem(
+                title = TranslatableString.ResString(
+                    if (isCashierMode) R.string.CashierMode_TurnOff else R.string.CashierMode_TurnOn
+                ),
+                icon = if (isCashierMode) R.drawable.lock_filled_24 else R.drawable.lock_24,
+                testTag = TestTags.MERCHANT_CASHIER_MODE,
+                onClick = onToggleCashierMode,
+            ),
             // The sales history stays in the top right corner.
             MenuItem(
                 title = TranslatableString.ResString(R.string.Merchant_ViewingKey),
