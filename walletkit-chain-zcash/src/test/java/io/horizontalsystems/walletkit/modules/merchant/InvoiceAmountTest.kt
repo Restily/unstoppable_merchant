@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import kotlin.random.Random
 
 class InvoiceAmountTest {
 
@@ -46,6 +47,28 @@ class InvoiceAmountTest {
         assertEquals(BigDecimal("12.5"), NewSaleViewModel.parseAmount("12,5"))
         assertNull(NewSaleViewModel.parseAmount(""))
         assertNull(NewSaleViewModel.parseAmount("."))
+    }
+
+    @Test
+    fun `the amount is never worth less than the price`() {
+        val random = Random(seed = 321)
+        repeat(200_000) {
+            // Prices up to a hundred million with cents, rates of a few to a million per ZEC.
+            val price = BigDecimal.valueOf(random.nextLong(1, 10_000_000_000), 2)
+            val rate = BigDecimal.valueOf(random.nextLong(100, 100_000_000), 2)
+            val zatoshi = InvoiceAmount.zatoshi(price, rate) ?: return@repeat
+
+            assertTrue("$price at $rate", InvoiceAmount.zec(zatoshi) * rate >= price)
+        }
+    }
+
+    @Test
+    fun `a cent past a whole amount is not lost to rounding`() {
+        // 1,000,000 ZEC and a cent: the cent is past the 16th digit of the quotient.
+        val price = BigDecimal("30000000000000.01")
+        val rate = BigDecimal("30000000")
+
+        assertEquals(100_000_000_000_100, InvoiceAmount.zatoshi(price, rate))
     }
 
     private fun zatoshi(price: String, rate: String) = InvoiceAmount.zatoshi(BigDecimal(price), BigDecimal(rate))
