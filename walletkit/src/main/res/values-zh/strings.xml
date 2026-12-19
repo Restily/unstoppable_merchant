@@ -2092,7 +2092,7 @@
     <string name="Merchant_Status_Confirming">确认中</string>
     <string name="Merchant_ConfirmingInfo">第 %1$d 个区块，共 %2$d 个。大额销售在付款达到 %2$d 个区块深度后才算已付款。</string>
     <string name="Merchant_ManualRateNoMarket">没有可用于核对此汇率的市场汇率，因此在收银员模式下不能按此汇率销售。请等待市场汇率。</string>
-    <string name="Merchant_SplitBill">分摊账单</string>
+    <string name="Merchant_SplitBillButton">分摊账单</string>
     <string name="Merchant_CustomTip">自定义</string>
     <string name="Merchant_CustomTipHint">百分比，0–%1$d</string>
 </resources>

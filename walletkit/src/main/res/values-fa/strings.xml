@@ -2081,7 +2081,7 @@
     <string name="Merchant_Status_Confirming">در حال تأیید</string>
     <string name="Merchant_ConfirmingInfo">بلوک %1$d از %2$d. فروش بزرگ وقتی پرداخت‌شده حساب می‌شود که پرداختش %2$d بلوک عمق داشته باشد.</string>
     <string name="Merchant_ManualRateNoMarket">نرخ بازاری برای بررسی این نرخ وجود ندارد، پس در حالت صندوقدار نمی‌توان با آن فروخت. منتظر نرخ بازار بمانید.</string>
-    <string name="Merchant_SplitBill">تقسیم صورت‌حساب</string>
+    <string name="Merchant_SplitBillButton">تقسیم صورت‌حساب</string>
     <string name="Merchant_CustomTip">دیگر</string>
     <string name="Merchant_CustomTipHint">درصد، ۰ تا %1$d</string>
 </resources>

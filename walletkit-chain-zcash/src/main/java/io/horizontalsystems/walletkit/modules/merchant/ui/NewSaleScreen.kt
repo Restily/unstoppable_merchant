@@ -182,7 +182,7 @@ private fun Split(uiState: NewSaleUiState, onChangeParts: (Int) -> Unit) {
             variant = ButtonVariant.Secondary,
             style = ButtonStyle.Transparent,
             size = ButtonSize.Small,
-            title = stringResource(R.string.Merchant_SplitBill),
+            title = stringResource(R.string.Merchant_SplitBillButton),
             onClick = { onChangeParts(2) },
         )
         return
