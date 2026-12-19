@@ -63,7 +63,7 @@ With their passcode the waiter sees only the watch wallet: they create invoices 
 - Merchant Mode never spends by itself: a refund is confirmed by the merchant on the send screen.
 - Nothing runs in the background. Payments are matched while a Merchant Mode screen is open, and on the next opening for those that came while it was closed.
 - A payment counts as paid at one confirmation. A block reorganization that removes a confirmed payment is not detected.
-- A shielded payment does not show its sender, so a refund needs the customer's address, from the memo or scanned at the counter.
+- A shielded payment does not show its sender, so a refund needs the customer's address. It is only ever scanned off the customer's phone at the counter (or pasted): never taken from a memo, which anyone who saw the invoice's code could write.
 - A transaction that names several invoices counts for none of them, since the wallet knows only its total.
 - The viewing key shows outgoing payments too, and it cannot be revoked once given.
 - Prices are those of mainnet ZEC, also on testnet. The KZT rate comes from the National Bank of Kazakhstan through USD.

@@ -1,6 +1,6 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
-import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashRefundQuoteAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter.ZCashAddressType
 import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import java.math.BigDecimal
@@ -45,7 +45,7 @@ object InvoiceRefund {
     suspend fun prepare(
         invoice: MerchantInvoice,
         scope: Scope,
-        wallet: ISendZcashAdapter,
+        wallet: IZcashRefundQuoteAdapter,
         address: String,
     ): RefundResult {
         val due = due(invoice, scope)
@@ -61,7 +61,7 @@ object InvoiceRefund {
     private suspend fun lessFee(
         record: MerchantInvoiceRecord,
         due: Long,
-        wallet: ISendZcashAdapter,
+        wallet: IZcashRefundQuoteAdapter,
         address: String,
     ): RefundResult {
         // The fee grows with the number of notes spent, so it is asked for and not assumed.
@@ -98,13 +98,6 @@ object InvoiceRefund {
     private const val ZEC_DECIMALS = 8
 
     /**
-     * The address the customer left in the memo of the payment to get money back to. Null when
-     * there is none, or more than one to choose from.
-     */
-    fun replyAddress(memos: List<String>): String? =
-        memos.flatMap { memo -> unifiedAddressRegex.findAll(memo).map { it.value } }.distinct().singleOrNull()
-
-    /**
      * The address in what was scanned off the customer's phone: a bare address, or a ZIP 321
      * request that names one, as a wallet's receive screen shows it. Null when there is none.
      */
@@ -123,9 +116,6 @@ object InvoiceRefund {
     }
 
     private const val URI_SCHEME = "zcash:"
-
-    // Unified addresses of mainnet and testnet: Bech32m, at least one receiver long.
-    private val unifiedAddressRegex = Regex("""\b(?:u1|utest1)[02-9ac-hj-np-z]{60,}\b""")
 }
 
 sealed class RefundResult {

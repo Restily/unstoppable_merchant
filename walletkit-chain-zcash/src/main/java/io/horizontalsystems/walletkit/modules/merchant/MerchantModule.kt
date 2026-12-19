@@ -3,7 +3,7 @@ package io.horizontalsystems.walletkit.modules.merchant
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import io.horizontalsystems.walletkit.core.App
-import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashRefundQuoteAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.merchant.rate.KztRateSource
@@ -55,7 +55,7 @@ object MerchantModule {
             service = service(wallet),
             invoiceId = invoiceId,
             scope = scope,
-            wallet = { App.adapterManager.getAdapterForWallet<ISendZcashAdapter>(wallet) },
+            wallet = { App.adapterManager.getAdapterForWallet<IZcashRefundQuoteAdapter>(wallet) },
         ) as T
     }
 

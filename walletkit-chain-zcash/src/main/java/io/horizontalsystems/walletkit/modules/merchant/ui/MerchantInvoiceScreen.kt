@@ -71,7 +71,7 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
     KeepScreenOn()
 
     val invoice = uiState.invoice
-    val refund = rememberRefund(invoice?.replyAddress, actions.onRefund)
+    val refund = rememberRefund(actions.onRefund)
     HSScaffold(
         title = merchantTitle(stringResource(R.string.Merchant_Invoice)),
         onBack = actions.onBack,
@@ -312,12 +312,12 @@ private fun BottomButtons(status: InvoiceStatus, onCancel: () -> Unit, onNewSale
 }
 
 /**
- * Starts a refund with the camera on the customer's receive code, unless they left their address
- * in the memo. A canceled scan still goes on, to paste the address instead.
+ * Starts a refund with the camera on the customer's receive code. The address comes only from the
+ * customer: a memo can be written by anyone who saw the invoice's code. A canceled scan still goes
+ * on, to paste the address instead.
  */
 @Composable
 private fun rememberRefund(
-    replyAddress: String?,
     onRefund: (InvoiceRefund.Scope, String?) -> Unit,
 ): (InvoiceRefund.Scope) -> Unit {
     val context = LocalContext.current
@@ -331,12 +331,8 @@ private fun rememberRefund(
         onRefund(scope, scanned)
     }
     return { scope ->
-        if (replyAddress != null) {
-            onRefund(scope, null)
-        } else {
-            scanning = scope
-            scanner.launch(QRScannerActivity.getScanQrIntent(context, showPasteButton = true))
-        }
+        scanning = scope
+        scanner.launch(QRScannerActivity.getScanQrIntent(context, showPasteButton = true))
     }
 }
 

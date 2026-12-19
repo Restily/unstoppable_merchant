@@ -23,15 +23,10 @@ import kotlinx.coroutines.flow.retryWhen
 import java.math.BigDecimal
 import java.util.UUID
 
-/**
- * An invoice and where it stands now.
- *
- * @param replyAddress where the customer asked to get money back to, if they did.
- */
+/** An invoice and where it stands now. */
 data class MerchantInvoice(
     val record: MerchantInvoiceRecord,
     val status: InvoiceStatus,
-    val replyAddress: String? = null,
 )
 
 /**
@@ -68,7 +63,7 @@ class MerchantInvoiceService(
         combine(tracked(), everySecond(now)) { tracked, time ->
             tracked.records.map {
                 val status = InvoiceStatus.of(it, time, tracked.chainTip, tracked.isSynced)
-                MerchantInvoice(it, status, tracked.replyAddresses[it.id])
+                MerchantInvoice(it, status)
             }
         }.distinctUntilChanged()
 
@@ -181,7 +176,6 @@ class MerchantInvoiceService(
             },
             chainTip = wallet.chainTip,
             isSynced = wallet.isSynced,
-            replyAddresses = matches.mapValues { (_, found) -> InvoiceRefund.replyAddress(found.flatMap { it.memos }) },
         )
     }
 
@@ -227,7 +221,6 @@ class MerchantInvoiceService(
         val records: List<MerchantInvoiceRecord>,
         val chainTip: Long?,
         val isSynced: Boolean,
-        val replyAddresses: Map<String, String?> = emptyMap(),
     )
 
     companion object {

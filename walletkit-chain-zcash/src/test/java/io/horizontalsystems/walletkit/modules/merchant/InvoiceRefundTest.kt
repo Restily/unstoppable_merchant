@@ -1,7 +1,6 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
-import cash.z.ecc.android.sdk.model.Proposal
-import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashRefundQuoteAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter.ZCashAddressType
 import io.horizontalsystems.walletkit.core.storage.SecretString
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceRefund.Scope
@@ -104,17 +103,6 @@ class InvoiceRefundTest {
     }
 
     @Test
-    fun `the reply address is taken only when there is exactly one`() {
-        val address = "u1" + "q".repeat(100)
-        val other = "utest1" + "z".repeat(100)
-
-        assertEquals(address, InvoiceRefund.replyAddress(listOf("INV-AAAA2222", "Reply-To:\n$address")))
-        assertEquals(other, InvoiceRefund.replyAddress(listOf(other, other)))
-        assertNull(InvoiceRefund.replyAddress(listOf("$address $other")))
-        assertNull(InvoiceRefund.replyAddress(listOf("INV-AAAA2222 u1 t1abc")))
-    }
-
-    @Test
     fun `the address is taken from what was scanned off the customer's phone`() {
         assertEquals("u1abc", InvoiceRefund.scannedAddress(" u1abc\n"))
         assertEquals("u1abc", InvoiceRefund.scannedAddress("zcash:u1abc?amount=1"))
@@ -127,15 +115,12 @@ class InvoiceRefundTest {
     private fun prepare(invoice: MerchantInvoice, scope: Scope) =
         runBlocking { InvoiceRefund.prepare(invoice, scope, wallet, "u1customer") }
 
-    private class FakeWallet : ISendZcashAdapter {
+    private class FakeWallet : IZcashRefundQuoteAdapter {
         override var availableBalance = BigDecimal.ONE
         var type = ZCashAddressType.Unified
         var fee = BigDecimal("0.0001")
 
         override suspend fun validate(address: String) = type
         override suspend fun fee(amount: BigDecimal, address: String, memo: String) = fee
-        override suspend fun proposeTransfer(amount: BigDecimal, address: String, memo: String): Proposal =
-            error("A refund is sent from the send screen")
-        override suspend fun sendProposal(proposal: Proposal): String = error("A refund is sent from the send screen")
     }
 }
