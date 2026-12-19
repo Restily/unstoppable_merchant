@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.send.v2
 
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,6 +54,7 @@ import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.core.shorten
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.chain.ChainRegistry
 import io.horizontalsystems.walletkit.entities.Address
 import io.horizontalsystems.walletkit.modules.enteraddress.AddressOwner
@@ -94,6 +96,12 @@ fun SendV2Screen(
     val chainPlugin = remember { ChainRegistry[wallet.token.blockchainType] }
     val hasSettings = remember { chainPlugin?.sendSettingsPage(wallet, null) != null }
     val focusManager = LocalFocusManager.current
+    // A cashier's send (a refund) stays on the Standard tab, whose Send asks for the owner's
+    // passcode; a private send would go through a provider to any address.
+    val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
+    LaunchedEffect(isCashierMode, uiState.tab) {
+        if (isCashierMode && uiState.tab == SendTab.Private) viewModel.onSelectTab(SendTab.Standard)
+    }
     // The amount field takes focus, and the keyboard opens, only when the screen first opens:
     // not again on the way back from confirmation, nor on a tab switch, which closes it.
     var amountFocusRequested by rememberSaveable { mutableStateOf(false) }
@@ -123,7 +131,7 @@ fun SendV2Screen(
         val tabs = SendTab.entries.filter {
             when (it) {
                 SendTab.Standard -> true
-                SendTab.Private -> uiState.privateSendSupported
+                SendTab.Private -> uiState.privateSendSupported && !isCashierMode
             }
         }
 

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +26,7 @@ import io.horizontalsystems.designkit.components.HSErrorMessage
 import io.horizontalsystems.designkit.components.HSErrorMessageButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.WatchAccountException
 import io.horizontalsystems.walletkit.entities.CoinValue
 import io.horizontalsystems.walletkit.entities.CurrencyValue
@@ -132,34 +135,38 @@ private fun PrivateSendConfirmationScreen(
         },
         buttonsSlot = {
             val sendAction = rememberAsyncAction()
+            val send: () -> Unit = {
+                sendAction.run {
+                    try {
+                        viewModel.send()
+
+                        HudHelper.showSuccessMessage(view, R.string.Hud_Text_Done)
+                        delay(1200)
+                        navigation.removeLastUntil(closeUntilDestId, true)
+                    } catch (t: kotlinx.coroutines.CancellationException) {
+                        // A back press during the success delay cancels this scope;
+                        // showing the failure sheet then would invite a second send
+                        // of a deposit that already broadcast.
+                        throw t
+                    } catch (t: SwapCommitFailedException) {
+                        // No deposit was sent; a fresh preview is already loading, so the
+                        // reason is a passing notice rather than an error sheet.
+                        HudHelper.showErrorMessage(view, t.detail ?: context.getString(t.failure.messageRes))
+                    } catch (t: Throwable) {
+                        navigation.slideFromBottom(
+                            ErrorSheet(ErrorSheet.Input(errorText(context, t)))
+                        )
+                    }
+                }
+            }
+            // While a cashier has the phone, money leaves only after the owner's passcode.
+            val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
+            val sendWithOwnerPin = navigation.authorizedAction(send)
             HSButton(
                 modifier = Modifier.fillMaxWidth(),
                 title = stringResource(if (sendAction.inProgress) R.string.Send_Sending else R.string.Send_Confirmation_Send_Button),
                 enabled = uiState.canSend && !sendAction.inProgress && !uiState.loading,
-                onClick = {
-                    sendAction.run {
-                        try {
-                            viewModel.send()
-
-                            HudHelper.showSuccessMessage(view, R.string.Hud_Text_Done)
-                            delay(1200)
-                            navigation.removeLastUntil(closeUntilDestId, true)
-                        } catch (t: kotlinx.coroutines.CancellationException) {
-                            // A back press during the success delay cancels this scope;
-                            // showing the failure sheet then would invite a second send
-                            // of a deposit that already broadcast.
-                            throw t
-                        } catch (t: SwapCommitFailedException) {
-                            // No deposit was sent; a fresh preview is already loading, so the
-                            // reason is a passing notice rather than an error sheet.
-                            HudHelper.showErrorMessage(view, t.detail ?: context.getString(t.failure.messageRes))
-                        } catch (t: Throwable) {
-                            navigation.slideFromBottom(
-                                ErrorSheet(ErrorSheet.Input(errorText(context, t)))
-                            )
-                        }
-                    }
-                },
+                onClick = if (isCashierMode) sendWithOwnerPin else send,
             )
         }
     ) {
