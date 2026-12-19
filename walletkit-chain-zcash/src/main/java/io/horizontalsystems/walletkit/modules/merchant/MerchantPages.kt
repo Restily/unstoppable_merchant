@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,6 +29,8 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
     @Composable
     override fun GetContent(navigation: HSNavigation) {
         val viewModel = viewModel<NewSaleViewModel>(factory = MerchantModule.NewSaleFactory(wallet))
+        // The customer sees this phone, so the wallet's balance is hidden from here on.
+        LaunchedEffect(Unit) { App.balanceHiddenManager.hideBalance() }
         val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
         // A rate typed by hand sets the price, so a cashier needs the owner to switch to one.
         val typeRateWithOwnerPin = navigation.ownerAction(viewModel::onToggleManualRate)

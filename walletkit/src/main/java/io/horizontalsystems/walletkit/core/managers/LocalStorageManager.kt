@@ -425,13 +425,14 @@ class LocalStorageManager(
         }
 
     override var balanceHidden: Boolean
-        get() = preferences.getBoolean(BALANCE_HIDDEN, false)
+        // Hidden unless the user shows it: a merchant's phone faces customers.
+        get() = preferences.getBoolean(BALANCE_HIDDEN, true)
         set(value) {
             preferences.edit().putBoolean(BALANCE_HIDDEN, value).apply()
         }
 
     override var balanceAutoHideEnabled: Boolean
-        get() = preferences.getBoolean(BALANCE_AUTO_HIDE_ENABLED, false)
+        get() = preferences.getBoolean(BALANCE_AUTO_HIDE_ENABLED, true)
         set(value) {
             preferences.edit().putBoolean(BALANCE_AUTO_HIDE_ENABLED, value).commit()
         }
