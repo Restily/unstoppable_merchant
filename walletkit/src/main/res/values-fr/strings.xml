@@ -2092,4 +2092,5 @@
     <string name="Merchant_SplitBillButton">Partager l\'addition</string>
     <string name="Merchant_CustomTip">Autre</string>
     <string name="Merchant_CustomTipHint">Pourcentage, 0–%1$d</string>
+    <string name="PinSet_OwnerRequired">Définissez le code du portefeuille. C\'est le code du propriétaire : il déverrouille le portefeuille et ouvre les réglages marchand.</string>
 </resources>

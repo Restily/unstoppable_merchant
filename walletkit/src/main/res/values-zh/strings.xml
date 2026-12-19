@@ -2089,4 +2089,5 @@
     <string name="Merchant_SplitBillButton">分摊账单</string>
     <string name="Merchant_CustomTip">自定义</string>
     <string name="Merchant_CustomTipHint">百分比，0–%1$d</string>
+    <string name="PinSet_OwnerRequired">请设置钱包密码。这是所有者密码：用于解锁钱包并打开商家设置。</string>
 </resources>

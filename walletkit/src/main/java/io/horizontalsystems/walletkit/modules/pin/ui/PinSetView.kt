@@ -15,7 +15,8 @@ fun PinSet(
     title: String,
     description: String,
     dismissWithSuccess: () -> Unit,
-    onBackPress: () -> Unit,
+    /** Null for a passcode that has to be set: the screen then cannot be left. */
+    onBackPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
     forDuress: Boolean = false,
     viewModel: PinSetViewModel = viewModel(factory = PinSetModule.Factory(forDuress))

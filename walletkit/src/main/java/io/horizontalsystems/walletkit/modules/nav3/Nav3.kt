@@ -96,6 +96,7 @@ fun Nav3(entryPage: HSPage) {
     var unlockKeypadDrawn by remember { mutableStateOf(false) }
     ToggleScreenshot(hsNavigation, showUnlock || unlockKeypadDrawn)
     ReportCurrentPageToLockGate(hsNavigation)
+    RequireOwnerPin(hsNavigation)
 
     LaunchedEffect(isLocked) {
         if (!isLocked) {

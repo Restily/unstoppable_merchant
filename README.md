@@ -34,6 +34,10 @@ The `zcashTestnet` build type puts the Zcash wallet on testnet in a separate app
 
 Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testnet ZEC from a faucet, open the Zcash token page and tap Merchant Mode.
 
+**The owner's passcode**
+
+A wallet always has a passcode here: after a wallet is created or imported, and on the first start of an app that has none, the app asks for one and cannot be used until it is set. It is the owner's passcode, which unlocks the wallet and opens Merchant Settings.
+
 **The accountant's key**
 
 Merchant Settings show the wallet's viewing key. Added as a watch wallet in another Zcash wallet (Manage Wallets, Watch Wallet, paste the Zcash UFVK), it shows every payment, received and sent, and cannot spend. A watch wallet has no Merchant Mode: invoices need the wallet's spending key to send refunds.

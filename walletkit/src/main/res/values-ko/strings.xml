@@ -2085,4 +2085,5 @@
     <string name="Merchant_SplitBillButton">계산 나누기</string>
     <string name="Merchant_CustomTip">직접 입력</string>
     <string name="Merchant_CustomTipHint">퍼센트, 0–%1$d</string>
+    <string name="PinSet_OwnerRequired">지갑 암호를 설정하세요. 소유자 암호로, 지갑을 열고 판매자 설정을 엽니다.</string>
 </resources>
