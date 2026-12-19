@@ -2097,6 +2097,4 @@
     <string name="Merchant_SplitBillButton">Hesabı böl</string>
     <string name="Merchant_CustomTip">Diğer</string>
     <string name="Merchant_CustomTipHint">Yüzde, 0–%1$d</string>
-    <string name="Merchant_WaiterMode">Garson modu</string>
-    <string name="Merchant_WaiterModeInfo">Bu telefonun satıcı modunda bu cüzdana ödeme almasını sağlar. Yalnızca işlemleri gören bir muhasebeci için kapalı bırakın.</string>
 </resources>

@@ -2084,6 +2084,4 @@
     <string name="Merchant_SplitBillButton">تقسیم صورت‌حساب</string>
     <string name="Merchant_CustomTip">دیگر</string>
     <string name="Merchant_CustomTipHint">درصد، ۰ تا %1$d</string>
-    <string name="Merchant_WaiterMode">حالت گارسون</string>
-    <string name="Merchant_WaiterModeInfo">به این تلفن اجازه می‌دهد در حالت فروشنده به این کیف پول پرداخت دریافت کند. برای حسابدار خاموش بگذارید؛ او فقط به تراکنش‌ها نیاز دارد.</string>
 </resources>

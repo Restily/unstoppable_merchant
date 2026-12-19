@@ -2098,6 +2098,4 @@
     <string name="Merchant_SplitBillButton">Partager l\'addition</string>
     <string name="Merchant_CustomTip">Autre</string>
     <string name="Merchant_CustomTipHint">Pourcentage, 0–%1$d</string>
-    <string name="Merchant_WaiterMode">Mode serveur</string>
-    <string name="Merchant_WaiterModeInfo">Permet à ce téléphone d\'encaisser sur ce portefeuille en mode marchand. Laissez-le désactivé pour un comptable, qui n\'a besoin que des transactions.</string>
 </resources>

@@ -28,7 +28,6 @@ import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
-import io.horizontalsystems.walletkit.core.chain.ChainRegistry
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.managers.FaqManager
 import io.horizontalsystems.walletkit.core.stats.StatEntity
@@ -180,8 +179,6 @@ fun ManageAccountScreen(
                 }
 
                 KeyActions(viewState.keyActions, viewModel.account, navigation)
-
-                ChainRegistry.all.forEach { it.AccountSettingsCells(viewModel.account) }
 
                 if (viewState.backupActions.isNotEmpty()) {
                     BackupActions(

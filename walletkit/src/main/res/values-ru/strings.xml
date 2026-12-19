@@ -2105,6 +2105,4 @@
     <string name="Merchant_SplitBillButton">Разделить счёт</string>
     <string name="Merchant_CustomTip">Свои</string>
     <string name="Merchant_CustomTipHint">Процент, 0–%1$d</string>
-    <string name="Merchant_WaiterMode">Режим официанта</string>
-    <string name="Merchant_WaiterModeInfo">Позволяет этому телефону принимать оплату на этот кошелёк в режиме продавца. Для бухгалтера оставьте выключенным: ему нужны только транзакции.</string>
 </resources>

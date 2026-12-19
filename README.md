@@ -54,20 +54,9 @@ Limits of this mode:
 
 The spending key stays on the phone; the owner's passcode is what keeps it from the cashier. The cashier's passcode is kept only as a PBKDF2 hash with a salt. It may not be one that already unlocks the wallet, and no owner or duress passcode may be set equal to it later. A cashier passcode set with the first build of this branch has to be set again.
 
-**Another way: a watch wallet and Duress Mode**
+**The accountant's key**
 
-The wallet's viewing key and the wallet's Duress Mode together give a waiter a passcode of their own that takes payments and cannot send any:
-
-1. Open Merchant Mode in the main wallet, then Merchant Settings, and copy the viewing key.
-2. Add it as a watch wallet: Manage Wallets, Watch Wallet, paste the Zcash UFVK.
-3. In the security settings turn on Duress Mode, set the waiter's passcode and select only that watch wallet.
-4. On that watch wallet's own page (Settings, Manage Wallets, the wallet) turn on Waiter Mode. Without it a watch wallet shows no Merchant Mode: given to an accountant, the same key shows only the transactions.
-
-With their passcode the waiter sees only the watch wallet: they create invoices and see them paid, but that wallet has no spending key, so it cannot send. Its invoices say that refunds are the owner's. With the main passcode the owner sees the same wallet with its sales, and returns money from the main wallet.
-
-- The spending key is still on the phone; the owner's passcode is what keeps it from the waiter.
-- Sell from the watch wallet only. Two wallets on one key can give the same address to two invoices, and a payment to it cannot be told apart.
-- The waiter's passcode is the app's robbery protection passcode, so it is no longer free for that use.
+Merchant Settings show the wallet's viewing key. Added as a watch wallet in another Zcash wallet (Manage Wallets, Watch Wallet, paste the Zcash UFVK), it shows every payment, received and sent, and cannot spend. A watch wallet has no Merchant Mode: invoices need the wallet's spending key to send refunds.
 
 **Next steps**
 

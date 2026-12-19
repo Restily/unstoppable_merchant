@@ -49,7 +49,6 @@ class LocalStorageManager(
     private val BASE_CURRENCY_CODE = "base_currency_code"
     private val merchantCurrencyCodeKey = "merchant_currency_code"
     private val merchantSafeThresholdsKey = "merchant_safe_thresholds"
-    private val merchantWaiterAccountIdsKey = "merchant_waiter_account_ids"
     private val AUTH_TOKEN = "auth_token"
     private val FAILED_ATTEMPTS = "failed_attempts"
     private val LOCKOUT_TIMESTAMP = "lockout_timestamp"
@@ -208,12 +207,6 @@ class LocalStorageManager(
         get() = preferences.getString(merchantSafeThresholdsKey, null)
         set(value) {
             preferences.edit().putString(merchantSafeThresholdsKey, value).apply()
-        }
-
-    override var merchantWaiterAccountIds: Set<String>
-        get() = preferences.getStringSet(merchantWaiterAccountIdsKey, null)?.toSet() ?: emptySet()
-        set(value) {
-            preferences.edit().putStringSet(merchantWaiterAccountIdsKey, value).apply()
         }
 
     override var authToken: String?

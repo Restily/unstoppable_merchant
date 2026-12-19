@@ -380,10 +380,6 @@ interface ChainPlugin {
      */
     suspend fun cashierHomePage(): HSPage? = null
 
-    /** Extra settings of an account on its own page (e.g. Zcash's waiter mode of a watch account). */
-    @Composable
-    fun AccountSettingsCells(account: Account) = Unit
-
     /** Extra cells on the token balance screen (e.g. Monero account picker). */
     @Composable
     fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) = Unit
