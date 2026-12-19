@@ -73,6 +73,8 @@ interface ILocalStorage {
     var baseCurrencyCode: String?
     var merchantCurrencyCode: String?
     var merchantSafeThresholds: String?
+    /** Watch accounts whose phone may take payments in Merchant Mode (waiter mode). */
+    var merchantWaiterAccountIds: Set<String>
     var authToken: String?
     val appId: String?
 

@@ -38,7 +38,7 @@ Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testne
 
 The owner opens Merchant Settings (the gear icon, behind their passcode), taps Cashier Mode and sets a cashier passcode. From then on:
 
-- The cashier unlocks the app with their passcode and always lands on the new sale screen of the active account's Zcash wallet; whatever the owner left open above it is closed. The owner also lands in Merchant Mode until they turn cashier mode off, but keeps the pages they had open.
+- The cashier unlocks the app with their passcode and always lands on the new sale screen of the active account's Zcash wallet; whatever the owner left open above it is closed. The owner's passcode opens the wallet as usual, and Merchant Mode from the Zcash page.
 - The cashier creates invoices, splits bills, lets customers tip and sees sales paid. An invoice that was open when the phone locked is still in the sales list.
 - Leaving Merchant Mode, switching to a rate typed by hand, cancelling an invoice, accepting an underpayment, exporting sales and Merchant Settings (with the viewing key and turning cashier mode off) ask for the owner's passcode. A typed rate stays within 10% of the market rate. While a cashier has the phone it holds for one sale only, and with no market rate to check it against it is refused.
 - A refund starts with the cashier: "Return the Difference" scans the customer's code. The send screen opens filled in, and its Send button asks for the owner's passcode, so the owner checks the address and the amount they approve. While cashier mode is on, every send asks for it, the Private tab of the send screen is hidden, and the owner's contacts and recent addresses are not shown.
@@ -61,6 +61,7 @@ The wallet's viewing key and the wallet's Duress Mode together give a waiter a p
 1. Open Merchant Mode in the main wallet, then Merchant Settings, and copy the viewing key.
 2. Add it as a watch wallet: Manage Wallets, Watch Wallet, paste the Zcash UFVK.
 3. In the security settings turn on Duress Mode, set the waiter's passcode and select only that watch wallet.
+4. On that watch wallet's own page (Settings, Manage Wallets, the wallet) turn on Waiter Mode. Without it a watch wallet shows no Merchant Mode: given to an accountant, the same key shows only the transactions.
 
 With their passcode the waiter sees only the watch wallet: they create invoices and see them paid, but that wallet has no spending key, so it cannot send. Its invoices say that refunds are the owner's. With the main passcode the owner sees the same wallet with its sales, and returns money from the main wallet.
 

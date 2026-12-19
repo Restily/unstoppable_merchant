@@ -2101,4 +2101,6 @@
     <string name="Merchant_SplitBillButton">Dividir a conta</string>
     <string name="Merchant_CustomTip">Outra</string>
     <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
+    <string name="Merchant_WaiterMode">Modo garçom</string>
+    <string name="Merchant_WaiterModeInfo">Permite que este telefone receba pagamentos nesta carteira no modo lojista. Deixe desativado para um contador, que só precisa das transações.</string>
 </resources>

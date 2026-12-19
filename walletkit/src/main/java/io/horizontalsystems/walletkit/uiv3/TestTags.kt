@@ -238,6 +238,7 @@ object TestTags {
     const val MERCHANT_EXPORT = "merchant_export"
     const val MERCHANT_TIP_CUSTOM = "merchant_tip_custom"
     const val MERCHANT_TIP_PERCENT = "merchant_tip_percent"
+    const val MERCHANT_WAITER_MODE = "merchant_waiter_mode"
     const val MERCHANT_SPLIT_BILL = "merchant_split_bill"
     const val MERCHANT_SPLIT_LESS = "merchant_split_less"
     const val MERCHANT_SPLIT_MORE = "merchant_split_more"

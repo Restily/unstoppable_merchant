@@ -2101,4 +2101,6 @@
     <string name="Merchant_SplitBillButton">Rechnung teilen</string>
     <string name="Merchant_CustomTip">Andere</string>
     <string name="Merchant_CustomTipHint">Prozent, 0–%1$d</string>
+    <string name="Merchant_WaiterMode">Kellnermodus</string>
+    <string name="Merchant_WaiterModeInfo">Erlaubt diesem Telefon, im Händlermodus Zahlungen an diese Wallet anzunehmen. Für die Buchhaltung ausgeschaltet lassen: Dort braucht man nur die Transaktionen.</string>
 </resources>

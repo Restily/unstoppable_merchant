@@ -2450,4 +2450,6 @@
     <string name="Merchant_SplitBillButton">Split the Bill</string>
     <string name="Merchant_CustomTip">Other</string>
     <string name="Merchant_CustomTipHint">Percent, 0–%1$d</string>
+    <string name="Merchant_WaiterMode">Waiter Mode</string>
+    <string name="Merchant_WaiterModeInfo">Lets this phone take payments to this wallet in Merchant Mode. Leave it off for an accountant, who only needs the transactions.</string>
 </resources>
