@@ -28,10 +28,8 @@ import kotlinx.coroutines.runBlocking
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.address.IAddressHandler
 import io.horizontalsystems.walletkit.modules.blockchainsettings.BlockchainSettingsModule
-import io.horizontalsystems.walletkit.modules.merchant.MerchantWaiterMode
 import io.horizontalsystems.walletkit.modules.merchant.NewSalePage
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantModeCell
-import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantWaiterModeCell
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.AbstractSendTransactionService
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionServiceZcash
@@ -209,16 +207,12 @@ class ZcashChainPlugin(
     }
 
     @Composable
+    // Merchant Mode needs the wallet's spending key: a refund is sent from it. A watch wallet made
+    // from the viewing key is the accountant's, and shows only the transactions.
     override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
-        if (MerchantWaiterMode.isMerchantModeOffered(wallet.account)) {
+        if (!wallet.account.isWatchAccount) {
             MerchantModeCell(onClick = { navigation.slideFromRight(NewSalePage(wallet)) })
         }
-    }
-
-    // Only a watch wallet from a Zcash viewing key decides between the accountant and a waiter.
-    @Composable
-    override fun AccountSettingsCells(account: Account) {
-        if (account.isWatchAccount && account.type is AccountType.ZcashViewingKey) MerchantWaiterModeCell(account)
     }
 
     override suspend fun prepareRescan(wallet: Wallet) {
