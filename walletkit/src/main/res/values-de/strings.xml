@@ -2098,4 +2098,7 @@
     <string name="Merchant_Status_Confirming">Wird bestätigt</string>
     <string name="Merchant_ConfirmingInfo">Block %1$d von %2$d. Ein großer Verkauf gilt als bezahlt, sobald die Zahlung %2$d Blöcke tief liegt.</string>
     <string name="Merchant_ManualRateNoMarket">Es gibt keinen Marktkurs, mit dem dieser Kurs verglichen werden kann, daher ist im Kassierermodus kein Verkauf damit möglich. Warte auf den Marktkurs.</string>
+    <string name="Merchant_SplitBill">Rechnung teilen</string>
+    <string name="Merchant_CustomTip">Andere</string>
+    <string name="Merchant_CustomTipHint">Prozent, 0–%1$d</string>
 </resources>

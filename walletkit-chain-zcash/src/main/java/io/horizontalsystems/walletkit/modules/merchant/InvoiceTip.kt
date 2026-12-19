@@ -9,7 +9,12 @@ import java.math.RoundingMode
  * of each part when the bill is split, since every person pays their part on its own.
  */
 object InvoiceTip {
+    /** The tips offered with a tap; the customer may also type any whole percent up to [MAX_PERCENT]. */
     val PERCENTS = listOf(0, 5, 10)
+    const val MAX_PERCENT = 100
+
+    /** The percent typed by the customer, or null when it is not one a tip can be. */
+    fun parsePercent(text: String): Int? = text.toIntOrNull()?.takeIf { it in 0..MAX_PERCENT }
 
     // Like the price, a tip keeps six decimals of ZEC and is rounded up.
     private const val ZATOSHI_STEP = 100L

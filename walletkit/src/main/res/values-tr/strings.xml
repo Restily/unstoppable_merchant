@@ -2094,4 +2094,7 @@
     <string name="Merchant_Status_Confirming">Onaylanıyor</string>
     <string name="Merchant_ConfirmingInfo">Blok %1$d / %2$d. Büyük bir satış, ödemesi %2$d blok derinliğe ulaşınca ödenmiş sayılır.</string>
     <string name="Merchant_ManualRateNoMarket">Bu kuru karşılaştıracak piyasa kuru yok, bu yüzden kasiyer modunda bu kurdan satış yapılamaz. Piyasa kurunu bekleyin.</string>
+    <string name="Merchant_SplitBill">Hesabı böl</string>
+    <string name="Merchant_CustomTip">Diğer</string>
+    <string name="Merchant_CustomTipHint">Yüzde, 0–%1$d</string>
 </resources>

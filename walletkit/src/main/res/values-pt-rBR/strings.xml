@@ -2098,4 +2098,7 @@
     <string name="Merchant_Status_Confirming">Confirmando</string>
     <string name="Merchant_ConfirmingInfo">Bloco %1$d de %2$d. Uma venda grande conta como paga quando o pagamento tem %2$d blocos.</string>
     <string name="Merchant_ManualRateNoMarket">Não há cotação de mercado para conferir esta, então no modo caixa não é possível vender por ela. Aguarde a cotação de mercado.</string>
+    <string name="Merchant_SplitBill">Dividir a conta</string>
+    <string name="Merchant_CustomTip">Outra</string>
+    <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
 </resources>

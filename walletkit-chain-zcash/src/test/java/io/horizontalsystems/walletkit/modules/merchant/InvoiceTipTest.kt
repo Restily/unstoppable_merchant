@@ -33,4 +33,22 @@ class InvoiceTipTest {
         assertEquals(1_000_000L, record.priceZatoshi)
         assertEquals(BigDecimal("3300.00"), record.totalFiat)
     }
+
+    @Test
+    fun `a typed tip is a whole percent up to a hundred`() {
+        assertEquals(15, InvoiceTip.parsePercent("15"))
+        assertEquals(0, InvoiceTip.parsePercent("0"))
+        assertEquals(100, InvoiceTip.parsePercent("100"))
+        assertEquals(null, InvoiceTip.parsePercent("101"))
+        assertEquals(null, InvoiceTip.parsePercent("-5"))
+        assertEquals(null, InvoiceTip.parsePercent("7.5"))
+        assertEquals(null, InvoiceTip.parsePercent(""))
+    }
+
+    @Test
+    fun `a typed tip is rounded up like the others`() {
+        // 7% of 1,000,050 zatoshi is 70,003.5, rounded up to the next 100.
+        assertEquals(70_100L, InvoiceTip.zatoshi(1_000_050, 7))
+        assertEquals(1_000_000L, InvoiceTip.zatoshi(1_000_000, 100))
+    }
 }
