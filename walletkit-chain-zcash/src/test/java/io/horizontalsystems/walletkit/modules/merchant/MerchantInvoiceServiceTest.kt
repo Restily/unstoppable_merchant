@@ -259,6 +259,7 @@ class MerchantInvoiceServiceTest {
             firstPaymentAt: Long?,
             minedHeight: Long?,
             txIds: String,
+            paymentsSeenAt: String,
         ) = change(id) {
             it.copy(
                 receivedZatoshi = receivedZatoshi,
@@ -266,6 +267,7 @@ class MerchantInvoiceServiceTest {
                 firstPaymentAt = firstPaymentAt,
                 minedHeight = minedHeight,
                 txIds = txIds,
+                paymentsSeenAt = paymentsSeenAt,
             )
         }
 

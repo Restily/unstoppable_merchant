@@ -193,6 +193,7 @@ class MerchantInvoiceService(
             firstPaymentAt = record.firstPaymentAt,
             minedHeight = record.minedHeight,
             txIds = record.txIds,
+            paymentsSeenAt = record.paymentsSeenAt,
         )
         dao.updateRefund(record.id, record.refundedZatoshi, record.refundFeeZatoshi, record.refundTxIds)
     }

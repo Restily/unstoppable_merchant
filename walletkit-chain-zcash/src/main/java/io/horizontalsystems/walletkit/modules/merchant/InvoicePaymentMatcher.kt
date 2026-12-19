@@ -49,7 +49,8 @@ object InvoicePaymentMatcher {
         payments.isNotEmpty() -> withPayments(invoice, payments, now)
         // Found missing by a rescan that has not come to its block yet.
         invoice.confirmedZatoshi > 0 -> invoice
-        // A payment that was only ever in the mempool can be dropped by the network.
+        // A payment that was only ever in the mempool can be dropped by the network. When it was
+        // seen is kept: the wallet may only have lost sight of it, as after a restart.
         else -> invoice.copy(receivedZatoshi = 0, firstPaymentAt = null, minedHeight = null, txIds = "")
     }
 
@@ -80,16 +81,33 @@ object InvoicePaymentMatcher {
         now: Long,
     ): MerchantInvoiceRecord {
         val mined = payments.filter { it.minedHeight != null }
+        // The time each transaction was first seen here is kept: its block comes later, and a
+        // payment sent in time must not turn late when the wallet loses sight of it for a while.
+        val seen = PaymentTimes.parse(invoice.paymentsSeenAt).toMutableMap()
+        if (seen.isEmpty() && invoice.firstPaymentAt != null) {
+            // Saved before these times were kept.
+            invoice.txIds.split(",").filter { it.isNotEmpty() }.forEach { seen[it] = invoice.firstPaymentAt }
+        }
+        payments.forEach { seen.putIfAbsent(it.txId, it.timestamp ?: now) }
         return invoice.copy(
             receivedZatoshi = payments.sumOf { it.zatoshi },
             confirmedZatoshi = mined.sumOf { it.zatoshi },
-            // The time it was first seen here is kept: the block comes later than the payment.
-            firstPaymentAt = listOfNotNull(
-                invoice.firstPaymentAt,
-                payments.minOf { it.timestamp ?: now },
-            ).min(),
+            firstPaymentAt = payments.minOf { seen.getValue(it.txId) },
             minedHeight = mined.mapNotNull { it.minedHeight }.maxOrNull(),
             txIds = payments.map { it.txId }.sorted().joinToString(","),
+            paymentsSeenAt = PaymentTimes.format(seen),
         )
     }
+}
+
+/** When each transaction of an invoice was first seen, kept as `txId:seconds` pairs. */
+internal object PaymentTimes {
+    fun parse(text: String): Map<String, Long> = text.split(",").mapNotNull { pair ->
+        val txId = pair.substringBefore(":", "")
+        val time = pair.substringAfter(":", "").toLongOrNull()
+        if (txId.isEmpty() || time == null) null else txId to time
+    }.toMap()
+
+    fun format(times: Map<String, Long>): String =
+        times.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }
 }
