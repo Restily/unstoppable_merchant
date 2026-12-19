@@ -2046,4 +2046,7 @@
     <string name="Merchant_SplitBill">تقسیم صورت‌حساب</string>
     <string name="Merchant_SplitPart">بخش %1$s از %2$s</string>
     <string name="Merchant_SplitPaid">پرداخت‌شده: %1$s از %2$s</string>
+    <string name="Merchant_GraceInfo">زمان پرداخت تمام شد. پرداختی که قبلاً ارسال شده همچنان حساب می‌شود.</string>
+    <string name="Merchant_UnderpaidClosedInfo">کمتر از قیمت دریافت شده و زمان پرداخت تمام شد. مبلغ پرداخت‌شده را بپذیرید یا برگردانید.</string>
+    <string name="Merchant_InvoiceSyncing">کیف پول در حال همگام‌سازی است. ممکن است پرداخت با تأخیر نمایش داده شود.</string>
 </resources>

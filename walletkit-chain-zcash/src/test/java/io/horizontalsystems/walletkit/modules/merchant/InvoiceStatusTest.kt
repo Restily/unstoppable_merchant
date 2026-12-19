@@ -9,10 +9,21 @@ class InvoiceStatusTest {
     private val invoice = invoice(zatoshi = 1_000_000)
 
     @Test
-    fun `waits until the price expires`() {
+    fun `waits for a payment sent in time a while after the time to pay`() {
         assertEquals(InvoiceStatus.Waiting(900), status(invoice, NOW))
         assertEquals(InvoiceStatus.Waiting(1), status(invoice, invoice.expiresAt - 1))
-        assertEquals(InvoiceStatus.Expired, status(invoice, invoice.expiresAt))
+        assertEquals(InvoiceStatus.Waiting(0), status(invoice, invoice.expiresAt))
+        assertEquals(InvoiceStatus.Waiting(0), status(invoice, invoice.closesAt - 1))
+        assertEquals(InvoiceStatus.Expired, status(invoice, invoice.closesAt))
+        assertEquals(20 * 60L, invoice.closesAt - invoice.createdAt)
+    }
+
+    @Test
+    fun `does not expire while the wallet catches up`() {
+        val later = invoice.closesAt + 3_600
+
+        assertEquals(InvoiceStatus.Waiting(0), status(invoice, later, isSynced = false))
+        assertEquals(InvoiceStatus.Expired, status(invoice, later, isSynced = true))
     }
 
     @Test
@@ -24,8 +35,10 @@ class InvoiceStatusTest {
     fun `part of the price is an underpayment, also after the expiry`() {
         val part = invoice.copy(receivedZatoshi = 999_999, confirmedZatoshi = 999_999, minedHeight = 100)
 
-        assertEquals(InvoiceStatus.Underpaid(1), status(part))
-        assertEquals(InvoiceStatus.Underpaid(1), status(part, invoice.expiresAt + 1))
+        assertEquals(InvoiceStatus.Underpaid(1, canPayRest = true), status(part))
+        assertEquals(InvoiceStatus.Underpaid(1, canPayRest = true), status(part, invoice.expiresAt - 1))
+        assertEquals(InvoiceStatus.Underpaid(1, canPayRest = false), status(part, invoice.expiresAt))
+        assertEquals(InvoiceStatus.Underpaid(1, canPayRest = false), status(part, invoice.closesAt + 1))
     }
 
     @Test
@@ -110,6 +123,10 @@ class InvoiceStatusTest {
         assertEquals(InvoiceStatus.Underpaid(490_000), status(again))
     }
 
-    private fun status(invoice: MerchantInvoiceRecord, now: Long = NOW, chainTip: Long? = null) =
-        InvoiceStatus.of(invoice, now, chainTip)
+    private fun status(
+        invoice: MerchantInvoiceRecord,
+        now: Long = NOW,
+        chainTip: Long? = null,
+        isSynced: Boolean = true,
+    ) = InvoiceStatus.of(invoice, now, chainTip, isSynced)
 }

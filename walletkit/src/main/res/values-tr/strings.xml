@@ -2059,4 +2059,7 @@
     <string name="Merchant_SplitBill">Hesabı böl</string>
     <string name="Merchant_SplitPart">Pay %1$s / %2$s</string>
     <string name="Merchant_SplitPaid">Ödenen: %1$s / %2$s</string>
+    <string name="Merchant_GraceInfo">Ödeme süresi doldu. Önceden gönderilmiş bir ödeme yine de sayılır.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Fiyattan az tutar geldi ve ödeme süresi doldu. Ödeneni kabul edin veya iade edin.</string>
+    <string name="Merchant_InvoiceSyncing">Cüzdan senkronize ediliyor. Ödeme gecikmeli görünebilir.</string>
 </resources>

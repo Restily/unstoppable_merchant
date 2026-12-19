@@ -2063,4 +2063,7 @@
     <string name="Merchant_SplitBill">Rechnung teilen</string>
     <string name="Merchant_SplitPart">Teil %1$s von %2$s</string>
     <string name="Merchant_SplitPaid">Bezahlt: %1$s von %2$s</string>
+    <string name="Merchant_GraceInfo">Die Zahlungsfrist ist abgelaufen. Eine bereits gesendete Zahlung wird noch berücksichtigt.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Es ist weniger als der Preis eingegangen, und die Zahlungsfrist ist abgelaufen. Akzeptiere den gezahlten Betrag oder erstatte ihn zurück.</string>
+    <string name="Merchant_InvoiceSyncing">Die Wallet wird synchronisiert. Eine Zahlung kann verzögert erscheinen.</string>
 </resources>

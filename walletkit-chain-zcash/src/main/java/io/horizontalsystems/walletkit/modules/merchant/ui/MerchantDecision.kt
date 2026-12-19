@@ -83,7 +83,13 @@ internal fun MerchantDecision(
 
 @Composable
 private fun messages(status: InvoiceStatus, isLate: Boolean, canReturnDifference: Boolean): List<String> = buildList {
-    if (status is InvoiceStatus.Underpaid) add(stringResource(R.string.Merchant_UnderpaidInfo))
+    if (status is InvoiceStatus.Underpaid) {
+        add(
+            stringResource(
+                if (status.canPayRest) R.string.Merchant_UnderpaidInfo else R.string.Merchant_UnderpaidClosedInfo
+            )
+        )
+    }
     if (status is InvoiceStatus.Paid) {
         if (status.overpaidZatoshi > 0) {
             add(stringResource(R.string.Merchant_Overpaid, formatZec(status.overpaidZatoshi)))

@@ -43,6 +43,9 @@ import io.horizontalsystems.walletkit.modules.receive.ui.QrCodeImage
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.AlertCard
+import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
+import io.horizontalsystems.walletkit.uiv3.components.AlertType
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.Section
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVertical
@@ -75,6 +78,7 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
                 uiState.paymentRequest?.let { PaymentRequest(it) } ?: StatusIcon(invoice.status)
                 VSpacer(16.dp)
                 Status(invoice.status)
+                if (!uiState.isWalletSynced) SyncNotice()
                 MerchantDecision(invoice, uiState.refunds, actions.onAccept, actions.onRefund)
                 VSpacer(24.dp)
                 Details(invoice.record)
@@ -180,7 +184,11 @@ private fun Status(status: InvoiceStatus) {
             color = status.color(),
         )
         val details = when (status) {
-            is InvoiceStatus.Waiting -> stringResource(R.string.Merchant_TimeLeft, formatCountdown(status.secondsLeft))
+            is InvoiceStatus.Waiting -> if (status.secondsLeft > 0) {
+                stringResource(R.string.Merchant_TimeLeft, formatCountdown(status.secondsLeft))
+            } else {
+                stringResource(R.string.Merchant_GraceInfo)
+            }
             is InvoiceStatus.Underpaid -> stringResource(R.string.Merchant_Missing, formatZec(status.missingZatoshi))
             InvoiceStatus.Seen -> stringResource(R.string.Merchant_SeenInfo)
             is InvoiceStatus.Paid -> stringResource(R.string.Merchant_Confirmations, status.confirmations.toString())
@@ -198,6 +206,19 @@ private fun Status(status: InvoiceStatus) {
             )
         }
     }
+}
+
+@Composable
+private fun SyncNotice() {
+    VSpacer(16.dp)
+    AlertCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        format = AlertFormat.Inline,
+        type = AlertType.Caution,
+        text = stringResource(R.string.Merchant_InvoiceSyncing),
+    )
 }
 
 @Composable

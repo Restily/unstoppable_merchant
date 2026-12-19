@@ -2067,4 +2067,7 @@
     <string name="Merchant_SplitBill">Разделение счёта</string>
     <string name="Merchant_SplitPart">Часть %1$s из %2$s</string>
     <string name="Merchant_SplitPaid">Оплачено %1$s из %2$s</string>
+    <string name="Merchant_GraceInfo">Время на оплату вышло. Платёж, который уже отправлен, ещё будет засчитан.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Пришло меньше цены, и время на оплату вышло. Примите то, что оплачено, или верните.</string>
+    <string name="Merchant_InvoiceSyncing">Кошелёк синхронизируется. Оплата может появиться с задержкой.</string>
 </resources>

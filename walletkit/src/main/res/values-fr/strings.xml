@@ -2060,4 +2060,7 @@
     <string name="Merchant_SplitBill">Partager l\'addition</string>
     <string name="Merchant_SplitPart">Part %1$s sur %2$s</string>
     <string name="Merchant_SplitPaid">Payées : %1$s sur %2$s</string>
+    <string name="Merchant_GraceInfo">Le délai de paiement est écoulé. Un paiement déjà envoyé sera encore pris en compte.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Moins que le prix est arrivé et le délai de paiement est écoulé. Acceptez ce qui a été payé ou remboursez-le.</string>
+    <string name="Merchant_InvoiceSyncing">Le portefeuille se synchronise. Un paiement peut apparaître avec du retard.</string>
 </resources>

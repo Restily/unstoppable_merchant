@@ -14,8 +14,15 @@ class MerchantInvoiceViewModel(
 ) : ViewModelUiState<MerchantInvoiceUiState>() {
 
     private var invoice: MerchantInvoice? = null
+    private var isWalletSynced = true
 
     init {
+        viewModelScope.launch {
+            service.isReady.collect {
+                isWalletSynced = it
+                emitState()
+            }
+        }
         viewModelScope.launch {
             service.invoice(invoiceId).flowOn(Dispatchers.IO).collect {
                 invoice = it
@@ -27,6 +34,7 @@ class MerchantInvoiceViewModel(
     override fun createState() = MerchantInvoiceUiState(
         invoice = invoice,
         paymentRequest = invoice?.let(::paymentRequest),
+        isWalletSynced = isWalletSynced,
         refunds = invoice?.takeIf { canSend }
             ?.let { invoice -> InvoiceRefund.Scope.entries.filter { InvoiceRefund.due(invoice, it) != null } }
             .orEmpty()
@@ -45,8 +53,9 @@ class MerchantInvoiceViewModel(
     private fun paymentRequest(invoice: MerchantInvoice): String? {
         val address = invoice.record.address?.value
         val zatoshi = when (val status = invoice.status) {
-            is InvoiceStatus.Waiting -> invoice.record.zatoshi
-            is InvoiceStatus.Underpaid -> status.missingZatoshi
+            // Once the time to pay is up the locked rate no longer holds, so nothing more is asked for.
+            is InvoiceStatus.Waiting -> invoice.record.zatoshi.takeIf { status.secondsLeft > 0 }
+            is InvoiceStatus.Underpaid -> status.missingZatoshi.takeIf { status.canPayRest }
             else -> null
         }
         if (address == null || zatoshi == null) return null
@@ -60,6 +69,8 @@ data class MerchantInvoiceUiState(
     val invoice: MerchantInvoice?,
     /** What the customer scans; null when there is nothing to pay. */
     val paymentRequest: String?,
+    /** False while the wallet catches up, when a payment may already be there unseen. */
+    val isWalletSynced: Boolean,
     /** What can be returned now. Nothing in a wallet that is only watched. */
     val refunds: Set<InvoiceRefund.Scope>,
 )

@@ -67,7 +67,8 @@ class MerchantInvoiceService(
     val invoices: Flow<List<MerchantInvoice>> =
         combine(tracked(), everySecond()) { tracked, time ->
             tracked.records.map {
-                MerchantInvoice(it, InvoiceStatus.of(it, time, tracked.chainTip), tracked.replyAddresses[it.id])
+                val status = InvoiceStatus.of(it, time, tracked.chainTip, tracked.isSynced)
+                MerchantInvoice(it, status, tracked.replyAddresses[it.id])
             }
         }.distinctUntilChanged()
 
@@ -155,7 +156,7 @@ class MerchantInvoiceService(
 
     // The stored invoices with what the wallet knows about their payments, saved as it changes.
     private fun tracked(): Flow<Tracked> = combine(dao.observe(accountId), wallet) { records, wallet ->
-        val payments = wallet.payments ?: return@combine Tracked(records, wallet.chainTip)
+        val payments = wallet.payments ?: return@combine Tracked(records, wallet.chainTip, isSynced = false)
         val matches = InvoicePaymentMatcher.match(records, payments.incoming)
         val time = now()
         Tracked(
@@ -166,6 +167,7 @@ class MerchantInvoiceService(
                 updated
             },
             chainTip = wallet.chainTip,
+            isSynced = wallet.isSynced,
             replyAddresses = matches.mapValues { (_, found) -> InvoiceRefund.replyAddress(found.flatMap { it.memos }) },
         )
     }
@@ -217,6 +219,7 @@ class MerchantInvoiceService(
     private class Tracked(
         val records: List<MerchantInvoiceRecord>,
         val chainTip: Long?,
+        val isSynced: Boolean,
         val replyAddresses: Map<String, String?> = emptyMap(),
     )
 

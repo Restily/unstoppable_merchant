@@ -107,7 +107,10 @@ class InvoicePaymentMatcherTest {
     fun `a payment is late from the moment the invoice closed`() {
         assertFalse(coffee.isPaidLate)
         assertFalse(coffee.copy(firstPaymentAt = coffee.expiresAt - 1).isPaidLate)
-        assertTrue(coffee.copy(firstPaymentAt = coffee.expiresAt).isPaidLate)
+        // Sent in time, but in a block after the time to pay.
+        assertFalse(coffee.copy(firstPaymentAt = coffee.expiresAt + 60).isPaidLate)
+        assertFalse(coffee.copy(firstPaymentAt = coffee.closesAt - 1).isPaidLate)
+        assertTrue(coffee.copy(firstPaymentAt = coffee.closesAt).isPaidLate)
         assertTrue(coffee.copy(canceledAt = NOW + 10, firstPaymentAt = NOW + 20).isPaidLate)
     }
 

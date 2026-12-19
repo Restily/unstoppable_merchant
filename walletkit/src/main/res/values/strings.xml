@@ -2412,4 +2412,7 @@
     <string name="Merchant_SplitBill">Split Bill</string>
     <string name="Merchant_SplitPart">Part %1$s of %2$s</string>
     <string name="Merchant_SplitPaid">Paid %1$s of %2$s</string>
+    <string name="Merchant_GraceInfo">The time to pay is up. A payment already sent will still be counted.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Less than the price has arrived, and the time to pay is up. Accept what was paid or return it.</string>
+    <string name="Merchant_InvoiceSyncing">The wallet is syncing. A payment may show up with a delay.</string>
 </resources>

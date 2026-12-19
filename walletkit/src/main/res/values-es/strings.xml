@@ -2058,4 +2058,7 @@
     <string name="Merchant_SplitBill">Dividir la cuenta</string>
     <string name="Merchant_SplitPart">Parte %1$s de %2$s</string>
     <string name="Merchant_SplitPaid">Pagadas: %1$s de %2$s</string>
+    <string name="Merchant_GraceInfo">El tiempo para pagar terminó. Un pago ya enviado se seguirá contando.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Llegó menos del precio y el tiempo para pagar terminó. Acepta lo pagado o devuélvelo.</string>
+    <string name="Merchant_InvoiceSyncing">La billetera se está sincronizando. Un pago puede aparecer con retraso.</string>
 </resources>
