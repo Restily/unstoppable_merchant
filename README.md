@@ -120,7 +120,7 @@ Merchant Settings show the wallet's viewing key. Added as a watch wallet in anot
 
 ### Install the ready-made app
 
-1. On an Android phone, download [merchant-mode-mainnet.apk](https://github.com/Restily/unstoppable_merchant/releases/latest/download/merchant-mode-mainnet.apk) (about 150 MB) from the [latest release](https://github.com/Restily/unstoppable_merchant/releases/latest).
+1. On an Android phone, download [merchant-mode-mainnet.apk](https://github.com/Restily/unstoppable_merchant/raw/submission/release/merchant-mode-mainnet.apk) (about 150 MB). The file is in this repository, in [`release/`](release/), stored with Git LFS.
 2. Open the file and allow the browser or the file manager to install apps when Android asks.
 3. Open **Unstoppable Dev** and continue with [Running the project](#5-running-the-project).
 
