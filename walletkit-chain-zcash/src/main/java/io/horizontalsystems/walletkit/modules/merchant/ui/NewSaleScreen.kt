@@ -19,11 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -54,13 +50,13 @@ import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRateState
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.ui.compose.components.rememberAsyncAction
 import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.AlertCard
 import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
 import io.horizontalsystems.walletkit.uiv3.components.AlertType
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVertical
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun NewSaleScreen(
@@ -159,6 +155,8 @@ private fun SaleInputs(
             value = uiState.note,
             onValueChange = onEnterNote,
             hint = stringResource(R.string.Merchant_NoteHint),
+            // It goes into the payment's memo, so nothing meant for the shop alone belongs here.
+            description = stringResource(R.string.Merchant_NoteInfo),
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             textFieldModifier = Modifier.testTag(TestTags.MERCHANT_NOTE),
@@ -229,7 +227,7 @@ private fun Split(uiState: NewSaleUiState, onChangeParts: (Int) -> Unit) {
             )
         }
         // The first part carries what does not divide evenly, so the others show the share.
-        val share = uiState.split?.takeIf { uiState.parts > 1 }?.last()
+        val share = uiState.split?.last()
         if (share != null) {
             VSpacer(4.dp)
             Text(
@@ -244,26 +242,17 @@ private fun Split(uiState: NewSaleUiState, onChangeParts: (Int) -> Unit) {
 
 @Composable
 private fun CreateButton(enabled: Boolean, createInvoice: suspend () -> Unit) {
-    val coroutineScope = rememberCoroutineScope()
-    var isCreating by remember { mutableStateOf(false) }
+    // Single-flight: a double tap must not make two invoices.
+    val create = rememberAsyncAction()
     ButtonsGroupVertical {
         HSButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(TestTags.MERCHANT_CREATE),
             title = stringResource(R.string.Merchant_CreateInvoice),
-            enabled = enabled && !isCreating,
-            loadingIndicator = isCreating,
-            onClick = {
-                isCreating = true
-                coroutineScope.launch {
-                    try {
-                        createInvoice()
-                    } finally {
-                        isCreating = false
-                    }
-                }
-            },
+            enabled = enabled && !create.inProgress,
+            loadingIndicator = create.inProgress,
+            onClick = { create.run(createInvoice) },
         )
     }
 }

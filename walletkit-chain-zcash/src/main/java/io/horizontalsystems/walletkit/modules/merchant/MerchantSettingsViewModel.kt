@@ -19,7 +19,7 @@ class MerchantSettingsViewModel(private val settings: MerchantSettingsStorage) :
     override fun createState() = MerchantSettingsUiState(
         currency = currency,
         thresholds = MerchantCurrency.entries.map { it to texts[it].orEmpty() },
-        canSave = texts.values.all { text -> parseFiatAmount(text)?.let { it.signum() > 0 } == true },
+        canSave = texts.values.all { parsePositiveFiatAmount(it) != null },
         saved = saved,
     )
 
@@ -35,10 +35,7 @@ class MerchantSettingsViewModel(private val settings: MerchantSettingsStorage) :
     }
 
     fun onSave() {
-        val thresholds = texts.mapNotNull { (currency, text) ->
-            parseFiatAmount(text)?.takeIf { it.signum() > 0 }?.let { currency to it }
-        }.toMap()
-        if (thresholds.size != texts.size) return
+        val thresholds = texts.mapValues { (_, text) -> parsePositiveFiatAmount(text) ?: return }
         settings.safeThresholds = thresholds
         settings.currency = currency
         saved = true

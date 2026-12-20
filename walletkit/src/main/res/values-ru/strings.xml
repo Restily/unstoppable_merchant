@@ -2118,4 +2118,5 @@
     <string name="Merchant_PaymentReturned">Платёж возвращён: %s</string>
     <string name="Merchant_OrderAmount">Сумма заказа</string>
     <string name="Merchant_Total">Итого</string>
+    <string name="Merchant_NoteInfo">Покупатель увидит этот текст в своём кошельке рядом с платежом.</string>
 </resources>

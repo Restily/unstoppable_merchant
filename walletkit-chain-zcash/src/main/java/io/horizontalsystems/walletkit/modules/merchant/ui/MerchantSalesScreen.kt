@@ -155,7 +155,7 @@ private fun ExportButton(
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
-            if (writeText(context, uri, report())) {
+            if (writeText(context, uri, report)) {
                 HudHelper.showSuccessMessage(view, R.string.Merchant_ReportSaved)
             } else {
                 HudHelper.showErrorMessage(view, R.string.Merchant_ReportFailed)
@@ -181,10 +181,12 @@ private fun ExportButton(
     }
 }
 
-private suspend fun writeText(context: Context, uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
+// [text] is built here too, off the main thread: a long history makes a long file.
+private suspend fun writeText(context: Context, uri: Uri, text: () -> String): Boolean = withContext(Dispatchers.IO) {
     try {
+        val bytes = text().toByteArray()
         val stream = context.contentResolver.openOutputStream(uri) ?: throw IOException("No stream for the file")
-        stream.use { it.write(text.toByteArray()) }
+        stream.use { it.write(bytes) }
         true
     } catch (expected: IOException) {
         Timber.w(expected, "Report was not saved")

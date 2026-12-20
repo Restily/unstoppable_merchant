@@ -16,13 +16,15 @@ interface MerchantInvoiceDao {
     @Query("SELECT * FROM MerchantInvoiceRecord WHERE accountId = :accountId ORDER BY createdAt DESC")
     fun observe(accountId: String): Flow<List<MerchantInvoiceRecord>>
 
-    // Only the columns a payment changes, so that a decision made meanwhile is not undone.
+    // Only the columns the wallet's transactions change, so that a decision made meanwhile is not
+    // undone. In one statement, so that nobody reads a row with its payment but not its refund.
     @Query(
         "UPDATE MerchantInvoiceRecord SET receivedZatoshi = :receivedZatoshi, confirmedZatoshi = :confirmedZatoshi, " +
             "firstPaymentAt = :firstPaymentAt, minedHeight = :minedHeight, txIds = :txIds, " +
-            "paymentsSeenAt = :paymentsSeenAt WHERE id = :id"
+            "paymentsSeenAt = :paymentsSeenAt, refundedZatoshi = :refundedZatoshi, " +
+            "refundFeeZatoshi = :refundFeeZatoshi, refundTxIds = :refundTxIds WHERE id = :id"
     )
-    suspend fun updatePayment(
+    suspend fun updateTracked(
         id: String,
         receivedZatoshi: Long,
         confirmedZatoshi: Long,
@@ -30,13 +32,10 @@ interface MerchantInvoiceDao {
         minedHeight: Long?,
         txIds: String,
         paymentsSeenAt: String,
+        refundedZatoshi: Long,
+        refundFeeZatoshi: Long,
+        refundTxIds: String,
     )
-
-    @Query(
-        "UPDATE MerchantInvoiceRecord SET refundedZatoshi = :refundedZatoshi, refundFeeZatoshi = :refundFeeZatoshi, " +
-            "refundTxIds = :refundTxIds WHERE id = :id"
-    )
-    suspend fun updateRefund(id: String, refundedZatoshi: Long, refundFeeZatoshi: Long, refundTxIds: String)
 
     // Only before anything has arrived: a tip changes what the customer is asked for.
     @Query(

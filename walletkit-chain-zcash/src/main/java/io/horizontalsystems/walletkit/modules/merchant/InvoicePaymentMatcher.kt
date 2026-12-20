@@ -64,14 +64,14 @@ object InvoicePaymentMatcher {
         val refunds = outgoing.filter { payment ->
             payment.memos.any { InvoiceMemo.refundReference(it) == invoice.reference }
         }
-        val stored = invoice.refundTxIds.split(",").filter { it.isNotEmpty() }
+        val stored = invoice.refundTxIds.txIdList()
         if (!refunds.map { it.txId }.containsAll(stored)) return invoice
 
         val sent = refunds.filterNot { it.isExpired }
         return invoice.copy(
             refundedZatoshi = sent.sumOf { it.zatoshi },
             refundFeeZatoshi = sent.sumOf { it.feeZatoshi },
-            refundTxIds = sent.map { it.txId }.sorted().joinToString(","),
+            refundTxIds = sent.map { it.txId }.toTxIdColumn(),
         )
     }
 
@@ -87,7 +87,7 @@ object InvoicePaymentMatcher {
         val savedFirstPaymentAt = invoice.firstPaymentAt
         if (seen.isEmpty() && savedFirstPaymentAt != null) {
             // Saved before these times were kept.
-            invoice.txIds.split(",").filter { it.isNotEmpty() }.forEach { seen[it] = savedFirstPaymentAt }
+            invoice.txIds.txIdList().forEach { seen[it] = savedFirstPaymentAt }
         }
         payments.forEach { seen.putIfAbsent(it.txId, it.timestamp ?: now) }
         return invoice.copy(
@@ -95,11 +95,17 @@ object InvoicePaymentMatcher {
             confirmedZatoshi = mined.sumOf { it.zatoshi },
             firstPaymentAt = payments.minOf { seen.getValue(it.txId) },
             minedHeight = mined.mapNotNull { it.minedHeight }.maxOrNull(),
-            txIds = payments.map { it.txId }.sorted().joinToString(","),
+            txIds = payments.map { it.txId }.toTxIdColumn(),
             paymentsSeenAt = PaymentTimes.format(seen),
         )
     }
 }
+
+// How the ids of an invoice's transactions are kept in one column: sorted, so that the same
+// set always reads the same.
+private fun String.txIdList(): List<String> = split(",").filter { it.isNotEmpty() }
+
+private fun List<String>.toTxIdColumn(): String = sorted().joinToString(",")
 
 /** When each transaction of an invoice was first seen, kept as `txId:seconds` pairs. */
 internal object PaymentTimes {

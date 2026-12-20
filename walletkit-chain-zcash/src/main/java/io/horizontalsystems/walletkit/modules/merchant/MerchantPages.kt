@@ -52,7 +52,11 @@ data class NewSalePage(val wallet: Wallet) : HSPage() {
                 if (viewModel.uiState.manualRateText == null) typeRateWithOwnerPin() else viewModel.onToggleManualRate()
             },
             isCashierMode = isCashierMode,
-            onBack = navigation.ownerAction { navigation.removeLastOrNull() },
+            onBack = navigation.ownerAction {
+                // Outside Merchant Mode the wallet is open, so the session is the owner's now.
+                App.pinComponent.takeOverAsOwner()
+                navigation.removeLastOrNull()
+            },
         )
     }
 }
@@ -168,7 +172,7 @@ data class MerchantSalesPage(val wallet: Wallet) : HSPage() {
 /**
  * Asks where to send a refund and opens the wallet's send screen with it filled in.
  *
- * @param address the one the customer left in the memo, if any.
+ * @param address the one scanned off the customer's phone, if any.
  */
 @Serializable
 data class MerchantRefundPage(

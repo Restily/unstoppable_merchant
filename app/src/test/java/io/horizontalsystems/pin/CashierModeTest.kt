@@ -55,6 +55,9 @@ class CashierModeTest {
         Mockito.mock(UptimeProvider::class.java).also { Mockito.`when`(it.uptime).thenAnswer { uptime } },
         LockoutUntilDateFactory(CurrentDateProvider()),
     )
+    private val lockPrefs = InMemoryPreferences()
+    private val pinDao = InMemoryPinDao()
+    private val cashierPinDao = InMemoryCashierPinDao()
     private val pin = pinComponent()
     private val dateFormat = Mockito.mockStatic(DateFormat::class.java) {
         if (it.method.name == "getBestDateTimePattern") it.arguments[1] else false
@@ -96,6 +99,55 @@ class CashierModeTest {
         leaveAndReturn()
 
         assertTrue(pin.isCashierSession)
+        assertFalse(pin.isLocked)
+    }
+
+    @Test
+    fun ownerTakingOverACashierSession_endsItWhenTheAppIsLeft() {
+        runBlocking { pin.unlock(CASHIER) }
+        // The owner's passcode let the session out of Merchant Mode.
+        pin.takeOverAsOwner()
+        leaveAndReturn()
+
+        assertFalse(pin.isCashierSession)
+        assertTrue(pin.isLocked)
+    }
+
+    @Test
+    fun keepUnlockedLeftByTheCashier_doesNotHoldTheOwnersSessionOpen() {
+        runBlocking { pin.unlock(CASHIER) }
+        // The Share button under an invoice.
+        pin.keepUnlocked()
+        pin.didEnterBackground()
+        pin.lockNow()
+
+        runBlocking { pin.unlock(OWNER) }
+        leaveAndReturn()
+
+        assertTrue(pin.isLocked)
+    }
+
+    @Test
+    fun keepUnlockedLeftBeforeTheAppWasClosed_doesNotHoldTheOwnersSessionOpen() {
+        runBlocking { pin.unlock(CASHIER) }
+        pin.keepUnlocked()
+        pin.didEnterBackground()
+
+        // The app is closed and started again: what was kept on disk is still there.
+        val restarted = pinComponent()
+        runBlocking { restarted.unlock(OWNER) }
+        restarted.didEnterBackground()
+        restarted.willEnterForeground()
+
+        assertTrue(restarted.isLocked)
+    }
+
+    @Test
+    fun keepUnlocked_stillCoversAShareSheetOfTheSameSession() {
+        runBlocking { pin.unlock(OWNER) }
+        pin.keepUnlocked()
+        leaveAndReturn()
+
         assertFalse(pin.isLocked)
     }
 
@@ -151,16 +203,16 @@ class CashierModeTest {
 
     private fun pinComponent(): PinComponent {
         val context = Mockito.mock(Context::class.java)
-        Mockito.`when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(InMemoryPreferences())
+        Mockito.`when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(lockPrefs)
         val background = Mockito.mock(BackgroundManager::class.java)
         Mockito.`when`(background.stateFlow).thenReturn(MutableSharedFlow())
-        val pins = PinDbStorage(InMemoryPinDao()).also { it.store(OWNER, 0) }
+        val pins = PinDbStorage(pinDao).also { it.store(OWNER, 0) }
         return PinComponent(
             context = context,
             pinSettingsStorage = Mockito.mock(IPinSettingsStorage::class.java),
             userManager = Mockito.mock(UserManager::class.java),
             pinDbStorage = pins,
-            cashierPins = CashierPinStorage(InMemoryCashierPinDao()),
+            cashierPins = CashierPinStorage(cashierPinDao),
             backgroundManager = background,
             localStorage = storage,
         )

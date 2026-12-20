@@ -196,6 +196,10 @@ class PinComponent(
         _isCashierModeOnFlow.value = false
     }
 
+    override fun takeOverAsOwner() {
+        isCashierSession = false
+    }
+
     override fun lockNow() {
         lockManager.lock()
     }

@@ -253,7 +253,8 @@ private fun ColumnScope.SendFormTab(
     val confirmRiskyAddress = navigation.slideFromBottomForResult<AddressRiskySheet.Result>(
         { AddressRiskySheet }
     ) {
-        if (it.canContinue) proceed() else openAddress()
+        // A locked form keeps its address: declining it only stays on the form.
+        if (it.canContinue) proceed() else if (!uiState.isLocked) openAddress()
     }
 
         val buttonTitle = when (val step = uiState.step) {

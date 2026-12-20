@@ -9,7 +9,8 @@ import java.math.BigDecimal
  * What can be sent back to the customer, and where.
  *
  * A shielded payment does not show who sent it, so a refund always needs an address from the
- * customer: one they left in the memo, or one they show at the counter.
+ * customer, which they show at the counter. It is never taken from a memo, which anyone who saw
+ * the invoice's code could write.
  */
 object InvoiceRefund {
 

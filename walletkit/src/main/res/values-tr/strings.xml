@@ -2110,4 +2110,5 @@
     <string name="Merchant_PaymentReturned">Ödeme iade edildi: %s</string>
     <string name="Merchant_OrderAmount">Sipariş tutarı</string>
     <string name="Merchant_Total">Toplam</string>
+    <string name="Merchant_NoteInfo">Müşteri bu metni cüzdanında, ödemenin yanında görür.</string>
 </resources>

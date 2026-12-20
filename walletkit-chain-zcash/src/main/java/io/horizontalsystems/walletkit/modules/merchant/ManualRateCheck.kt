@@ -47,7 +47,7 @@ data class SaleRate(val rate: MerchantRate?, val manualCheck: ManualRateCheck?) 
             allowUnchecked: Boolean = true,
         ): SaleRate {
             val marketRate = (market as? MerchantRateState.Available)?.rate
-            val manual = manualRateText?.let(::parseFiatAmount)?.takeIf { it.signum() > 0 }
+            val manual = manualRateText?.let(::parsePositiveFiatAmount)
             val check = manual?.let { ManualRateCheck.of(it, marketRate?.value) }
                 ?.let { if (it == ManualRateCheck.Unchecked && !allowUnchecked) ManualRateCheck.NoMarket else it }
             val rate = when {
@@ -62,3 +62,6 @@ data class SaleRate(val rate: MerchantRate?, val manualCheck: ManualRateCheck?) 
 
 /** An amount as typed: a comma is what most keyboards in the region offer for the decimal point. */
 internal fun parseFiatAmount(text: String): BigDecimal? = text.replace(',', '.').toBigDecimalOrNull()
+
+/** A price, a rate or a threshold: zero and less mean nothing there. */
+internal fun parsePositiveFiatAmount(text: String): BigDecimal? = parseFiatAmount(text)?.takeIf { it.signum() > 0 }

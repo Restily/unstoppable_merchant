@@ -152,7 +152,8 @@ class ChainBehaviorParityTest {
         check(fixtureFile.exists()) {
             "Fixture missing. Generate it with -DupdateParityFixture=true"
         }
-        assertEquals(fixtureFile.readText(), actual)
+        // A Windows checkout may hold the fixture with CRLF line ends; the dump has LF.
+        assertEquals(fixtureFile.readText().replace("\r\n", "\n"), actual)
     }
 
     private fun dump(): String = buildString {

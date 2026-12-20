@@ -190,14 +190,14 @@ class HSNavigation(
             }
         }
 
-        return if (App.pinComponent.isPinSet) {
-            {
+        // Asked on the tap: reading the passcode costs a database read and a keystore decrypt,
+        // too much for every recomposition of a page that redraws each second.
+        return {
+            if (App.pinComponent.isPinSet) {
                 val screen = ConfirmPinPage
                 screen.resultKey = uuid
                 add(screen)
-            }
-        } else {
-            {
+            } else {
                 action.invoke()
             }
         }

@@ -2109,4 +2109,5 @@
     <string name="Merchant_PaymentReturned">Pago devuelto: %s</string>
     <string name="Merchant_OrderAmount">Importe del pedido</string>
     <string name="Merchant_Total">Total</string>
+    <string name="Merchant_NoteInfo">El cliente ve este texto en su monedero, junto al pago.</string>
 </resources>

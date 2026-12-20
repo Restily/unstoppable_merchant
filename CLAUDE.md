@@ -97,7 +97,8 @@ strings are in `walletkit`.
   spends. A refund (`InvoiceRefund`) asks the wallet for the fee and then opens the wallet's own send
   screen filled in and locked (`Prefill.isLocked`), where the merchant confirms it. Keep it that way.
 - **A refund needs the customer's address.** A shielded payment does not show its sender. The address
-  comes from the payment's memo or is scanned at the counter, and a transparent one is refused. A sent
+  is scanned off the customer's phone at the counter (or pasted), never taken from a memo, which anyone
+  who saw the invoice's code could write, and a transparent one is refused. A sent
   refund is recognized by its memo, `Refund INV-…`, which is why the send screen locks it; one that is
   stored goes away only when the wallet reports it as expired, so that a rescan cannot lead to a second
   refund. It waits for three confirmations whatever the price, because it is paid from all the wallet

@@ -34,6 +34,7 @@ import kotlinx.coroutines.runBlocking
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.address.IAddressHandler
 import io.horizontalsystems.walletkit.modules.blockchainsettings.BlockchainSettingsModule
+import io.horizontalsystems.walletkit.modules.merchant.MerchantModule
 import io.horizontalsystems.walletkit.modules.merchant.NewSalePage
 import io.horizontalsystems.walletkit.modules.merchant.ui.MerchantModeCell
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.AbstractSendTransactionService
@@ -210,6 +211,7 @@ class ZcashChainPlugin(
     override fun clearAccountData(accountId: String) {
         ZcashAdapter.clear(accountId)
         App.appDatabase.merchantInvoiceDao().deleteByAccount(accountId)
+        MerchantModule.forget(accountId)
     }
 
     // Merchant Mode of the active account's Zcash wallet. Right after a start the wallets are

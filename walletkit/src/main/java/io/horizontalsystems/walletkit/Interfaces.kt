@@ -71,6 +71,12 @@ interface IPinComponent {
     /** Whether the app was last unlocked with the cashier's passcode rather than the owner's. */
     val isCashierSession: Boolean
 
+    /**
+     * Makes a cashier's session the owner's, once the owner's passcode let it out of Merchant
+     * Mode: from then on it ends when the app is left, as any owner's session in cashier mode.
+     */
+    fun takeOverAsOwner()
+
     /** Locks the app at once, as after the auto-lock time. */
     fun lockNow()
 }

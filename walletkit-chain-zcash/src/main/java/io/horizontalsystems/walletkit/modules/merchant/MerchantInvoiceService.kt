@@ -221,7 +221,7 @@ class MerchantInvoiceService(
     }
 
     private suspend fun save(record: MerchantInvoiceRecord) {
-        dao.updatePayment(
+        dao.updateTracked(
             id = record.id,
             receivedZatoshi = record.receivedZatoshi,
             confirmedZatoshi = record.confirmedZatoshi,
@@ -229,8 +229,10 @@ class MerchantInvoiceService(
             minedHeight = record.minedHeight,
             txIds = record.txIds,
             paymentsSeenAt = record.paymentsSeenAt,
+            refundedZatoshi = record.refundedZatoshi,
+            refundFeeZatoshi = record.refundFeeZatoshi,
+            refundTxIds = record.refundTxIds,
         )
-        dao.updateRefund(record.id, record.refundedZatoshi, record.refundFeeZatoshi, record.refundTxIds)
     }
 
     private fun states(adapter: IZcashInvoiceAdapter): Flow<WalletState> = combine(

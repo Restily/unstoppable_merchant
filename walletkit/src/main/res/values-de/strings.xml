@@ -2114,4 +2114,5 @@
     <string name="Merchant_PaymentReturned">Zahlung zurückgezahlt: %s</string>
     <string name="Merchant_OrderAmount">Bestellbetrag</string>
     <string name="Merchant_Total">Gesamt</string>
+    <string name="Merchant_NoteInfo">Der Kunde sieht diesen Text in seiner Wallet, neben der Zahlung.</string>
 </resources>

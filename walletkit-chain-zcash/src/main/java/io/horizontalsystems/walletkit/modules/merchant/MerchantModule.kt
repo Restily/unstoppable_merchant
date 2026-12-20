@@ -43,6 +43,11 @@ object MerchantModule {
         )
     }
 
+    /** Lets go of a removed account's service, which holds on to its wallet. */
+    fun forget(accountId: String) {
+        services.remove(accountId)
+    }
+
     @Suppress("UNCHECKED_CAST")
     class NewSaleFactory(private val wallet: Wallet) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T = NewSaleViewModel(

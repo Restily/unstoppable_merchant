@@ -99,8 +99,8 @@ fun Nav3(entryPage: HSPage) {
     ReportCurrentPageToLockGate(hsNavigation)
     RequireOwnerPin(hsNavigation)
 
-    // Whoever unlocks while cashier mode is on, the phone opens in Merchant Mode. WalletConnect
-    // waits for cashier mode to end: it could sign for the owner's wallets.
+    // A cashier who unlocks the phone gets Merchant Mode; the owner comes back to the screen that
+    // was open. WalletConnect waits for cashier mode to end: it could sign for the owner's wallets.
     val coverForCashier = cashierHomePending(isLocked, hsNavigation) {
         // Pair with any `wc:` link that arrived while locked, then re-show any WC
         // request/proposal that arrived while locked

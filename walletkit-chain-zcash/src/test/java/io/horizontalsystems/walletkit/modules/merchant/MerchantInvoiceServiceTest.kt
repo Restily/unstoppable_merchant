@@ -315,7 +315,7 @@ class MerchantInvoiceServiceTest {
         override fun observe(accountId: String): Flow<List<MerchantInvoiceRecord>> =
             records.map { list -> list.filter { it.accountId == accountId } }
 
-        override suspend fun updatePayment(
+        override suspend fun updateTracked(
             id: String,
             receivedZatoshi: Long,
             confirmedZatoshi: Long,
@@ -323,6 +323,9 @@ class MerchantInvoiceServiceTest {
             minedHeight: Long?,
             txIds: String,
             paymentsSeenAt: String,
+            refundedZatoshi: Long,
+            refundFeeZatoshi: Long,
+            refundTxIds: String,
         ) = change(id) {
             it.copy(
                 receivedZatoshi = receivedZatoshi,
@@ -331,16 +334,6 @@ class MerchantInvoiceServiceTest {
                 minedHeight = minedHeight,
                 txIds = txIds,
                 paymentsSeenAt = paymentsSeenAt,
-            )
-        }
-
-        override suspend fun updateRefund(
-            id: String,
-            refundedZatoshi: Long,
-            refundFeeZatoshi: Long,
-            refundTxIds: String,
-        ) = change(id) {
-            it.copy(
                 refundedZatoshi = refundedZatoshi,
                 refundFeeZatoshi = refundFeeZatoshi,
                 refundTxIds = refundTxIds,

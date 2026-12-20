@@ -2114,4 +2114,5 @@
     <string name="Merchant_PaymentReturned">Pagamento devolvido: %s</string>
     <string name="Merchant_OrderAmount">Valor do pedido</string>
     <string name="Merchant_Total">Total</string>
+    <string name="Merchant_NoteInfo">O cliente vê este texto na carteira dele, junto ao pagamento.</string>
 </resources>

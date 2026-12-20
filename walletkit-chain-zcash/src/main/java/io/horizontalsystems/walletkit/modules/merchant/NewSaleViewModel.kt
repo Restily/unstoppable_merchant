@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.math.BigDecimal
 
 /**
  * @param appStates whether the app is on screen or in the background.
@@ -73,7 +72,7 @@ class NewSaleViewModel(
     }
 
     override fun createState(): NewSaleUiState {
-        val amount = parseAmount(amountText)
+        val amount = parseFiatAmount(amountText)
         val saleRate = saleRate()
         val rate = saleRate.rate
         val zatoshi = if (amount != null && rate != null) InvoiceAmount.zatoshi(amount, rate.value) else null
@@ -134,7 +133,7 @@ class NewSaleViewModel(
     }
 
     suspend fun createInvoice() {
-        val amount = parseAmount(amountText) ?: return
+        val amount = parseFiatAmount(amountText) ?: return
         val rate = saleRate().rate ?: return
         createFailed = false
         try {
@@ -199,8 +198,6 @@ class NewSaleViewModel(
 
         // A comma is what most keyboards in the region offer for the decimal point.
         fun isAmountInput(text: String): Boolean = amountRegex.matches(text)
-
-        fun parseAmount(text: String): BigDecimal? = parseFiatAmount(text)
     }
 }
 

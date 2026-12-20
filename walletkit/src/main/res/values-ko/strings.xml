@@ -2104,4 +2104,5 @@
     <string name="Merchant_PaymentReturned">결제 금액 돌려줌: %s</string>
     <string name="Merchant_OrderAmount">주문 금액</string>
     <string name="Merchant_Total">합계</string>
+    <string name="Merchant_NoteInfo">고객의 지갑에서 결제와 함께 이 내용이 표시됩니다.</string>
 </resources>

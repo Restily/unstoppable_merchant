@@ -44,9 +44,9 @@ class InvoiceAmountTest {
         assertFalse(NewSaleViewModel.isAmountInput("12,555"))
         assertFalse(NewSaleViewModel.isAmountInput("-1"))
         assertFalse(NewSaleViewModel.isAmountInput("1e9"))
-        assertEquals(BigDecimal("12.5"), NewSaleViewModel.parseAmount("12,5"))
-        assertNull(NewSaleViewModel.parseAmount(""))
-        assertNull(NewSaleViewModel.parseAmount("."))
+        assertEquals(BigDecimal("12.5"), parseFiatAmount("12,5"))
+        assertNull(parseFiatAmount(""))
+        assertNull(parseFiatAmount("."))
     }
 
     @Test

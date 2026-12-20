@@ -2108,4 +2108,5 @@
     <string name="Merchant_PaymentReturned">已退回付款：%s</string>
     <string name="Merchant_OrderAmount">订单金额</string>
     <string name="Merchant_Total">合计</string>
+    <string name="Merchant_NoteInfo">顾客会在自己的钱包中看到这段文字，显示在付款旁边。</string>
 </resources>

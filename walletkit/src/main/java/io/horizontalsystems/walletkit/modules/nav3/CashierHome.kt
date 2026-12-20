@@ -26,7 +26,14 @@ internal suspend fun openCashierHome(navigation: HSNavigation) {
         return
     }
     when (val step = cashierHomeStep(navigation.backStack, page, App.pinComponent.isCashierSession)) {
-        CashierHomeStep.Push -> navigation.slideFromRight(page)
+        CashierHomeStep.Push -> {
+            // The owner's pages do not stay under the cashier's: a page of the same kind opened
+            // later shares their view models, so a refund would show a send the owner left unfinished.
+            if (App.pinComponent.isCashierSession) {
+                while (navigation.backStack.size > 1) navigation.backStack.removeAt(navigation.backStack.lastIndex)
+            }
+            navigation.slideFromRight(page)
+        }
         is CashierHomeStep.DropAbove -> repeat(navigation.backStack.lastIndex - step.index) {
             navigation.backStack.removeAt(navigation.backStack.lastIndex)
         }

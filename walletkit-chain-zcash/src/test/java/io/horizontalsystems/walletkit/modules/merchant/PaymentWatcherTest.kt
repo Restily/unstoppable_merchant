@@ -67,6 +67,19 @@ class PaymentWatcherTest {
         assertEquals(emptyList<MerchantInvoice>(), watcher.news(listOf(refunded)))
     }
 
+    @Test
+    fun `a paid sale that goes back to confirming is not announced again`() {
+        watcher.news(listOf(sale("a", paid = false)))
+
+        val paid = sale("a", paid = true)
+        assertEquals(listOf(paid), watcher.news(listOf(paid)))
+
+        // The wallet rewinds and scans the block again.
+        val confirming = MerchantInvoice(invoice(id = "a"), InvoiceStatus.Confirming(confirmations = 1, required = 3))
+        assertEquals(emptyList<MerchantInvoice>(), watcher.news(listOf(confirming)))
+        assertEquals(emptyList<MerchantInvoice>(), watcher.news(listOf(paid)))
+    }
+
     private fun underpaid(received: Long) = MerchantInvoice(
         invoice(id = "a").copy(receivedZatoshi = received),
         InvoiceStatus.Underpaid(missingZatoshi = 1_000_000 - received),

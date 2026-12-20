@@ -2463,4 +2463,5 @@
     <string name="Merchant_PaymentReturned">Payment returned: %s</string>
     <string name="Merchant_OrderAmount">Order amount</string>
     <string name="Merchant_Total">Total</string>
+    <string name="Merchant_NoteInfo">The customer sees this text in their wallet, next to the payment.</string>
 </resources>

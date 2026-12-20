@@ -32,6 +32,12 @@ class AppLockManager(
             prefs.edit { putBoolean(KEY_KEEP_UNLOCKED, value) }
         }
 
+    init {
+        // The mark is kept on disk, and a process that died with it set starts locked without
+        // ever reading it: left there, it would hold open the session of whoever unlocks next.
+        keepUnlocked = false
+    }
+
     fun onAppBackground() {
         if (_isLockedFlow.value) {
             return
@@ -78,10 +84,13 @@ class AppLockManager(
             return
         }
         _isLockedFlow.value = true
+        keepUnlocked = false
         prefs.edit { remove(KEY_LAST_BACKGROUND_TIME) }
     }
 
     fun unlock() {
+        // A mark from before this unlock was set by another session, perhaps another person.
+        keepUnlocked = false
         _isLockedFlow.value = false
     }
 

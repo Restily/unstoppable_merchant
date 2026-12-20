@@ -11,15 +11,20 @@ package io.horizontalsystems.walletkit.modules.merchant
 class PaymentWatcher {
     private var known: Map<String, Known>? = null
 
+    // A paid sale can go back to confirming when the wallet rewinds, and must not chime again.
+    private val announcedPaid = mutableSetOf<String>()
+
     fun news(invoices: List<MerchantInvoice>): List<MerchantInvoice> {
         val before = known
         known = invoices.associate { it.record.id to Known(it.status is InvoiceStatus.Paid, it.record.receivedZatoshi) }
-        if (before == null) return emptyList()
-        return invoices.filter { isNews(it, before[it.record.id]) }
+        val news = if (before == null) emptyList() else invoices.filter { isNews(it, before[it.record.id]) }
+        invoices.filter { it.status is InvoiceStatus.Paid }.mapTo(announcedPaid) { it.record.id }
+        return news
     }
 
     private fun isNews(invoice: MerchantInvoice, before: Known?): Boolean = when (val status = invoice.status) {
-        is InvoiceStatus.Paid -> before?.isPaid != true && status.forgivenZatoshi == 0L
+        is InvoiceStatus.Paid ->
+            before?.isPaid != true && status.forgivenZatoshi == 0L && invoice.record.id !in announcedPaid
         // A refund can raise what is missing too, so only money that came counts.
         is InvoiceStatus.Underpaid -> invoice.record.receivedZatoshi > (before?.receivedZatoshi ?: 0)
         else -> false
