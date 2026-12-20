@@ -2106,4 +2106,5 @@
     <string name="Merchant_CustomTip">Свои</string>
     <string name="Merchant_CustomTipHint">Процент, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Задайте код-пароль кошелька. Это код владельца: он открывает кошелёк, подтверждает отправку и открывает настройки продавца.</string>
+    <string name="Merchant_ModeInfo">Добавляет на страницу Zcash кассу для приёма приватных ZEC. Требует код-пароль и скрывает баланс и вкладку «Рынки».</string>
 </resources>

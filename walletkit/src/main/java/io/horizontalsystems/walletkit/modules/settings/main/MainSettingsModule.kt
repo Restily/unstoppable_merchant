@@ -17,6 +17,7 @@ object MainSettingsModule {
                 App.wcManager,
                 App.accountManager,
                 App.appConfigProvider,
+                App.merchantModeManager,
             )
 
             return viewModel as T

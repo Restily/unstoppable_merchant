@@ -2096,4 +2096,5 @@
     <string name="Merchant_CustomTip">自定义</string>
     <string name="Merchant_CustomTipHint">百分比，0–%1$d</string>
     <string name="PinSet_OwnerRequired">请设置钱包密码。这是所有者密码：用于解锁钱包、确认发送并打开商家设置。</string>
+    <string name="Merchant_ModeInfo">在 Zcash 页面添加用于接收隐私 ZEC 的收银台。需要设置密码，并隐藏余额和市场标签。</string>
 </resources>

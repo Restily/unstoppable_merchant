@@ -20,8 +20,6 @@ class BalanceHiddenManager(
     val balanceAutoHidden: Boolean
         get() = localStorage.balanceAutoHideEnabled
 
-    private var balanceAutoHide = balanceAutoHidden
-
     private val _balanceHiddenFlow = MutableStateFlow(localStorage.balanceHidden)
     val balanceHiddenFlow = _balanceHiddenFlow.asStateFlow()
     private val scope = CoroutineScope(Dispatchers.Default)
@@ -29,18 +27,18 @@ class BalanceHiddenManager(
     init {
         scope.launch {
             backgroundManager.stateFlow.collect { state ->
-                if (state == BackgroundManagerState.EnterBackground && balanceAutoHide) {
+                if (state == BackgroundManagerState.EnterBackground && balanceAutoHidden) {
                     setBalanceHidden(true)
                 }
             }
         }
 
-        if (balanceAutoHide) {
+        if (balanceAutoHidden) {
             setBalanceHidden(true)
         }
     }
 
-    /** Hides the balance, as Merchant Mode does when it opens: the screen faces customers. */
+    /** Hides the balance, as Merchant Mode does when it is turned on and when it opens: the screen faces customers. */
     fun hideBalance() {
         setBalanceHidden(true)
     }
@@ -50,10 +48,9 @@ class BalanceHiddenManager(
     }
 
     fun setBalanceAutoHidden(enabled: Boolean) {
-        balanceAutoHide = enabled
         localStorage.balanceAutoHideEnabled = enabled
 
-        if (balanceAutoHide) {
+        if (enabled) {
             setBalanceHidden(true)
         }
     }

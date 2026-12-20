@@ -47,6 +47,7 @@ class LocalStorageManager(
     private val THIRD_KEYBOARD_WARNING_MSG = "third_keyboard_warning_msg"
     private val SEND_INPUT_TYPE = "send_input_type"
     private val BASE_CURRENCY_CODE = "base_currency_code"
+    private val merchantModeEnabledKey = "merchant_mode_enabled"
     private val merchantCurrencyCodeKey = "merchant_currency_code"
     private val merchantSafeThresholdsKey = "merchant_safe_thresholds"
     private val AUTH_TOKEN = "auth_token"
@@ -195,6 +196,14 @@ class LocalStorageManager(
         get() = preferences.getString(BASE_CURRENCY_CODE, null)
         set(value) {
             preferences.edit().putString(BASE_CURRENCY_CODE, value).apply()
+        }
+
+    override var merchantModeEnabled: Boolean
+        get() = preferences.getBoolean(merchantModeEnabledKey, false)
+        set(value) {
+            preferences.edit(commit = true) { putBoolean(merchantModeEnabledKey, value) }
+            // The tab follows Merchant Mode until the user sets it.
+            _marketsTabEnabledFlow.update { marketsTabEnabled }
         }
 
     override var merchantCurrencyCode: String?
@@ -425,14 +434,14 @@ class LocalStorageManager(
         }
 
     override var balanceHidden: Boolean
-        // Hidden unless the user shows it: a merchant's phone faces customers.
-        get() = preferences.getBoolean(BALANCE_HIDDEN, true)
+        // Hidden in Merchant Mode unless the user shows it: a merchant's phone faces customers.
+        get() = preferences.getBoolean(BALANCE_HIDDEN, merchantModeEnabled)
         set(value) {
             preferences.edit().putBoolean(BALANCE_HIDDEN, value).apply()
         }
 
     override var balanceAutoHideEnabled: Boolean
-        get() = preferences.getBoolean(BALANCE_AUTO_HIDE_ENABLED, true)
+        get() = preferences.getBoolean(BALANCE_AUTO_HIDE_ENABLED, merchantModeEnabled)
         set(value) {
             preferences.edit().putBoolean(BALANCE_AUTO_HIDE_ENABLED, value).commit()
         }
@@ -571,7 +580,7 @@ class LocalStorageManager(
         }
 
     override var marketsTabEnabled: Boolean
-        get() = preferences.getBoolean(MARKETS_TAB_ENABLED, AppearanceDefaults.marketsTabEnabled)
+        get() = preferences.getBoolean(MARKETS_TAB_ENABLED, AppearanceDefaults.marketsTabEnabled(merchantModeEnabled))
         set(value) {
             preferences.edit().putBoolean(MARKETS_TAB_ENABLED, value).commit()
             _marketsTabEnabledFlow.update {

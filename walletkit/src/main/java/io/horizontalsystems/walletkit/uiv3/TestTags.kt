@@ -265,6 +265,7 @@ object TestTags {
     const val SETTINGS_PRIVACY = "settings_privacy"
     const val SETTINGS_CONTACTS = "settings_contacts"
     const val SETTINGS_APP_SETTINGS = "settings_app_settings"
+    const val SETTINGS_MERCHANT_MODE = "settings_merchant_mode"
     const val SETTINGS_BACKUP_MANAGER = "settings_backup_manager"
     const val SETTINGS_ABOUT = "settings_about"
     const val SETTINGS_DAPP_CONNECTION = "settings_dapp_connection"

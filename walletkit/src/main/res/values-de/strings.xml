@@ -2102,4 +2102,5 @@
     <string name="Merchant_CustomTip">Andere</string>
     <string name="Merchant_CustomTipHint">Prozent, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Lege den Code der Wallet fest. Es ist der Code des Inhabers: Er entsperrt die Wallet, bestätigt das Senden und öffnet die Händlereinstellungen.</string>
+    <string name="Merchant_ModeInfo">Fügt der Zcash-Seite eine Kasse für geschützte ZEC hinzu. Erfordert einen Code und blendet das Guthaben und den Märkte-Tab aus.</string>
 </resources>

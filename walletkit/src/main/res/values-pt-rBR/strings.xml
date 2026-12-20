@@ -2102,4 +2102,5 @@
     <string name="Merchant_CustomTip">Outra</string>
     <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Defina o código da carteira. É o código do dono: ele desbloqueia a carteira, confirma envios e abre os ajustes do lojista.</string>
+    <string name="Merchant_ModeInfo">Adiciona um caixa para receber ZEC blindado à página da Zcash. Exige um código e oculta o saldo e a aba Mercados.</string>
 </resources>

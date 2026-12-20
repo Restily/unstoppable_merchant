@@ -2098,4 +2098,5 @@
     <string name="Merchant_CustomTip">Diğer</string>
     <string name="Merchant_CustomTipHint">Yüzde, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Cüzdan şifresini belirleyin. Bu sahibin şifresidir: cüzdanı açar, gönderimleri onaylar ve satıcı ayarlarını açar.</string>
+    <string name="Merchant_ModeInfo">Zcash sayfasına korumalı ZEC için bir kasa ekler. Şifre gerektirir, bakiyeyi ve Piyasalar sekmesini gizler.</string>
 </resources>

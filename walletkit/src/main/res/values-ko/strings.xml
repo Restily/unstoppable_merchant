@@ -2092,4 +2092,5 @@
     <string name="Merchant_CustomTip">직접 입력</string>
     <string name="Merchant_CustomTipHint">퍼센트, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">지갑 암호를 설정하세요. 소유자 암호로, 지갑을 열고 송금을 확인하며 판매자 설정을 엽니다.</string>
+    <string name="Merchant_ModeInfo">Zcash 페이지에 차폐된 ZEC용 계산대를 추가합니다. 암호가 필요하며 잔액과 마켓 탭을 숨깁니다.</string>
 </resources>

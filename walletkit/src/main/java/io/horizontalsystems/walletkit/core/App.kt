@@ -39,6 +39,7 @@ import io.horizontalsystems.walletkit.core.managers.LanguageManager
 import io.horizontalsystems.walletkit.core.managers.LocalStorageManager
 import io.horizontalsystems.walletkit.core.managers.MarketFavoritesManager
 import io.horizontalsystems.walletkit.core.managers.MarketKitWrapper
+import io.horizontalsystems.walletkit.core.managers.MerchantModeManager
 import io.horizontalsystems.walletkit.core.managers.MigrationManager
 import io.horizontalsystems.walletkit.core.managers.MoneroNodeManager
 import io.horizontalsystems.walletkit.core.managers.NetworkManager
@@ -194,6 +195,7 @@ abstract class App : CoreApp(), WorkConfiguration.Provider, ImageLoaderFactory {
         lateinit var baseTokenManager: BaseTokenManager
         lateinit var balanceViewTypeManager: BalanceViewTypeManager
         lateinit var balanceHiddenManager: BalanceHiddenManager
+        lateinit var merchantModeManager: MerchantModeManager
         lateinit var marketWidgetManager: MarketWidgetManager
         lateinit var marketWidgetRepository: MarketWidgetRepository
         lateinit var contactsRepository: ContactsRepository
@@ -452,6 +454,7 @@ abstract class App : CoreApp(), WorkConfiguration.Provider, ImageLoaderFactory {
         baseTokenManager = BaseTokenManager(coinManager, localStorage)
         balanceViewTypeManager = BalanceViewTypeManager(localStorage)
         balanceHiddenManager = BalanceHiddenManager(localStorage, backgroundManager)
+        merchantModeManager = MerchantModeManager(localStorage, pinComponent, balanceHiddenManager)
 
         chartIndicatorManager = ChartIndicatorManager(appDatabase.chartIndicatorSettingsDao(), localStorage)
 

@@ -40,6 +40,9 @@ class AppearanceViewModel(
     private val currentLanguageDisplayName: String
         get() = languageManager.currentLanguageName
 
+    private val marketsTabEnabledByDefault: Boolean
+        get() = AppearanceDefaults.marketsTabEnabled(localStorage.merchantModeEnabled)
+
     private val baseCurrencyCode: String
         get() = currencyManager.baseCurrency.code
 
@@ -100,7 +103,7 @@ class AppearanceViewModel(
         get() = themeService.selectedTheme != AppearanceDefaults.theme
                 || baseCurrencyCode != AppearanceDefaults.baseCurrencyCode
                 || launchScreenService.selectedLaunchScreen != AppearanceDefaults.launchPage
-                || marketsTabHidden == AppearanceDefaults.marketsTabEnabled
+                || marketsTabHidden == marketsTabEnabledByDefault
                 || priceChangeInterval != AppearanceDefaults.priceChangeInterval
                 || balanceTabButtonsHidden == AppearanceDefaults.balanceTabButtonsEnabled
                 || chartButtonEnabled != AppearanceDefaults.chartButtonEnabled
@@ -227,8 +230,8 @@ class AppearanceViewModel(
         if (baseCurrencyCode != AppearanceDefaults.baseCurrencyCode) {
             currencyManager.setBaseCurrencyCode(AppearanceDefaults.baseCurrencyCode)
         }
-        if (marketsTabHidden == AppearanceDefaults.marketsTabEnabled) {
-            onSetMarketTabsHidden(!AppearanceDefaults.marketsTabEnabled)
+        if (marketsTabHidden == marketsTabEnabledByDefault) {
+            onSetMarketTabsHidden(!marketsTabEnabledByDefault)
         }
         if (launchScreenService.selectedLaunchScreen != AppearanceDefaults.launchPage) {
             onEnterLaunchPage(AppearanceDefaults.launchPage)

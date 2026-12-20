@@ -2451,4 +2451,5 @@
     <string name="Merchant_CustomTip">Other</string>
     <string name="Merchant_CustomTipHint">Percent, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Set the wallet\'s passcode. It is the owner\'s passcode: it unlocks the wallet, confirms sending and opens Merchant Settings.</string>
+    <string name="Merchant_ModeInfo">Adds a cash register for shielded ZEC to the Zcash page. Requires a passcode and hides the balance and the Markets tab.</string>
 </resources>

@@ -2099,4 +2099,5 @@
     <string name="Merchant_CustomTip">Autre</string>
     <string name="Merchant_CustomTipHint">Pourcentage, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Définissez le code du portefeuille. C\'est le code du propriétaire : il déverrouille le portefeuille, confirme les envois et ouvre les réglages marchand.</string>
+    <string name="Merchant_ModeInfo">Ajoute une caisse pour les ZEC protégés à la page Zcash. Nécessite un code et masque le solde et l\'onglet Marchés.</string>
 </resources>

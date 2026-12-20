@@ -7,6 +7,7 @@ import io.horizontalsystems.walletkit.core.IAccountManager
 import io.horizontalsystems.walletkit.core.IBackupManager
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.collectSafely
+import io.horizontalsystems.walletkit.core.managers.MerchantModeManager
 import io.horizontalsystems.walletkit.core.providers.IAppConfigProvider
 import io.horizontalsystems.walletkit.modules.walletconnect.WCManager
 import io.horizontalsystems.walletkit.modules.walletconnect.WCSessionManager
@@ -21,6 +22,7 @@ class MainSettingsViewModel(
     private val wcManager: WCManager,
     private val accountManager: IAccountManager,
     private val appConfigProvider: IAppConfigProvider,
+    private val merchantModeManager: MerchantModeManager,
 ) : ViewModelUiState<MainSettingUiState>() {
 
     val fdroidSupportLink by lazy {
@@ -88,12 +90,22 @@ class MainSettingsViewModel(
         }
 
         viewModelScope.launch {
+            merchantModeManager.isOnFlow.collect {
+                emitState()
+            }
+        }
+
+        viewModelScope.launch {
             UserSubscriptionManager.activeSubscriptionStateFlow.collect {
                 hasSubscription = it != null
                 emitState()
             }
         }
     }
+
+    fun onTurnOnMerchantMode() = merchantModeManager.turnOn()
+
+    fun onTurnOffMerchantMode() = merchantModeManager.turnOff()
 
     override fun createState(): MainSettingUiState {
         return MainSettingUiState(
@@ -105,6 +117,7 @@ class MainSettingsViewModel(
             securityCenterShowAlert = !isPinSet,
             hasSubscription = hasSubscription,
             donateEnabled = donateEnabled,
+            merchantModeOn = merchantModeManager.isOnFlow.value,
         )
     }
 }
@@ -118,4 +131,5 @@ data class MainSettingUiState(
     val securityCenterShowAlert: Boolean,
     val hasSubscription: Boolean,
     val donateEnabled: Boolean,
+    val merchantModeOn: Boolean,
 )

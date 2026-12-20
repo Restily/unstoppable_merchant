@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withTimeoutOrNull
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.chain.SendChainSettings
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionData
@@ -224,11 +226,13 @@ class ZcashChainPlugin(
         return wallet?.let(::NewSalePage)
     }
 
+    // Merchant Mode is turned on in Settings. It needs the wallet's spending key: a refund is sent
+    // from it. A watch wallet made from the viewing key is the accountant's, and shows only the
+    // transactions.
     @Composable
-    // Merchant Mode needs the wallet's spending key: a refund is sent from it. A watch wallet made
-    // from the viewing key is the accountant's, and shows only the transactions.
     override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
-        if (!wallet.account.isWatchAccount) {
+        val isMerchantMode by App.merchantModeManager.isOnFlow.collectAsState()
+        if (isMerchantMode && !wallet.account.isWatchAccount) {
             MerchantModeCell(onClick = { navigation.slideFromRight(NewSalePage(wallet)) })
         }
     }

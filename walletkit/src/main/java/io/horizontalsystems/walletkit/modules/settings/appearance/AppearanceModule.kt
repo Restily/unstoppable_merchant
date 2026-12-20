@@ -43,8 +43,10 @@ object AppearanceDefaults {
     val theme = ThemeType.System
     val baseCurrencyCode = "USD"
     val launchPage = LaunchPage.Auto
-    // Off until the user turns it on: a merchant's phone faces customers.
-    const val marketsTabEnabled = false
+
+    // Off in Merchant Mode until the user turns it on: a merchant's phone faces customers.
+    fun marketsTabEnabled(merchantMode: Boolean) = !merchantMode
+
     val priceChangeInterval = PriceChangeInterval.LAST_24H
     val balanceTabButtonsEnabled = true
     val chartButtonEnabled = true

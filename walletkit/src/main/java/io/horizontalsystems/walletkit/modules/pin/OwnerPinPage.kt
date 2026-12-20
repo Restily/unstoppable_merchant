@@ -11,8 +11,8 @@ import io.horizontalsystems.walletkit.modules.pin.ui.PinSet
 import kotlinx.serialization.Serializable
 
 /**
- * The owner's passcode, which a wallet cannot be without: it guards sending, and it is the one
- * that cashier mode asks for. Shown until it is set, with no way to skip it.
+ * The owner's passcode, which a wallet in Merchant Mode cannot be without: it guards sending, and
+ * it is the one that cashier mode asks for. Shown until it is set, with no way to skip it.
  */
 @Serializable
 data object OwnerPinPage : HSPage(screenshotEnabled = false) {

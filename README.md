@@ -12,7 +12,18 @@ More at [https://unstoppable.money](https://unstoppable.money)
 
 ## Merchant Mode (this fork)
 
-A cash register for shielded ZEC inside the wallet. It is opened from the Zcash token page.
+A cash register for shielded ZEC inside the wallet. It is off until it is turned on in Settings, and is then opened from the Zcash token page.
+
+**Turning it on**
+
+Settings has a Merchant Mode switch. While it is off, the wallet works as it does without this fork. Turning it on:
+
+- adds Merchant Mode to the Zcash token page;
+- requires the owner's passcode: a phone without one asks for it first, and the mode stays off if that is canceled;
+- hides the balance, and from then on hides it again whenever the app goes to the background, unless the user set that in Security;
+- hides the Markets tab, unless the user set that in App Settings.
+
+Turning it off asks for the owner's passcode, ends cashier mode and takes all of this back; a hidden balance shows again with a tap. Sales and Merchant Settings are kept for the next time. A phone that already had cashier mode on when this switch was added starts with Merchant Mode on.
 
 **What it does**
 
@@ -32,11 +43,11 @@ The `zcashTestnet` build type puts the Zcash wallet on testnet in a separate app
     ./gradlew :app:assembleBaseZcashTestnet
     adb install -r app/build/outputs/apk/base/zcashTestnet/app-base-zcashTestnet.apk
 
-Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testnet ZEC from a faucet, open the Zcash token page and tap Merchant Mode.
+Only ARM ABIs are packaged, so use an ARM phone or an arm64 emulator. Get testnet ZEC from a faucet, turn on Merchant Mode in Settings, open the Zcash token page and tap Merchant Mode.
 
 **The owner's passcode**
 
-A wallet always has a passcode here: after a wallet is created or imported, and on the first start of an app that has none, the app asks for one and cannot be used until it is set. It is the owner's passcode, which sending, Merchant Settings and cashier mode ask for.
+While Merchant Mode is on, a wallet always has a passcode: after a wallet is created or imported, and after the passcode was turned off, the app asks for one and cannot be used until it is set. It is the owner's passcode, which sending, Merchant Settings and cashier mode ask for.
 
 **Cashier mode**
 

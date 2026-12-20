@@ -87,9 +87,12 @@ when it is paid. The fiat currency only sets the price; payment is always in ZEC
 too much, too little or too late can be returned, and sales can be exported as CSV.
 
 The code is in `walletkit-chain-zcash`, under `modules/merchant/`. It is opened from the Zcash token
-page through `ChainPlugin.TokenBalanceExtraCells`. The invoice table, the ZIP-321 parsing and the
+page through `ChainPlugin.TokenBalanceExtraCells`, once the user has turned it on in Settings. The invoice table, the ZIP-321 parsing and the
 strings are in `walletkit`.
 
+- **Off by default.** `MerchantModeManager` in `walletkit` holds the switch. Whatever Merchant Mode
+  changes outside its own pages (the mandatory passcode, the hidden balance, the hidden Markets tab)
+  must follow it: with the switch off, the wallet behaves like upstream's.
 - **It never spends.** Invoices see the wallet through `IZcashInvoiceAdapter`, which has nothing that
   spends. A refund (`InvoiceRefund`) asks the wallet for the fee and then opens the wallet's own send
   screen filled in, where the merchant confirms it. Keep it that way.

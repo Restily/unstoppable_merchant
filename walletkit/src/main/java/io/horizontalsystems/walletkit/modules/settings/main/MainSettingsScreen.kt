@@ -81,6 +81,7 @@ import io.horizontalsystems.walletkit.uiv3.components.Section
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellLeftImage
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellPrimary
+import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightControlsSwitcher
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightNavigation
 import io.horizontalsystems.walletkit.uiv3.components.cell.HSString
 import io.horizontalsystems.walletkit.uiv3.components.cell.ImageType
@@ -248,6 +249,18 @@ private fun SettingSections(
                         event = StatEvent.Open(StatPage.BackupManager)
                     )
                 }
+            )
+        }
+    }
+
+    SettingsSection {
+        cell {
+            MerchantModeCell(
+                isOn = uiState.merchantModeOn,
+                // The mode cannot be without the owner's passcode, so without one it stays off.
+                onTurnOn = navigation.ensurePinSet(R.string.PinSet_OwnerRequired, viewModel::onTurnOnMerchantMode),
+                // Turning it off ends cashier mode too, which is the owner's to do.
+                onTurnOff = navigation.authorizedAction(viewModel::onTurnOffMerchantMode),
             )
         }
     }
@@ -531,6 +544,38 @@ private fun SettingsCell(
             )
         },
         onClick = onClick,
+    )
+}
+
+@Composable
+private fun MerchantModeCell(isOn: Boolean, onTurnOn: () -> Unit, onTurnOff: () -> Unit) {
+    CellPrimary(
+        left = {
+            CellLeftImage(
+                painter = painterResource(R.drawable.shopbag_24),
+                type = ImageType.Rectangle,
+                size = 24,
+                colorFilter = ColorFilter.tint(ComposeAppTheme.colors.grey),
+            )
+        },
+        middle = {
+            CellMiddleInfo(
+                title = stringResource(R.string.Merchant_Title).hs,
+                subtitle = stringResource(R.string.Merchant_ModeInfo).hs,
+            )
+        },
+        right = {
+            CellRightControlsSwitcher(
+                modifier = Modifier.testTag(TestTags.SETTINGS_MERCHANT_MODE),
+                checked = isOn,
+                // The switch moves only once the passcode is set or entered, not on the tap.
+                confirmChange = {
+                    if (isOn) onTurnOff() else onTurnOn()
+                    false
+                },
+                onCheckedChange = {},
+            )
+        },
     )
 }
 
