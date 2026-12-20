@@ -2349,7 +2349,7 @@
     <string name="Merchant_Subtitle">Accept shielded ZEC payments</string>
     <string name="Merchant_NewSale">New Sale</string>
     <string name="Merchant_Sales">Sales</string>
-    <string name="Merchant_NoteHint">Item or order (optional)</string>
+    <string name="Merchant_NoteHint">Order (optional)</string>
     <string name="Merchant_CustomerPays">Customer pays</string>
     <string name="Merchant_PaidInZec">The price is in %s. The payment arrives in ZEC and is not converted.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2376,7 +2376,7 @@
     <string name="Merchant_LateInfo">The payment came after the invoice was closed. Check the current rate before you accept it.</string>
     <string name="Merchant_ExpiredInfo">The price no longer holds. Create a new invoice.</string>
     <string name="Merchant_CancelInvoice">Cancel Invoice</string>
-    <string name="Merchant_Item">Item</string>
+    <string name="Merchant_Order">Order</string>
     <string name="Merchant_Reference">Reference</string>
     <string name="Merchant_LockedRate">Locked rate for 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Manual rate for 1 ZEC</string>
@@ -2447,7 +2447,7 @@
     <string name="Merchant_SplitBillButton">Split the Bill</string>
     <string name="Merchant_CustomTip">Other</string>
     <string name="Merchant_CustomTipHint">Percent, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Set the wallet\'s passcode. It is the owner\'s passcode: it unlocks the wallet, confirms sending and opens Merchant Settings.</string>
+    <string name="PinSet_OwnerRequired">Set the wallet\'s passcode. It is the admin passcode: it unlocks the wallet, confirms sending and opens Merchant Settings.</string>
     <string name="Merchant_ModeInfo">Adds a cash register for shielded ZEC to the Zcash page. Requires a passcode and hides the balance and the Markets tab.</string>
     <string name="CashierMode_Info">For staff: a passcode of their own that only takes payments</string>
     <string name="Merchant_ViewingKeyShort">Shows every sale and cannot spend</string>
@@ -2458,4 +2458,9 @@
     <string name="Merchant_RefundWaits">Refunds open once the payment is %2$d blocks deep, about 4 minutes. Now: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">This is your own shop\'s address. Scan the code in the customer\'s wallet.</string>
     <string name="Merchant_ModeWatchWallet">Not available in watch wallets. Switch to another wallet to use it.</string>
+    <string name="Unlock_EnterAdminPasscode">Enter admin passcode</string>
+    <string name="Merchant_DifferenceReturned">Difference returned: %s</string>
+    <string name="Merchant_PaymentReturned">Payment returned: %s</string>
+    <string name="Merchant_OrderAmount">Order amount</string>
+    <string name="Merchant_Total">Total</string>
 </resources>

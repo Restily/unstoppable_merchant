@@ -47,6 +47,14 @@ object InvoiceRefund {
         return due?.takeIf { it > InvoiceAmount.MIN_ZATOSHI }
     }
 
+    /** What was already sent back for a sale that is closed by it, or null when nothing was. */
+    fun returned(invoice: MerchantInvoice): Scope? = when {
+        invoice.record.refundedZatoshi <= 0 -> null
+        invoice.status is InvoiceStatus.Refunded -> Scope.Everything
+        invoice.status is InvoiceStatus.Paid -> Scope.Overpayment
+        else -> null
+    }
+
     /**
      * The transfer to [address] that returns [scope] of [invoice], with the fee taken out of what
      * the customer gets: the merchant keeps exactly the price. Throws when [wallet] cannot tell
@@ -97,7 +105,7 @@ object InvoiceRefund {
      * customer's language is not known.
      */
     fun receipt(record: MerchantInvoiceRecord, returnedZatoshi: Long, feeZatoshi: Long): List<String> = listOfNotNull(
-        record.note?.value?.trim()?.takeIf { it.isNotEmpty() }?.let { "Item: $it" },
+        record.note?.value?.trim()?.takeIf { it.isNotEmpty() }?.let { "Order: $it" },
         "Price: ${fiat(record.fiatAmount, record)} = ${InvoiceAmount.format(record.priceZatoshi)}",
         "Tip: ${fiat(record.tipFiat, record)} = ${InvoiceAmount.format(record.tipZatoshi)}".takeIf { record.tipZatoshi > 0 },
         "Received: ${InvoiceAmount.format(record.receivedZatoshi)}",

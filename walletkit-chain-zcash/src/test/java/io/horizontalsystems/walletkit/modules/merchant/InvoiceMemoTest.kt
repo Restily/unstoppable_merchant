@@ -42,7 +42,7 @@ class InvoiceMemoTest {
 
     @Test
     fun `a refund receipt fits the field and keeps the line that names the sale`() {
-        val memo = InvoiceMemo.composeRefund("AAAA2222", listOf("Item: " + "☕".repeat(400), "Returned: 1 ZEC"))
+        val memo = InvoiceMemo.composeRefund("AAAA2222", listOf("Order: " + "☕".repeat(400), "Returned: 1 ZEC"))
 
         assertTrue(memo.toByteArray().size <= 512)
         assertTrue(memo.startsWith("Refund INV-AAAA2222\n"))

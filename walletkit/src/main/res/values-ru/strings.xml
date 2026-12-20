@@ -2004,7 +2004,7 @@
     <string name="Merchant_Subtitle">Приём приватных платежей в ZEC</string>
     <string name="Merchant_NewSale">Новая продажа</string>
     <string name="Merchant_Sales">Продажи</string>
-    <string name="Merchant_NoteHint">Товар или заказ (необязательно)</string>
+    <string name="Merchant_NoteHint">Заказ (необязательно)</string>
     <string name="Merchant_CustomerPays">Покупатель платит</string>
     <string name="Merchant_PaidInZec">Цена указана в %s. Платёж приходит в ZEC и не конвертируется.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2031,7 +2031,7 @@
     <string name="Merchant_LateInfo">Платёж пришёл после закрытия счёта. Проверьте текущий курс, прежде чем принять его.</string>
     <string name="Merchant_ExpiredInfo">Цена больше не действует. Создайте новый счёт.</string>
     <string name="Merchant_CancelInvoice">Отменить счёт</string>
-    <string name="Merchant_Item">Товар</string>
+    <string name="Merchant_Order">Заказ</string>
     <string name="Merchant_Reference">Номер</string>
     <string name="Merchant_LockedRate">Курс за 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Курс за 1 ZEC (вручную)</string>
@@ -2102,7 +2102,7 @@
     <string name="Merchant_SplitBillButton">Разделить счёт</string>
     <string name="Merchant_CustomTip">Свои</string>
     <string name="Merchant_CustomTipHint">Процент, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Задайте код-пароль кошелька. Это код владельца: он открывает кошелёк, подтверждает отправку и открывает настройки продавца.</string>
+    <string name="PinSet_OwnerRequired">Задайте код-пароль кошелька. Это код администратора: он открывает кошелёк, подтверждает отправку и открывает настройки продавца.</string>
     <string name="Merchant_ModeInfo">Добавляет на страницу Zcash кассу для приёма приватных ZEC. Требует код-пароль и скрывает баланс и вкладку «Рынки».</string>
     <string name="CashierMode_Info">Для сотрудников: отдельный код, с которым можно только принимать оплату</string>
     <string name="Merchant_ViewingKeyShort">Показывает все продажи, но не может тратить</string>
@@ -2113,4 +2113,9 @@
     <string name="Merchant_RefundWaits">Возврат откроется, когда над платежом будет блоков: %2$d, это около 4 минут. Сейчас: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">Это адрес вашего магазина. Отсканируйте код в кошельке покупателя.</string>
     <string name="Merchant_ModeWatchWallet">Недоступно в кошельках для просмотра. Чтобы использовать режим, переключитесь на другой кошелёк.</string>
+    <string name="Unlock_EnterAdminPasscode">Введите код администратора</string>
+    <string name="Merchant_DifferenceReturned">Разница возвращена: %s</string>
+    <string name="Merchant_PaymentReturned">Платёж возвращён: %s</string>
+    <string name="Merchant_OrderAmount">Сумма заказа</string>
+    <string name="Merchant_Total">Итого</string>
 </resources>

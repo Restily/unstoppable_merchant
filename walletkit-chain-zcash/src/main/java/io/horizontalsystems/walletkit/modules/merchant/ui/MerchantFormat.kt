@@ -70,17 +70,28 @@ internal fun InvoiceStatus.color(): Color = when (this) {
     InvoiceStatus.Canceled -> ComposeAppTheme.colors.grey
 }
 
-/** The status in a list, where a sale that still owes the customer money stands out from a paid one. */
+/**
+ * The status in a list, where a sale that still owes the customer money stands out from a paid one,
+ * and one that gave money back says how much.
+ */
 @Composable
 internal fun MerchantInvoice.listStatus(): HSString {
-    val paid = status as? InvoiceStatus.Paid ?: return status.title().hs(color = status.color())
-    return when {
-        InvoiceRefund.owed(this, InvoiceRefund.Scope.Overpayment) != null ->
-            stringResource(R.string.Merchant_Overpaid, formatFiat(paid.overpaidZatoshi, record))
-                .hs(color = ComposeAppTheme.colors.jacob)
-        record.isPaidLate -> stringResource(R.string.Merchant_PaidLate).hs(color = status.color())
-        else -> status.title().hs(color = status.color())
+    val owed = InvoiceRefund.owed(this, InvoiceRefund.Scope.Overpayment)
+    if (owed != null) {
+        return stringResource(R.string.Merchant_Overpaid, formatFiat(owed, record)).hs(color = ComposeAppTheme.colors.jacob)
     }
+    val title = if (status is InvoiceStatus.Paid && record.isPaidLate) {
+        stringResource(R.string.Merchant_PaidLate)
+    } else {
+        status.title()
+    }
+    val returned = formatFiat(record.refundedZatoshi, record)
+    val text = when (InvoiceRefund.returned(this)) {
+        InvoiceRefund.Scope.Overpayment -> "$title · ${stringResource(R.string.Merchant_DifferenceReturned, returned)}"
+        InvoiceRefund.Scope.Everything -> stringResource(R.string.Merchant_PaymentReturned, returned)
+        null -> title
+    }
+    return text.hs(color = status.color())
 }
 
 /** [title], marked on testnet so that nobody takes its coins for money. */

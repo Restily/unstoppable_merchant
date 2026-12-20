@@ -2000,7 +2000,7 @@
     <string name="Merchant_Subtitle">Aceite pagamentos blindados em ZEC</string>
     <string name="Merchant_NewSale">Nova venda</string>
     <string name="Merchant_Sales">Vendas</string>
-    <string name="Merchant_NoteHint">Item ou pedido (opcional)</string>
+    <string name="Merchant_NoteHint">Pedido (opcional)</string>
     <string name="Merchant_CustomerPays">O cliente paga</string>
     <string name="Merchant_PaidInZec">O preço está em %s. O pagamento chega em ZEC e não é convertido.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2027,7 +2027,7 @@
     <string name="Merchant_LateInfo">O pagamento chegou depois que a fatura foi encerrada. Verifique a cotação atual antes de aceitá-lo.</string>
     <string name="Merchant_ExpiredInfo">O preço não vale mais. Crie uma nova fatura.</string>
     <string name="Merchant_CancelInvoice">Cancelar fatura</string>
-    <string name="Merchant_Item">Item</string>
+    <string name="Merchant_Order">Pedido</string>
     <string name="Merchant_Reference">Referência</string>
     <string name="Merchant_LockedRate">Cotação fixada de 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Cotação manual de 1 ZEC</string>
@@ -2098,7 +2098,7 @@
     <string name="Merchant_SplitBillButton">Dividir a conta</string>
     <string name="Merchant_CustomTip">Outra</string>
     <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Defina o código da carteira. É o código do dono: ele desbloqueia a carteira, confirma envios e abre os ajustes do lojista.</string>
+    <string name="PinSet_OwnerRequired">Defina o código da carteira. É o código do administrador: ele desbloqueia a carteira, confirma envios e abre os ajustes do lojista.</string>
     <string name="Merchant_ModeInfo">Adiciona um caixa para receber ZEC blindado à página da Zcash. Exige um código e oculta o saldo e a aba Mercados.</string>
     <string name="CashierMode_Info">Para a equipe: um código próprio que só recebe pagamentos</string>
     <string name="Merchant_ViewingKeyShort">Mostra todas as vendas e não pode gastar</string>
@@ -2109,4 +2109,9 @@
     <string name="Merchant_RefundWaits">O reembolso é liberado quando o pagamento tem %2$d blocos de profundidade, cerca de 4 minutos. Agora: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">Este é o endereço da sua própria loja. Escaneie o código na carteira do cliente.</string>
     <string name="Merchant_ModeWatchWallet">Indisponível em carteiras de observação. Mude para outra carteira para usá-lo.</string>
+    <string name="Unlock_EnterAdminPasscode">Insira o código do administrador</string>
+    <string name="Merchant_DifferenceReturned">Diferença devolvida: %s</string>
+    <string name="Merchant_PaymentReturned">Pagamento devolvido: %s</string>
+    <string name="Merchant_OrderAmount">Valor do pedido</string>
+    <string name="Merchant_Total">Total</string>
 </resources>

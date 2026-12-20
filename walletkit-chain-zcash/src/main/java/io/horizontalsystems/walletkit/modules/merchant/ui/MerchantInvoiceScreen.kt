@@ -212,16 +212,24 @@ private fun SyncNotice() {
 private fun Details(invoice: MerchantInvoice) {
     val record = invoice.record
     Section {
-        record.note?.value?.let { DetailRow(stringResource(R.string.Merchant_Item), it) }
+        record.note?.value?.let { DetailRow(stringResource(R.string.Merchant_Order), it) }
         DetailRow(stringResource(R.string.Merchant_Reference), record.reference)
-        if (invoice.status.restToPay() != null) {
-            DetailRow(stringResource(R.string.TransactionInfo_Price), formatFiat(record.totalFiat, record.fiatCode))
-        }
+        DetailRow(
+            // An invoice of a split bill knows only its own part of the order.
+            title = if (record.splitCount > 1) {
+                stringResource(R.string.Merchant_SplitPart, record.splitIndex.toString(), record.splitCount.toString())
+            } else {
+                stringResource(R.string.Merchant_OrderAmount)
+            },
+            value = formatFiat(record.fiatAmount, record.fiatCode),
+            modifier = Modifier.testTag(TestTags.MERCHANT_ORDER_AMOUNT),
+        )
         if (record.tipZatoshi > 0) {
             DetailRow(stringResource(R.string.Merchant_Tip), tipText(record))
-        }
-        if (record.splitCount > 1) {
-            DetailRow(stringResource(R.string.Merchant_SplitBill), "${record.splitIndex}/${record.splitCount}")
+            // The amount at the top is then only the rest.
+            if (invoice.status.restToPay() != null) {
+                DetailRow(stringResource(R.string.Merchant_Total), formatFiat(record.totalFiat, record.fiatCode))
+            }
         }
         if (record.receivedZatoshi > 0 && record.receivedZatoshi != record.zatoshi) {
             DetailRow(stringResource(R.string.Merchant_Received), formatZec(record.receivedZatoshi))
@@ -244,8 +252,9 @@ private fun Details(invoice: MerchantInvoice) {
 }
 
 @Composable
-private fun DetailRow(title: String, value: String) {
+private fun DetailRow(title: String, value: String, modifier: Modifier = Modifier) {
     CellSecondary(
+        modifier = modifier,
         middle = { CellMiddleInfo(eyebrow = title.hs) },
         right = { CellRightInfo(titleSubheadSb = value.hs) },
     )
@@ -278,8 +287,8 @@ private fun BottomButtons(status: InvoiceStatus, onCancel: () -> Unit, onNewSale
 
 /**
  * Starts a refund with the camera on the customer's receive code. The address comes only from the
- * customer: a memo can be written by anyone who saw the invoice's code. A canceled scan still goes
- * on, to paste the address instead.
+ * customer: a memo can be written by anyone who saw the invoice's code. It can be pasted on the
+ * camera's screen too, so leaving that screen gives the refund up and stays on the invoice.
  */
 @Composable
 private fun rememberRefund(
@@ -290,10 +299,10 @@ private fun rememberRefund(
     val scanner = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val scope = scanning ?: return@rememberLauncherForActivityResult
         scanning = null
-        val scanned = result.data?.getStringExtra(ModuleField.SCAN_ADDRESS)
-            ?.takeIf { result.resultCode == Activity.RESULT_OK }
-            ?.let(InvoiceRefund::scannedAddress)
-        onRefund(scope, scanned)
+        if (result.resultCode == Activity.RESULT_OK) {
+            val scanned = result.data?.getStringExtra(ModuleField.SCAN_ADDRESS)
+            onRefund(scope, scanned?.let(InvoiceRefund::scannedAddress))
+        }
     }
     return { scope ->
         scanning = scope

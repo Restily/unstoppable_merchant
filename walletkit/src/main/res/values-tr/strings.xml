@@ -1996,7 +1996,7 @@
     <string name="Merchant_Subtitle">Korumalı ZEC ödemeleri alın</string>
     <string name="Merchant_NewSale">Yeni Satış</string>
     <string name="Merchant_Sales">Satışlar</string>
-    <string name="Merchant_NoteHint">Ürün veya sipariş (isteğe bağlı)</string>
+    <string name="Merchant_NoteHint">Sipariş (isteğe bağlı)</string>
     <string name="Merchant_CustomerPays">Müşteri öder</string>
     <string name="Merchant_PaidInZec">Fiyat %s cinsindendir. Ödeme ZEC olarak gelir ve dönüştürülmez.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2023,7 +2023,7 @@
     <string name="Merchant_LateInfo">Ödeme, fatura kapandıktan sonra geldi. Kabul etmeden önce güncel kuru kontrol edin.</string>
     <string name="Merchant_ExpiredInfo">Fiyat artık geçerli değil. Yeni bir fatura oluşturun.</string>
     <string name="Merchant_CancelInvoice">Faturayı İptal Et</string>
-    <string name="Merchant_Item">Ürün</string>
+    <string name="Merchant_Order">Sipariş</string>
     <string name="Merchant_Reference">Referans</string>
     <string name="Merchant_LockedRate">1 ZEC için sabit kur</string>
     <string name="Merchant_LockedManualRate">1 ZEC için elle girilen kur</string>
@@ -2094,7 +2094,7 @@
     <string name="Merchant_SplitBillButton">Hesabı böl</string>
     <string name="Merchant_CustomTip">Diğer</string>
     <string name="Merchant_CustomTipHint">Yüzde, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Cüzdan şifresini belirleyin. Bu sahibin şifresidir: cüzdanı açar, gönderimleri onaylar ve satıcı ayarlarını açar.</string>
+    <string name="PinSet_OwnerRequired">Cüzdan şifresini belirleyin. Bu yönetici şifresidir: cüzdanı açar, gönderimleri onaylar ve satıcı ayarlarını açar.</string>
     <string name="Merchant_ModeInfo">Zcash sayfasına korumalı ZEC için bir kasa ekler. Şifre gerektirir, bakiyeyi ve Piyasalar sekmesini gizler.</string>
     <string name="CashierMode_Info">Çalışanlar için: yalnızca ödeme alan ayrı bir şifre</string>
     <string name="Merchant_ViewingKeyShort">Tüm satışları gösterir, harcama yapamaz</string>
@@ -2105,4 +2105,9 @@
     <string name="Merchant_RefundWaits">Ödeme %2$d blok derinliğe ulaşınca, yaklaşık 4 dakikada, iade açılır. Şu an: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">Bu, kendi mağazanızın adresi. Müşterinin cüzdanındaki kodu tarayın.</string>
     <string name="Merchant_ModeWatchWallet">İzleme cüzdanlarında kullanılamaz. Kullanmak için başka bir cüzdana geçin.</string>
+    <string name="Unlock_EnterAdminPasscode">Yönetici şifresini girin</string>
+    <string name="Merchant_DifferenceReturned">Fark iade edildi: %s</string>
+    <string name="Merchant_PaymentReturned">Ödeme iade edildi: %s</string>
+    <string name="Merchant_OrderAmount">Sipariş tutarı</string>
+    <string name="Merchant_Total">Toplam</string>
 </resources>

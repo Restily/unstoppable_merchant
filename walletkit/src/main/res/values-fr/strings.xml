@@ -1997,7 +1997,7 @@
     <string name="Merchant_Subtitle">Acceptez des paiements ZEC protégés</string>
     <string name="Merchant_NewSale">Nouvelle vente</string>
     <string name="Merchant_Sales">Ventes</string>
-    <string name="Merchant_NoteHint">Article ou commande (facultatif)</string>
+    <string name="Merchant_NoteHint">Commande (facultatif)</string>
     <string name="Merchant_CustomerPays">Le client paie</string>
     <string name="Merchant_PaidInZec">Le prix est en %s. Le paiement arrive en ZEC et n\'est pas converti.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2024,7 +2024,7 @@
     <string name="Merchant_LateInfo">Le paiement est arrivé après la clôture de la facture. Vérifiez le cours actuel avant de l\'accepter.</string>
     <string name="Merchant_ExpiredInfo">Le prix n\'est plus valable. Créez une nouvelle facture.</string>
     <string name="Merchant_CancelInvoice">Annuler la facture</string>
-    <string name="Merchant_Item">Article</string>
+    <string name="Merchant_Order">Commande</string>
     <string name="Merchant_Reference">Référence</string>
     <string name="Merchant_LockedRate">Cours fixé pour 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Cours manuel pour 1 ZEC</string>
@@ -2095,7 +2095,7 @@
     <string name="Merchant_SplitBillButton">Partager l\'addition</string>
     <string name="Merchant_CustomTip">Autre</string>
     <string name="Merchant_CustomTipHint">Pourcentage, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Définissez le code du portefeuille. C\'est le code du propriétaire : il déverrouille le portefeuille, confirme les envois et ouvre les réglages marchand.</string>
+    <string name="PinSet_OwnerRequired">Définissez le code du portefeuille. C\'est le code administrateur : il déverrouille le portefeuille, confirme les envois et ouvre les réglages marchand.</string>
     <string name="Merchant_ModeInfo">Ajoute une caisse pour les ZEC protégés à la page Zcash. Nécessite un code et masque le solde et l\'onglet Marchés.</string>
     <string name="CashierMode_Info">Pour le personnel : un code à part qui permet seulement d\'encaisser</string>
     <string name="Merchant_ViewingKeyShort">Montre toutes les ventes, ne peut rien dépenser</string>
@@ -2106,4 +2106,9 @@
     <string name="Merchant_RefundWaits">Le remboursement est possible quand le paiement a %2$d blocs de profondeur, soit environ 4 minutes. Actuellement : %1$d.</string>
     <string name="Merchant_RefundOwnAddress">C\'est l\'adresse de votre propre boutique. Scannez le code dans le portefeuille du client.</string>
     <string name="Merchant_ModeWatchWallet">Indisponible dans les portefeuilles en lecture seule. Passez à un autre portefeuille pour l\'utiliser.</string>
+    <string name="Unlock_EnterAdminPasscode">Entrez le code administrateur</string>
+    <string name="Merchant_DifferenceReturned">Différence rendue : %s</string>
+    <string name="Merchant_PaymentReturned">Paiement rendu : %s</string>
+    <string name="Merchant_OrderAmount">Montant de la commande</string>
+    <string name="Merchant_Total">Total</string>
 </resources>

@@ -35,9 +35,9 @@ internal suspend fun openCashierHome(navigation: HSNavigation) {
 }
 
 /**
- * Takes the phone to the cashier's home page after each unlock with the cashier's passcode, and
- * says whether the pages must stay covered until it is there. The owner's passcode opens the
- * wallet as usual. Outside cashier mode, [onUnlock] runs on each unlock and when cashier mode is
+ * Takes the phone to a page the cashier may see after each unlock with the cashier's passcode (the
+ * one they left, or their home page, see [cashierHomeStep]), and says whether the pages must stay
+ * covered until it is there. The owner's passcode opens the wallet as usual. Outside cashier mode, [onUnlock] runs on each unlock and when cashier mode is
  * turned off.
  */
 @Composable

@@ -2000,7 +2000,7 @@
     <string name="Merchant_Subtitle">Geschützte ZEC-Zahlungen annehmen</string>
     <string name="Merchant_NewSale">Neuer Verkauf</string>
     <string name="Merchant_Sales">Verkäufe</string>
-    <string name="Merchant_NoteHint">Artikel oder Bestellung (optional)</string>
+    <string name="Merchant_NoteHint">Bestellung (optional)</string>
     <string name="Merchant_CustomerPays">Kunde zahlt</string>
     <string name="Merchant_PaidInZec">Der Preis ist in %s. Die Zahlung kommt in ZEC an und wird nicht umgerechnet.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2027,7 +2027,7 @@
     <string name="Merchant_LateInfo">Die Zahlung kam nach Schließung der Rechnung. Prüfe den aktuellen Kurs, bevor du sie annimmst.</string>
     <string name="Merchant_ExpiredInfo">Der Preis gilt nicht mehr. Erstelle eine neue Rechnung.</string>
     <string name="Merchant_CancelInvoice">Rechnung stornieren</string>
-    <string name="Merchant_Item">Artikel</string>
+    <string name="Merchant_Order">Bestellung</string>
     <string name="Merchant_Reference">Referenz</string>
     <string name="Merchant_LockedRate">Fester Kurs für 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Manueller Kurs für 1 ZEC</string>
@@ -2098,7 +2098,7 @@
     <string name="Merchant_SplitBillButton">Rechnung teilen</string>
     <string name="Merchant_CustomTip">Andere</string>
     <string name="Merchant_CustomTipHint">Prozent, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Lege den Code der Wallet fest. Es ist der Code des Inhabers: Er entsperrt die Wallet, bestätigt das Senden und öffnet die Händlereinstellungen.</string>
+    <string name="PinSet_OwnerRequired">Lege den Code der Wallet fest. Es ist der Admin-Code: Er entsperrt die Wallet, bestätigt das Senden und öffnet die Händlereinstellungen.</string>
     <string name="Merchant_ModeInfo">Fügt der Zcash-Seite eine Kasse für geschützte ZEC hinzu. Erfordert einen Code und blendet das Guthaben und den Märkte-Tab aus.</string>
     <string name="CashierMode_Info">Für Mitarbeiter: ein eigener Code, der nur Zahlungen annimmt</string>
     <string name="Merchant_ViewingKeyShort">Zeigt alle Verkäufe, kann nichts ausgeben</string>
@@ -2109,4 +2109,9 @@
     <string name="Merchant_RefundWaits">Eine Erstattung ist möglich, sobald die Zahlung %2$d Blöcke tief liegt, nach etwa 4 Minuten. Jetzt: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">Das ist die Adresse deines eigenen Geschäfts. Scanne den Code in der Wallet des Kunden.</string>
     <string name="Merchant_ModeWatchWallet">In Beobachtungs-Wallets nicht verfügbar. Wechseln Sie zu einer anderen Wallet, um ihn zu nutzen.</string>
+    <string name="Unlock_EnterAdminPasscode">Admin-Code eingeben</string>
+    <string name="Merchant_DifferenceReturned">Differenz zurückgezahlt: %s</string>
+    <string name="Merchant_PaymentReturned">Zahlung zurückgezahlt: %s</string>
+    <string name="Merchant_OrderAmount">Bestellbetrag</string>
+    <string name="Merchant_Total">Gesamt</string>
 </resources>

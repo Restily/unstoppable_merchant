@@ -56,7 +56,7 @@ class InvoiceRefundTest {
 
         val memo = (prepare(invoice, Scope.Overpayment) as RefundResult.Ready).memo
 
-        assertEquals("Item: Latte", memo.lines()[1])
+        assertEquals("Order: Latte", memo.lines()[1])
         assertEquals("AAAA2222", InvoiceMemo.refundReference(memo))
     }
 
@@ -125,6 +125,29 @@ class InvoiceRefundTest {
 
         assertNull(InvoiceRefund.due(invoice, Scope.Overpayment))
         assertEquals(1_000_000L, InvoiceRefund.due(invoice, Scope.Everything))
+    }
+
+    @Test
+    fun `a sale tells what was returned for it`() {
+        val difference = paid(due = 1_000_000, received = 1_500_000) {
+            it.copy(refundedZatoshi = 490_000, refundFeeZatoshi = 10_000)
+        }
+        val everything = paid(due = 1_000_000, received = 1_000_000) {
+            it.copy(refundedZatoshi = 990_000, refundFeeZatoshi = 10_000)
+        }
+
+        assertNull(InvoiceRefund.returned(paid(due = 1_000_000, received = 1_500_000)))
+        assertEquals(Scope.Overpayment, InvoiceRefund.returned(difference))
+        assertEquals(Scope.Everything, InvoiceRefund.returned(everything))
+    }
+
+    @Test
+    fun `a sale paid again after its refund is not shown as returned`() {
+        val again = paid(due = 1_000_000, received = 1_500_000) {
+            it.copy(refundedZatoshi = 990_000, refundFeeZatoshi = 10_000)
+        }
+
+        assertNull(InvoiceRefund.returned(again))
     }
 
     @Test

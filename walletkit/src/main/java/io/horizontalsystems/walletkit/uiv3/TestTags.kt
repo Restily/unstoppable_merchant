@@ -223,6 +223,7 @@ object TestTags {
     const val MERCHANT_ZEC_AMOUNT = "merchant_zec_amount"
     const val MERCHANT_CREATE = "merchant_create"
     const val MERCHANT_SALES = "merchant_sales"
+    const val MERCHANT_ORDER_AMOUNT = "merchant_order_amount"
     const val MERCHANT_STATUS = "merchant_status"
     const val MERCHANT_COPY = "merchant_copy"
     const val MERCHANT_SHARE = "merchant_share"

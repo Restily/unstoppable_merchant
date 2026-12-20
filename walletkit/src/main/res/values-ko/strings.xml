@@ -1990,7 +1990,7 @@
     <string name="Merchant_Subtitle">차폐된 ZEC 결제 받기</string>
     <string name="Merchant_NewSale">새 판매</string>
     <string name="Merchant_Sales">판매 내역</string>
-    <string name="Merchant_NoteHint">상품 또는 주문 (선택)</string>
+    <string name="Merchant_NoteHint">주문 (선택)</string>
     <string name="Merchant_CustomerPays">고객 결제 금액</string>
     <string name="Merchant_PaidInZec">가격은 %s 기준입니다. 결제는 ZEC로 입금되며 환전되지 않습니다.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2017,7 +2017,7 @@
     <string name="Merchant_LateInfo">청구서가 종료된 후 결제가 도착했습니다. 수락하기 전에 현재 시세를 확인하세요.</string>
     <string name="Merchant_ExpiredInfo">가격이 더 이상 유효하지 않습니다. 새 청구서를 만드세요.</string>
     <string name="Merchant_CancelInvoice">청구서 취소</string>
-    <string name="Merchant_Item">상품</string>
+    <string name="Merchant_Order">주문</string>
     <string name="Merchant_Reference">참조 번호</string>
     <string name="Merchant_LockedRate">1 ZEC 고정 시세</string>
     <string name="Merchant_LockedManualRate">1 ZEC 수동 시세</string>
@@ -2088,7 +2088,7 @@
     <string name="Merchant_SplitBillButton">계산 나누기</string>
     <string name="Merchant_CustomTip">직접 입력</string>
     <string name="Merchant_CustomTipHint">퍼센트, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">지갑 암호를 설정하세요. 소유자 암호로, 지갑을 열고 송금을 확인하며 판매자 설정을 엽니다.</string>
+    <string name="PinSet_OwnerRequired">지갑 암호를 설정하세요. 관리자 암호로, 지갑을 열고 송금을 확인하며 판매자 설정을 엽니다.</string>
     <string name="Merchant_ModeInfo">Zcash 페이지에 차폐된 ZEC용 계산대를 추가합니다. 암호가 필요하며 잔액과 마켓 탭을 숨깁니다.</string>
     <string name="CashierMode_Info">직원용: 결제만 받을 수 있는 별도 암호</string>
     <string name="Merchant_ViewingKeyShort">모든 판매를 보여 주며 지출은 할 수 없습니다</string>
@@ -2099,4 +2099,9 @@
     <string name="Merchant_RefundWaits">결제가 %2$d블록 깊이가 되면(약 4분) 환불할 수 있습니다. 현재: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">이 주소는 매장 자신의 주소입니다. 고객 지갑의 코드를 스캔하세요.</string>
     <string name="Merchant_ModeWatchWallet">워치 지갑에서는 사용할 수 없습니다. 사용하려면 다른 지갑으로 전환하세요.</string>
+    <string name="Unlock_EnterAdminPasscode">관리자 암호 입력</string>
+    <string name="Merchant_DifferenceReturned">차액 돌려줌: %s</string>
+    <string name="Merchant_PaymentReturned">결제 금액 돌려줌: %s</string>
+    <string name="Merchant_OrderAmount">주문 금액</string>
+    <string name="Merchant_Total">합계</string>
 </resources>

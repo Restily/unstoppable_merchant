@@ -1995,7 +1995,7 @@
     <string name="Merchant_Subtitle">Acepta pagos protegidos en ZEC</string>
     <string name="Merchant_NewSale">Nueva venta</string>
     <string name="Merchant_Sales">Ventas</string>
-    <string name="Merchant_NoteHint">Artículo o pedido (opcional)</string>
+    <string name="Merchant_NoteHint">Pedido (opcional)</string>
     <string name="Merchant_CustomerPays">El cliente paga</string>
     <string name="Merchant_PaidInZec">El precio está en %s. El pago llega en ZEC y no se convierte.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2022,7 +2022,7 @@
     <string name="Merchant_LateInfo">El pago llegó después de cerrar la factura. Comprueba la cotización actual antes de aceptarlo.</string>
     <string name="Merchant_ExpiredInfo">El precio ya no es válido. Crea una nueva factura.</string>
     <string name="Merchant_CancelInvoice">Cancelar factura</string>
-    <string name="Merchant_Item">Artículo</string>
+    <string name="Merchant_Order">Pedido</string>
     <string name="Merchant_Reference">Referencia</string>
     <string name="Merchant_LockedRate">Cotización fijada de 1 ZEC</string>
     <string name="Merchant_LockedManualRate">Cotización manual de 1 ZEC</string>
@@ -2093,7 +2093,7 @@
     <string name="Merchant_SplitBillButton">Dividir la cuenta</string>
     <string name="Merchant_CustomTip">Otra</string>
     <string name="Merchant_CustomTipHint">Porcentaje, 0–%1$d</string>
-    <string name="PinSet_OwnerRequired">Configura el código de la billetera. Es el código del propietario: desbloquea la billetera, confirma los envíos y abre los ajustes del comerciante.</string>
+    <string name="PinSet_OwnerRequired">Configura el código de la billetera. Es el código de administrador: desbloquea la billetera, confirma los envíos y abre los ajustes del comerciante.</string>
     <string name="Merchant_ModeInfo">Añade una caja para cobrar en ZEC protegidos a la página de Zcash. Requiere un código y oculta el saldo y la pestaña Mercados.</string>
     <string name="CashierMode_Info">Para el personal: un código propio que solo permite cobrar</string>
     <string name="Merchant_ViewingKeyShort">Muestra todas las ventas y no puede gastar</string>
@@ -2104,4 +2104,9 @@
     <string name="Merchant_RefundWaits">El reembolso se habilita cuando el pago tiene %2$d bloques de profundidad, unos 4 minutos. Ahora: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">Esta es la dirección de tu propia tienda. Escanea el código de la billetera del cliente.</string>
     <string name="Merchant_ModeWatchWallet">No disponible en monederos de solo lectura. Cambie a otro monedero para usarlo.</string>
+    <string name="Unlock_EnterAdminPasscode">Introduce el código de administrador</string>
+    <string name="Merchant_DifferenceReturned">Diferencia devuelta: %s</string>
+    <string name="Merchant_PaymentReturned">Pago devuelto: %s</string>
+    <string name="Merchant_OrderAmount">Importe del pedido</string>
+    <string name="Merchant_Total">Total</string>
 </resources>

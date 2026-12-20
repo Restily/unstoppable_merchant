@@ -1983,7 +1983,7 @@
     <string name="Merchant_Subtitle">دریافت پرداخت‌های محافظت‌شده ZEC</string>
     <string name="Merchant_NewSale">فروش جدید</string>
     <string name="Merchant_Sales">فروش‌ها</string>
-    <string name="Merchant_NoteHint">کالا یا سفارش (اختیاری)</string>
+    <string name="Merchant_NoteHint">سفارش (اختیاری)</string>
     <string name="Merchant_CustomerPays">مشتری می‌پردازد</string>
     <string name="Merchant_PaidInZec">قیمت به %s است. پرداخت به ZEC دریافت می‌شود و تبدیل نمی‌شود.</string>
     <string name="Merchant_Rate">1 ZEC = %s</string>
@@ -2010,7 +2010,7 @@
     <string name="Merchant_LateInfo">پرداخت پس از بسته شدن فاکتور رسید. پیش از پذیرش، نرخ فعلی را بررسی کنید.</string>
     <string name="Merchant_ExpiredInfo">قیمت دیگر معتبر نیست. فاکتور جدیدی ایجاد کنید.</string>
     <string name="Merchant_CancelInvoice">لغو فاکتور</string>
-    <string name="Merchant_Item">کالا</string>
+    <string name="Merchant_Order">سفارش</string>
     <string name="Merchant_Reference">شماره مرجع</string>
     <string name="Merchant_LockedRate">نرخ ثابت 1 ZEC</string>
     <string name="Merchant_LockedManualRate">نرخ دستی 1 ZEC</string>
@@ -2081,7 +2081,7 @@
     <string name="Merchant_SplitBillButton">تقسیم صورت‌حساب</string>
     <string name="Merchant_CustomTip">دیگر</string>
     <string name="Merchant_CustomTipHint">درصد، ۰ تا %1$d</string>
-    <string name="PinSet_OwnerRequired">رمز کیف پول را تعیین کنید. این رمز مالک است: کیف پول را باز می‌کند، ارسال را تأیید می‌کند و تنظیمات فروشنده را باز می‌کند.</string>
+    <string name="PinSet_OwnerRequired">رمز کیف پول را تعیین کنید. این رمز مدیر است: کیف پول را باز می‌کند، ارسال را تأیید می‌کند و تنظیمات فروشنده را باز می‌کند.</string>
     <string name="Merchant_ModeInfo">یک صندوق فروش برای ZEC محافظت‌شده به صفحه Zcash اضافه می‌کند. به رمز نیاز دارد و موجودی و تب بازارها را پنهان می‌کند.</string>
     <string name="CashierMode_Info">برای کارکنان: رمزی جداگانه که فقط پرداخت دریافت می‌کند</string>
     <string name="Merchant_ViewingKeyShort">همه فروش‌ها را نشان می‌دهد و نمی‌تواند خرج کند</string>
@@ -2092,4 +2092,9 @@
     <string name="Merchant_RefundWaits">بازپرداخت وقتی ممکن است که پرداخت %2$d بلوک عمق داشته باشد، حدود ۴ دقیقه. اکنون: %1$d.</string>
     <string name="Merchant_RefundOwnAddress">این نشانی فروشگاه خودتان است. کد داخل کیف پول مشتری را اسکن کنید.</string>
     <string name="Merchant_ModeWatchWallet">در کیف پول‌های نظارتی در دسترس نیست. برای استفاده از آن به کیف پول دیگری بروید.</string>
+    <string name="Unlock_EnterAdminPasscode">رمز مدیر را وارد کنید</string>
+    <string name="Merchant_DifferenceReturned">مابه‌التفاوت بازگردانده شد: %s</string>
+    <string name="Merchant_PaymentReturned">پرداخت بازگردانده شد: %s</string>
+    <string name="Merchant_OrderAmount">مبلغ سفارش</string>
+    <string name="Merchant_Total">مجموع</string>
 </resources>

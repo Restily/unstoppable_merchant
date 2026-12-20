@@ -1,10 +1,13 @@
 package io.horizontalsystems.walletkit.modules.pin.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.modules.pin.unlock.PinConfirmViewModel
 import io.horizontalsystems.walletkit.modules.pin.unlock.PinUnlockModule
 
@@ -22,6 +25,8 @@ fun PinConfirm(
     }
 
     val uiState = viewModel.uiState
+    // Cashier mode gives the phone a second passcode, and this screen takes only the owner's.
+    val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
 
     PinScreen(
         modifier = modifier,
@@ -29,7 +34,9 @@ fun PinConfirm(
         topBlock = {
             PinTopBlock(
                 modifier = Modifier.weight(1f),
-                title = stringResource(R.string.Unlock_EnterPasscode),
+                title = stringResource(
+                    if (isCashierMode) R.string.Unlock_EnterAdminPasscode else R.string.Unlock_EnterPasscode
+                ),
                 enteredCount = uiState.enteredCount,
                 showShakeAnimation = uiState.showShakeAnimation,
                 inputState = uiState.inputState,
