@@ -2068,7 +2068,7 @@
     <string name="Merchant_SplitPart">Часть %1$s из %2$s</string>
     <string name="Merchant_SplitPaid">Оплачено %1$s из %2$s</string>
     <string name="Merchant_GraceInfo">Время на оплату вышло. Платёж, который уже отправлен, ещё будет засчитан.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Пришло меньше цены, и время на оплату вышло. Примите то, что оплачено, или верните.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Пришло меньше цены, и счёт уже закрыт. Примите то, что оплачено, или верните.</string>
     <string name="Merchant_InvoiceSyncing">Кошелёк синхронизируется. Оплата может появиться с задержкой.</string>
     <string name="Merchant_ViewingKey">Ключ для бухгалтера</string>
     <string name="Merchant_ViewingKeyInfo">Передайте этот ключ бухгалтеру. В кошельке Zcash, например в этом, он добавит его как кошелёк только для просмотра и увидит все продажи и баланс. Тратить по ключу нельзя.</string>
@@ -2082,14 +2082,12 @@
     <string name="Merchant_PaymentReceived">Оплата получена</string>
     <string name="Merchant_PaymentReceivedText">%1$s за INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Оплаты в режиме продавца</string>
-    <string name="Merchant_RefundByOwner">Этот кошелёк только для просмотра. Возврат делает владелец из основного кошелька.</string>
     <string name="Merchant_OverpaymentReceived">Пришла переплата</string>
     <string name="Merchant_OverpaymentReceivedText">На %1$s (%2$s) больше цены INV-%3$s. Верните разницу покупателю.</string>
     <string name="CashierPin_Title">Код кассира</string>
     <string name="CashierPin_Description">Кассир открывает приложение этим кодом и может только принимать оплату. Для выхода из режима продавца, возвратов и кошелька нужен ваш код.</string>
     <string name="CashierMode_PinRequired">Сначала задайте код для кошелька: режим кассира спрашивает его каждый раз, когда деньги могут уйти.</string>
     <string name="CashierMode_TurnOn">Режим кассира</string>
-    <string name="CashierMode_TurnOff">Выключить режим кассира</string>
     <string name="Merchant_ManualRateTooFar">Курс вручную может отличаться от рыночного (%2$s) не больше чем на %1$d%%.</string>
     <string name="Merchant_ManualRateUnchecked">Нет рыночного курса, чтобы проверить этот. Убедитесь, что он верный: покупатель заплатит по нему.</string>
     <string name="Merchant_ManualRateMark">Курс вручную</string>
@@ -2098,7 +2096,6 @@
     <string name="Merchant_DefaultCurrency">Валюта новой продажи</string>
     <string name="Merchant_Protection">Крупные продажи</string>
     <string name="Merchant_ProtectionInfo">Платёж в одном блоке ещё можно отменить. Продажа от этих сумм считается оплаченной после %1$d блоков, около 4 минут; меньшая — после одного блока.</string>
-    <string name="Merchant_ProtectionHint">От, %1$s</string>
     <string name="Merchant_Status_Confirming">Подтверждается</string>
     <string name="Merchant_ConfirmingInfo">Блок %1$d из %2$d. Крупная продажа считается оплаченной, когда над платежом %2$d блока.</string>
     <string name="Merchant_ManualRateNoMarket">Нет рыночного курса, чтобы проверить этот, поэтому в режиме кассира продать по нему нельзя. Дождитесь рыночного курса.</string>
@@ -2107,4 +2104,13 @@
     <string name="Merchant_CustomTipHint">Процент, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Задайте код-пароль кошелька. Это код владельца: он открывает кошелёк, подтверждает отправку и открывает настройки продавца.</string>
     <string name="Merchant_ModeInfo">Добавляет на страницу Zcash кассу для приёма приватных ZEC. Требует код-пароль и скрывает баланс и вкладку «Рынки».</string>
+    <string name="CashierMode_Info">Для сотрудников: отдельный код, с которым можно только принимать оплату</string>
+    <string name="Merchant_ViewingKeyShort">Показывает все продажи, но не может тратить</string>
+    <string name="Merchant_UnderpaymentReceived">Оплачено не полностью</string>
+    <string name="Merchant_UnderpaymentReceivedText">Осталось оплатить %1$s (%2$s) по INV-%3$s</string>
+    <string name="Merchant_PaidLate">Оплачен с опозданием</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">История продаж режима продавца тоже будет удалена. Её нет ни в одной резервной копии: если она нужна, сначала экспортируйте её.</string>
+    <string name="Merchant_RefundWaits">Возврат откроется, когда над платежом будет блоков: %2$d, это около 4 минут. Сейчас: %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">Это адрес вашего магазина. Отсканируйте код в кошельке покупателя.</string>
+    <string name="Merchant_ModeWatchWallet">Недоступно в кошельках для просмотра. Чтобы использовать режим, переключитесь на другой кошелёк.</string>
 </resources>

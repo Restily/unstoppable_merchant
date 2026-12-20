@@ -30,6 +30,36 @@ class LockoutManagerTest {
     }
 
     @Test
+    fun onCashierUnlock_keepsTheAttemptsCounted() {
+        whenever(localStorage.failedAttempts).thenReturn(3)
+
+        lockoutManager.onCashierUnlock()
+
+        verify(localStorage).failedAttempts = 3
+    }
+
+    @Test
+    fun onCashierUnlock_afterTheWait_leavesOneAttempt() {
+        whenever(localStorage.failedAttempts).thenReturn(8)
+
+        lockoutManager.onCashierUnlock()
+
+        verify(localStorage).failedAttempts = 4
+    }
+
+    @Test
+    fun onCashierUnlock_doesNotEndTheWait() {
+        whenever(localStorage.failedAttempts).thenReturn(5)
+        whenever(localStorage.lockoutUptime).thenReturn(1_000)
+        whenever(uptimeProvider.uptime).thenReturn(2_000)
+        whenever(lockoutUntilDateFactory.lockoutUntilDate(5, 1_000, 2_000)).thenReturn(Date())
+
+        lockoutManager.onCashierUnlock()
+
+        Mockito.verify(localStorage, Mockito.never()).failedAttempts = 4
+    }
+
+    @Test
     fun didFailUnlock_third() {
         val oldAttempts = 2
         val newAttempts = 3

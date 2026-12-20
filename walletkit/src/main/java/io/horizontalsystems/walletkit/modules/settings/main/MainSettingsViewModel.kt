@@ -9,6 +9,7 @@ import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.collectSafely
 import io.horizontalsystems.walletkit.core.managers.MerchantModeManager
 import io.horizontalsystems.walletkit.core.providers.IAppConfigProvider
+import io.horizontalsystems.walletkit.entities.Account
 import io.horizontalsystems.walletkit.modules.walletconnect.WCManager
 import io.horizontalsystems.walletkit.modules.walletconnect.WCSessionManager
 import io.horizontalsystems.subscriptions.core.UserSubscriptionManager
@@ -83,6 +84,12 @@ class MainSettingsViewModel(
         }
 
         viewModelScope.launch {
+            accountManager.accountsFlow.collect {
+                emitState()
+            }
+        }
+
+        viewModelScope.launch {
             wcSessionManager.pendingRequestCountFlow.collect {
                 wcPendingRequestCount = it
                 emitState()
@@ -117,7 +124,11 @@ class MainSettingsViewModel(
             securityCenterShowAlert = !isPinSet,
             hasSubscription = hasSubscription,
             donateEnabled = donateEnabled,
-            merchantModeOn = merchantModeManager.isOnFlow.value,
+            merchantMode = MerchantModeSwitch.create(
+                isOn = merchantModeManager.isOnFlow.value,
+                activeAccount = accountManager.activeAccount,
+                accounts = accountManager.accounts,
+            ),
         )
     }
 }
@@ -131,5 +142,21 @@ data class MainSettingUiState(
     val securityCenterShowAlert: Boolean,
     val hasSubscription: Boolean,
     val donateEnabled: Boolean,
-    val merchantModeOn: Boolean,
+    val merchantMode: MerchantModeSwitch,
 )
+
+/** [isWatchWallet] is for the note that says why the mode is not there. */
+data class MerchantModeSwitch(val isOn: Boolean, val isEnabled: Boolean, val isWatchWallet: Boolean) {
+    companion object {
+        /**
+         * Invoices need the wallet's keys to send refunds, so in a watch wallet there is nothing to
+         * turn on. A mode left on can still be turned off there once no other wallet is left to
+         * switch to: it would otherwise stay on for good, with the passcode it requires.
+         */
+        fun create(isOn: Boolean, activeAccount: Account?, accounts: List<Account>): MerchantModeSwitch {
+            val isWatchWallet = activeAccount?.isWatchAccount == true
+            val canTurnOffHere = isOn && accounts.all { it.isWatchAccount }
+            return MerchantModeSwitch(isOn, !isWatchWallet || canTurnOffHere, isWatchWallet)
+        }
+    }
+}

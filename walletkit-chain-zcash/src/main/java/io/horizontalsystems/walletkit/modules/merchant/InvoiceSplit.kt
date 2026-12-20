@@ -12,16 +12,13 @@ import java.math.RoundingMode
 object InvoiceSplit {
     const val MAX_PARTS = 10
 
-    // Amounts in ZEC keep six decimals (see InvoiceAmount), so a part does too.
-    private const val ZATOSHI_STEP = 100L
-
     data class Part(val fiatAmount: BigDecimal, val zatoshi: Long)
 
     /** Null when a part would be too small to pay, or [parts] is out of range. */
     fun split(fiatAmount: BigDecimal, zatoshi: Long, parts: Int): List<Part>? {
         if (parts !in 1..MAX_PARTS) return null
         val fiat = if (parts == 1) listOf(fiatAmount) else divide(cents(fiatAmount), parts, step = 1).map(::fromCents)
-        val zec = divide(zatoshi, parts, ZATOSHI_STEP)
+        val zec = divide(zatoshi, parts, InvoiceAmount.ZATOSHI_STEP)
         return fiat.zip(zec, ::Part)
             .takeIf { list -> list.all { it.fiatAmount.signum() > 0 && it.zatoshi >= InvoiceAmount.MIN_ZATOSHI } }
     }

@@ -39,6 +39,18 @@ class InvoiceRefundTest {
     }
 
     @Test
+    fun `a sale paid in full can be returned, which ends it`() {
+        val sale = paid(due = 1_700_000, received = 1_700_000)
+
+        assertNull(InvoiceRefund.due(sale, Scope.Overpayment))
+        val result = prepare(sale, Scope.Everything) as RefundResult.Ready
+        assertEquals(BigDecimal("0.0169"), result.amount)
+
+        val returned = sale.record.copy(refundedZatoshi = 1_690_000, refundFeeZatoshi = 10_000)
+        assertEquals(InvoiceStatus.Refunded, InvoiceStatus.of(returned, NOW, chainTip = null))
+    }
+
+    @Test
     fun `the receipt names the item and is still found as the refund of its sale`() {
         val invoice = paid(due = 1_700_000, received = 3_000_000) { it.copy(note = SecretString("Latte")) }
 
@@ -79,6 +91,33 @@ class InvoiceRefundTest {
     }
 
     @Test
+    fun `nothing is returned while the payment could still be undone`() {
+        // A small price, so one block makes it paid, but it is the rest that would go back.
+        val fresh = paid(due = 1_000_000, received = 90_000_000, confirmations = 2)
+
+        assertTrue(fresh.status is InvoiceStatus.Paid)
+        assertEquals(89_000_000L, InvoiceRefund.owed(fresh, Scope.Overpayment))
+        assertNull(InvoiceRefund.due(fresh, Scope.Overpayment))
+        assertNull(InvoiceRefund.due(fresh, Scope.Everything))
+        assertEquals(RefundResult.Failed, prepare(fresh, Scope.Overpayment))
+        assertEquals(89_000_000L, InvoiceRefund.due(fresh.copy(confirmations = 3), Scope.Overpayment))
+    }
+
+    @Test
+    fun `a refund does not go to the shop's own address`() {
+        wallet.own = "u1customer"
+
+        assertEquals(RefundResult.OwnAddress, prepare(paid(1_000_000, 2_000_000), Scope.Overpayment))
+    }
+
+    @Test
+    fun `an address of any invoice is the shop's own`() {
+        prepare(paid(1_000_000, 2_000_000), Scope.Overpayment)
+
+        assertEquals(setOf("u1invoice"), wallet.handedOut)
+    }
+
+    @Test
     fun `nothing is returned twice`() {
         val invoice = paid(due = 1_000_000, received = 2_000_000) {
             it.copy(refundedZatoshi = 990_000, refundFeeZatoshi = 10_000)
@@ -113,12 +152,20 @@ class InvoiceRefundTest {
     }
 
     private fun prepare(invoice: MerchantInvoice, scope: Scope) =
-        runBlocking { InvoiceRefund.prepare(invoice, scope, wallet, "u1customer") }
+        runBlocking { InvoiceRefund.prepare(invoice, scope, wallet, "u1customer", setOf("u1invoice")) }
 
     private class FakeWallet : IZcashRefundQuoteAdapter {
         override var availableBalance = BigDecimal.ONE
         var type = ZCashAddressType.Unified
         var fee = BigDecimal("0.0001")
+
+        var own = "u1shop"
+        var handedOut = emptySet<String>()
+
+        override suspend fun isOwnAddress(address: String, handedOut: Set<String>): Boolean {
+            this.handedOut = handedOut
+            return address == own
+        }
 
         override suspend fun validate(address: String) = type
         override suspend fun fee(amount: BigDecimal, address: String, memo: String) = fee

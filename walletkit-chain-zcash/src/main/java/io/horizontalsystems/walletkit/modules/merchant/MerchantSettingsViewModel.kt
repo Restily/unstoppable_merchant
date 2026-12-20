@@ -1,6 +1,5 @@
 package io.horizontalsystems.walletkit.modules.merchant
 
-import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
 
@@ -8,13 +7,13 @@ import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
  * The owner's settings of Merchant Mode: the currency a new sale starts in, and the prices from
  * which a sale waits for [SafePayment.SAFE_CONFIRMATIONS] blocks.
  */
-class MerchantSettingsViewModel(private val localStorage: ILocalStorage) :
+class MerchantSettingsViewModel(private val settings: MerchantSettingsStorage) :
     ViewModelUiState<MerchantSettingsUiState>() {
 
-    private val texts = SafePayment.parse(localStorage.merchantSafeThresholds)
+    private val texts = settings.safeThresholds
         .mapValues { it.value.stripTrailingZeros().toPlainString() }
         .toMutableMap()
-    private var currency = MerchantCurrency.of(localStorage.merchantCurrencyCode) ?: MerchantCurrency.KZT
+    private var currency = settings.currency
     private var saved = false
 
     override fun createState() = MerchantSettingsUiState(
@@ -40,8 +39,8 @@ class MerchantSettingsViewModel(private val localStorage: ILocalStorage) :
             parseFiatAmount(text)?.takeIf { it.signum() > 0 }?.let { currency to it }
         }.toMap()
         if (thresholds.size != texts.size) return
-        localStorage.merchantSafeThresholds = SafePayment.format(thresholds)
-        localStorage.merchantCurrencyCode = currency.code
+        settings.safeThresholds = thresholds
+        settings.currency = currency
         saved = true
         emitState()
     }

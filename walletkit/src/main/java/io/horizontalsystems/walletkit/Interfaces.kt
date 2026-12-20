@@ -45,10 +45,9 @@ interface IPinComponent {
     fun disablePin()
     fun disableDuressPin()
     fun isDuressPinSet(): Boolean
-    fun unlock(pin: String): Boolean
 
-    /** [unlock], with the slow check of the cashier's passcode done off the main thread. */
-    suspend fun unlockOffMainThread(pin: String): Boolean
+    /** Opens the app with the owner's passcode, or Merchant Mode with the cashier's, see [isCashierSession]. */
+    suspend fun unlock(pin: String): Boolean
     fun validateCurrentLevel(pin: String): Boolean
     fun onBiometricUnlock()
     fun initDefaultPinLevel()
@@ -64,6 +63,8 @@ interface IPinComponent {
 
     /** A cashier's passcode must not be one that already unlocks the wallet. */
     fun isCashierPinFree(pin: String): Boolean
+
+    /** Turns cashier mode on and locks the app. */
     fun setCashierPin(pin: String)
     fun disableCashierMode()
 

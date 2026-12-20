@@ -62,6 +62,8 @@ data class SendFormUiState(
     val extraInputValue: String?,
     val extraInputError: String?,
     val hideAddress: Boolean,
+    /** The amount, the recipient and the memo are shown as given and cannot be changed. */
+    val isLocked: Boolean,
     /** Percent buttons offered greyed out. */
     val disabledPercents: Set<Int>,
     val step: SendStep,
@@ -103,6 +105,7 @@ class SendFormViewModel(
     // A donation's recipient is fixed by the app and not shown.
     private val hideAddress = purpose is SendV2Page.Purpose.Donation
     private val prefill = (purpose as? SendV2Page.Purpose.Transfer)?.prefill
+    private val isLocked = prefill?.isLocked == true
     private var memoSupport: SendMemoSupport? = null
     private var memoSupportJob: Job? = null
     private var extraInput: SendExtraInput? = null
@@ -259,7 +262,7 @@ class SendFormViewModel(
             memoSupport = chainPlugin?.sendMemoSupport(wallet.token, address?.hex)
             // A memo typed before the recipient turned out to have no memo field must not
             // linger in the state, or it would silently go nowhere.
-            if (memoSupport == null) {
+            if (memoSupport == null && !isLocked) {
                 memo = null
             }
             extraInput = chainPlugin?.sendExtraInput(wallet.token, address?.hex)
@@ -302,6 +305,7 @@ class SendFormViewModel(
         extraInputValue = extraInputValue,
         extraInputError = extraInputError,
         hideAddress = hideAddress,
+        isLocked = isLocked,
         // A private send commits a provider order for the entered amount as is; nothing
         // later takes the fee out of it, so a coin that pays its own fee cannot send its
         // whole balance that way. A token whose fee is paid in the chain's coin can.
@@ -351,6 +355,7 @@ class SendFormViewModel(
     }
 
     fun onEnterAmount(amount: BigDecimal?) {
+        if (isLocked) return
         if (amount == null || this.amount?.compareTo(amount) != 0) {
             amountIsMax = false
         }
@@ -358,21 +363,25 @@ class SendFormViewModel(
     }
 
     fun onEnterFiatAmount(fiatAmount: BigDecimal?) {
+        if (isLocked) return
         amountIsMax = false
         fiatService.setFiatAmount(fiatAmount)
     }
 
     fun onEnterAmountPercentage(percentage: Int) {
+        if (isLocked) return
         val amount = amountOfBalance(percentage) ?: return
         amountIsMax = percentage == 100
         fiatService.setAmount(amount)
     }
 
     fun onSelectRecipient(recipient: SendRecipient) {
+        if (isLocked) return
         sharedInput.recipient(mode).value = recipient
     }
 
     fun onEnterMemo(memo: String) {
+        if (isLocked) return
         this.memo = memo.ifBlank { null }
         publishAttachment()
         emitState()

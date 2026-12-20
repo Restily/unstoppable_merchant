@@ -31,12 +31,13 @@ fun HSMemoInput(
     maxBytes: Int,
     memo: String? = null,
     visibility: MemoVisibility = MemoVisibility.Public,
+    enabled: Boolean = true,
     onValueChange: (String) -> Unit
 ) {
     SendInputCell(
         value = memo,
         hint = stringResource(R.string.Send_DialogMemoHint),
-        enabled = true,
+        enabled = enabled,
         keyboardType = KeyboardType.Text,
         maxLength = maxBytes,
         countBytes = true,

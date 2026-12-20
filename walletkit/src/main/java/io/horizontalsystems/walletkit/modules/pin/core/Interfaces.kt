@@ -5,6 +5,7 @@ import java.util.Date
 interface ILockoutManager {
     fun didFailUnlock()
     fun dropFailedAttempts()
+    fun onCashierUnlock()
 
     val currentState: LockoutState
 }

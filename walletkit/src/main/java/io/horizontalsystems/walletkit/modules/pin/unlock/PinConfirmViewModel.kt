@@ -126,6 +126,10 @@ class PinConfirmViewModel(
     }
 
     private fun confirm(pin: String): Boolean {
+        if (lockoutManager.currentState is LockoutState.Locked) {
+            updateLockoutState()
+            return false
+        }
         val valid = pinComponent.validateCurrentLevel(pin)
         if (valid) {
             lockoutManager.dropFailedAttempts()

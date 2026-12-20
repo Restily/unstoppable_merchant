@@ -130,6 +130,8 @@ class PinUnlockViewModel(
 
     fun unlocked() {
         resetState()
+        // The attempts a cashier's unlock leaves counted show again on the next lock.
+        updateLockoutState()
     }
 
     fun onShakeAnimationFinish() {
@@ -168,13 +170,19 @@ class PinUnlockViewModel(
     }
 
     private suspend fun unlock(pin: String): Boolean {
-        if (pinComponent.unlockOffMainThread(pin)) {
-            lockoutManager.dropFailedAttempts()
-            return true
-        } else {
-            lockoutManager.didFailUnlock()
-            updateLockoutState()
-            return false
+        // The keypad may have been drawn before the last attempts, made on a page that asks for the
+        // owner's passcode: while they cost a wait, not even a right passcode is taken.
+        val mustWait = lockoutManager.currentState is LockoutState.Locked
+        val isUnlocked = !mustWait && pinComponent.unlock(pin)
+        when {
+            mustWait -> updateLockoutState()
+            !isUnlocked -> {
+                lockoutManager.didFailUnlock()
+                updateLockoutState()
+            }
+            pinComponent.isCashierSession -> lockoutManager.onCashierUnlock()
+            else -> lockoutManager.dropFailedAttempts()
         }
+        return isUnlocked
     }
 }

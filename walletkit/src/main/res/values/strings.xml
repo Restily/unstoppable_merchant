@@ -2413,7 +2413,7 @@
     <string name="Merchant_SplitPart">Part %1$s of %2$s</string>
     <string name="Merchant_SplitPaid">Paid %1$s of %2$s</string>
     <string name="Merchant_GraceInfo">The time to pay is up. A payment already sent will still be counted.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Less than the price has arrived, and the time to pay is up. Accept what was paid or return it.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Less than the price has arrived, and the invoice is closed. Accept what was paid or return it.</string>
     <string name="Merchant_InvoiceSyncing">The wallet is syncing. A payment may show up with a delay.</string>
     <string name="Merchant_ViewingKey">Key for the Accountant</string>
     <string name="Merchant_ViewingKeyInfo">Give this key to your accountant. In a Zcash wallet, such as this one, they add it as a watch-only wallet and see every sale and the balance. The key cannot spend.</string>
@@ -2427,14 +2427,12 @@
     <string name="Merchant_PaymentReceived">Payment received</string>
     <string name="Merchant_PaymentReceivedText">%1$s for INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Merchant Mode payments</string>
-    <string name="Merchant_RefundByOwner">This wallet can only watch payments. Refunds are made by the owner from the main wallet.</string>
     <string name="Merchant_OverpaymentReceived">Overpayment received</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) more than the price of INV-%3$s. Return the difference to the customer.</string>
     <string name="CashierPin_Title">Cashier Passcode</string>
     <string name="CashierPin_Description">The cashier unlocks the app with this passcode and can only take payments. Leaving Merchant Mode, refunds and the wallet need your passcode.</string>
     <string name="CashierMode_PinRequired">Set a passcode for the wallet first: cashier mode asks for it whenever money could leave.</string>
     <string name="CashierMode_TurnOn">Cashier Mode</string>
-    <string name="CashierMode_TurnOff">Turn Off Cashier Mode</string>
     <string name="Merchant_ManualRateTooFar">A typed rate may differ from the market rate (%2$s) by %1$d%% at most.</string>
     <string name="Merchant_ManualRateUnchecked">There is no market rate to check this rate against. Make sure it is right: the customer pays at this rate.</string>
     <string name="Merchant_ManualRateMark">Manual rate</string>
@@ -2443,7 +2441,6 @@
     <string name="Merchant_DefaultCurrency">Currency of a new sale</string>
     <string name="Merchant_Protection">Large Sales</string>
     <string name="Merchant_ProtectionInfo">A payment in one block can still be undone. A sale from these prices counts as paid after %1$d blocks, about 4 minutes; a smaller one after one block.</string>
-    <string name="Merchant_ProtectionHint">From, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirming</string>
     <string name="Merchant_ConfirmingInfo">Block %1$d of %2$d. A large sale counts as paid once its payment is %2$d blocks deep.</string>
     <string name="Merchant_ManualRateNoMarket">There is no market rate to check this rate against, so in cashier mode a sale cannot be made at it. Wait for the market rate.</string>
@@ -2452,4 +2449,13 @@
     <string name="Merchant_CustomTipHint">Percent, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Set the wallet\'s passcode. It is the owner\'s passcode: it unlocks the wallet, confirms sending and opens Merchant Settings.</string>
     <string name="Merchant_ModeInfo">Adds a cash register for shielded ZEC to the Zcash page. Requires a passcode and hides the balance and the Markets tab.</string>
+    <string name="CashierMode_Info">For staff: a passcode of their own that only takes payments</string>
+    <string name="Merchant_ViewingKeyShort">Shows every sale and cannot spend</string>
+    <string name="Merchant_UnderpaymentReceived">Not paid in full</string>
+    <string name="Merchant_UnderpaymentReceivedText">%1$s (%2$s) left to pay for INV-%3$s</string>
+    <string name="Merchant_PaidLate">Paid late</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">The sales history in Merchant Mode will be deleted too. It is in no backup: export it first if you need it.</string>
+    <string name="Merchant_RefundWaits">Refunds open once the payment is %2$d blocks deep, about 4 minutes. Now: %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">This is your own shop\'s address. Scan the code in the customer\'s wallet.</string>
+    <string name="Merchant_ModeWatchWallet">Not available in watch wallets. Switch to another wallet to use it.</string>
 </resources>

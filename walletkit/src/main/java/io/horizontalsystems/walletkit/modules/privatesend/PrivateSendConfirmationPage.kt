@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +24,6 @@ import io.horizontalsystems.designkit.components.HSErrorMessage
 import io.horizontalsystems.designkit.components.HSErrorMessageButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
-import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.WatchAccountException
 import io.horizontalsystems.walletkit.entities.CoinValue
 import io.horizontalsystems.walletkit.entities.CurrencyValue
@@ -160,13 +157,12 @@ private fun PrivateSendConfirmationScreen(
                 }
             }
             // While a cashier has the phone, money leaves only after the owner's passcode.
-            val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
-            val sendWithOwnerPin = navigation.authorizedAction(send)
+            val sendAsOwner = navigation.ownerAction(send)
             HSButton(
                 modifier = Modifier.fillMaxWidth(),
                 title = stringResource(if (sendAction.inProgress) R.string.Send_Sending else R.string.Send_Confirmation_Send_Button),
                 enabled = uiState.canSend && !sendAction.inProgress && !uiState.loading,
-                onClick = if (isCashierMode) sendWithOwnerPin else send,
+                onClick = sendAsOwner,
             )
         }
     ) {

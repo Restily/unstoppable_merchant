@@ -48,8 +48,6 @@ class LocalStorageManager(
     private val SEND_INPUT_TYPE = "send_input_type"
     private val BASE_CURRENCY_CODE = "base_currency_code"
     private val merchantModeEnabledKey = "merchant_mode_enabled"
-    private val merchantCurrencyCodeKey = "merchant_currency_code"
-    private val merchantSafeThresholdsKey = "merchant_safe_thresholds"
     private val AUTH_TOKEN = "auth_token"
     private val FAILED_ATTEMPTS = "failed_attempts"
     private val LOCKOUT_TIMESTAMP = "lockout_timestamp"
@@ -204,18 +202,6 @@ class LocalStorageManager(
             preferences.edit(commit = true) { putBoolean(merchantModeEnabledKey, value) }
             // The tab follows Merchant Mode until the user sets it.
             _marketsTabEnabledFlow.update { marketsTabEnabled }
-        }
-
-    override var merchantCurrencyCode: String?
-        get() = preferences.getString(merchantCurrencyCodeKey, null)
-        set(value) {
-            preferences.edit().putString(merchantCurrencyCodeKey, value).apply()
-        }
-
-    override var merchantSafeThresholds: String?
-        get() = preferences.getString(merchantSafeThresholdsKey, null)
-        set(value) {
-            preferences.edit().putString(merchantSafeThresholdsKey, value).apply()
         }
 
     override var authToken: String?

@@ -20,8 +20,8 @@ import io.horizontalsystems.walletkit.modules.merchant.ui.formatZec
 import timber.log.Timber
 
 /**
- * Lets the cashier know that a sale is paid without looking at the screen: a sound and a
- * vibration while the app is open, a system notification while it is in the background.
+ * Lets the cashier know without looking at the screen that a sale is paid, or not in full: a
+ * sound and a vibration while the app is open, a system notification while it is in the background.
  *
  * It works only while the app's process is alive and the wallet syncs: nothing runs once the
  * system has closed the app, and in battery saving the notification can come late.
@@ -30,13 +30,47 @@ class MerchantPaymentAlert(private val context: Context) {
 
     /** @param isAppOpen whether the app is on screen, where a notification would only repeat it. */
     fun announce(invoice: MerchantInvoice, isAppOpen: Boolean) {
+        val missing = (invoice.status as? InvoiceStatus.Underpaid)?.missingZatoshi ?: 0
         val overpaid = (invoice.status as? InvoiceStatus.Paid)?.overpaidZatoshi ?: 0
         if (isAppOpen) {
-            chime()
-            vibrate(if (overpaid > 0) OVERPAID_VIBRATION else VIBRATION)
+            // The chime means paid, so an underpayment does not get it.
+            if (missing == 0L) chime()
+            vibrate(if (missing > 0 || overpaid > 0) ATTENTION_VIBRATION else VIBRATION)
         }
-        // An overpayment asks the cashier to do something, so it is written out even on screen.
-        if (!isAppOpen || overpaid > 0) notify(invoice, overpaid)
+        // These ask the cashier to do something, so they are written out even on screen.
+        if (!isAppOpen || missing > 0 || overpaid > 0) notify(invoice, message(invoice, missing, overpaid))
+    }
+
+    private fun message(invoice: MerchantInvoice, missingZatoshi: Long, overpaidZatoshi: Long): Message {
+        val record = invoice.record
+        return when {
+            missingZatoshi > 0 -> Message(
+                context.getString(R.string.Merchant_UnderpaymentReceived),
+                context.getString(
+                    R.string.Merchant_UnderpaymentReceivedText,
+                    formatFiat(missingZatoshi, record),
+                    formatZec(missingZatoshi),
+                    record.reference,
+                ),
+            )
+            overpaidZatoshi > 0 -> Message(
+                context.getString(R.string.Merchant_OverpaymentReceived),
+                context.getString(
+                    R.string.Merchant_OverpaymentReceivedText,
+                    formatFiat(overpaidZatoshi, record),
+                    formatZec(overpaidZatoshi),
+                    record.reference,
+                ),
+            )
+            else -> Message(
+                context.getString(R.string.Merchant_PaymentReceived),
+                context.getString(
+                    R.string.Merchant_PaymentReceivedText,
+                    formatFiat(record.totalFiat, record.fiatCode),
+                    record.reference,
+                ),
+            )
+        }
     }
 
     private fun chime() {
@@ -57,38 +91,19 @@ class MerchantPaymentAlert(private val context: Context) {
         vibrator?.vibrate(VibrationEffect.createWaveform(pattern, -1))
     }
 
-    private fun notify(invoice: MerchantInvoice, overpaidZatoshi: Long) {
+    private fun notify(invoice: MerchantInvoice, message: Message) {
         if (!canNotify(context)) return
         createChannel()
-        val record = invoice.record
-        val title: String
-        val text: String
-        if (overpaidZatoshi > 0) {
-            title = context.getString(R.string.Merchant_OverpaymentReceived)
-            text = context.getString(
-                R.string.Merchant_OverpaymentReceivedText,
-                formatFiat(InvoiceAmount.zec(overpaidZatoshi) * record.rate, record.fiatCode),
-                formatZec(overpaidZatoshi),
-                record.reference,
-            )
-        } else {
-            title = context.getString(R.string.Merchant_PaymentReceived)
-            text = context.getString(
-                R.string.Merchant_PaymentReceivedText,
-                formatFiat(record.totalFiat, record.fiatCode),
-                record.reference,
-            )
-        }
         // On the lock screen only that a payment came, not how much or for what.
         val public = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.shopbag_24)
-            .setContentTitle(title)
+            .setContentTitle(message.title)
             .build()
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.shopbag_24)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(message.title)
+            .setContentText(message.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message.text))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -97,7 +112,7 @@ class MerchantPaymentAlert(private val context: Context) {
             .setAutoCancel(true)
             .build()
         try {
-            NotificationManagerCompat.from(context).notify(record.id.hashCode(), notification)
+            NotificationManagerCompat.from(context).notify(invoice.record.id.hashCode(), notification)
         } catch (expected: SecurityException) {
             Timber.w(expected, "Payment notification was not shown")
         }
@@ -117,10 +132,12 @@ class MerchantPaymentAlert(private val context: Context) {
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
+    private class Message(val title: String, val text: String)
+
     companion object {
         private const val CHANNEL_ID = "merchant_payments"
         private val VIBRATION = longArrayOf(0, 150, 100, 150)
-        private val OVERPAID_VIBRATION = longArrayOf(0, 150, 100, 150, 100, 400)
+        private val ATTENTION_VIBRATION = longArrayOf(0, 150, 100, 150, 100, 400)
 
         /** Whether the system lets the app post notifications; from Android 13 the user decides. */
         fun canNotify(context: Context): Boolean =

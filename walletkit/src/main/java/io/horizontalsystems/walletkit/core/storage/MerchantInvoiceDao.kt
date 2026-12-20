@@ -9,9 +9,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MerchantInvoiceDao {
 
-    @Insert
-    suspend fun insert(record: MerchantInvoiceRecord)
-
     // The parts of a split sale are saved together or not at all.
     @Insert
     suspend fun insertAll(records: List<MerchantInvoiceRecord>)
@@ -48,11 +45,14 @@ interface MerchantInvoiceDao {
     )
     suspend fun updateTip(id: String, zatoshi: Long, tipPercent: Int, tipZatoshi: Long)
 
-    @Query("UPDATE MerchantInvoiceRecord SET acceptedAt = :acceptedAt WHERE id = :id")
-    suspend fun accept(id: String, acceptedAt: Long)
+    @Query("UPDATE MerchantInvoiceRecord SET acceptedAt = :acceptedAt, acceptedZatoshi = :zatoshi WHERE id = :id")
+    suspend fun accept(id: String, acceptedAt: Long, zatoshi: Long)
 
     @Query("UPDATE MerchantInvoiceRecord SET canceledAt = :canceledAt WHERE id = :id AND canceledAt IS NULL")
     suspend fun cancel(id: String, canceledAt: Long)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM MerchantInvoiceRecord WHERE accountId = :accountId)")
+    fun hasInvoices(accountId: String): Boolean
 
     @Query("DELETE FROM MerchantInvoiceRecord WHERE accountId = :accountId")
     fun deleteByAccount(accountId: String)

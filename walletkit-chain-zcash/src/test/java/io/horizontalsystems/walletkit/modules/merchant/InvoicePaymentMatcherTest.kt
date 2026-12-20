@@ -234,14 +234,15 @@ internal fun payment(
 internal fun refund(txId: String, memo: String, zatoshi: Long = 490_000, isExpired: Boolean = false) =
     ZcashOutgoingPayment(txId, zatoshi, feeZatoshi = 10_000, memos = listOf(memo), isExpired = isExpired)
 
-/** An invoice for [due] that was paid [received], all of it in a block. */
+/** An invoice for [due] that was paid [received], all of it in a block, [confirmations] deep. */
 internal fun paid(
     due: Long,
     received: Long,
+    confirmations: Long = 3,
     change: (MerchantInvoiceRecord) -> MerchantInvoiceRecord = { it },
 ): MerchantInvoice {
     val record = change(
         invoice(zatoshi = due).copy(receivedZatoshi = received, confirmedZatoshi = received, minedHeight = 100)
     )
-    return MerchantInvoice(record, InvoiceStatus.of(record, NOW, chainTip = 100))
+    return MerchantInvoice(record, InvoiceStatus.of(record, NOW, chainTip = 99 + confirmations), confirmations)
 }

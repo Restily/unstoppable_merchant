@@ -292,6 +292,7 @@ dependencies {
     testImplementation(libs.arch.core.testing)
     testImplementation(libs.mockito)
     testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.powermock.api.mockito2)
     testImplementation(libs.powermock.module.junit4)
     testImplementation(libs.spek.dsl.jvm)

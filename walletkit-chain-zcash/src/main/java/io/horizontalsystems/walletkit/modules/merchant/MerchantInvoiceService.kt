@@ -9,12 +9,15 @@ import io.horizontalsystems.walletkit.core.storage.SecretString
 import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRate
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.retryWhen
 import java.math.BigDecimal
 import java.util.UUID
+import kotlinx.coroutines.flow.shareIn
 
 /**
  * An invoice and where it stands now. Its record is never changed in place, only copied, so the
@@ -32,6 +36,8 @@ import java.util.UUID
 data class MerchantInvoice(
     val record: MerchantInvoiceRecord,
     val status: InvoiceStatus,
+    /** Blocks on top of the newest payment, its own included; 0 while none is in a block. */
+    val confirmations: Long = 0,
 )
 
 /**
@@ -43,6 +49,8 @@ data class MerchantInvoice(
  *
  * @param adapters the Zcash wallet's adapter, again each time the wallet is rebuilt.
  * @param now time in seconds.
+ * @param sharingScope where the invoices are worked out once for everyone who looks at them; null
+ * to work them out again for each.
  */
 class MerchantInvoiceService(
     private val accountId: String,
@@ -50,6 +58,7 @@ class MerchantInvoiceService(
     private val adapters: Flow<IZcashInvoiceAdapter?>,
     private val now: () -> Long = { System.currentTimeMillis() / 1000 },
     private val safeThresholds: () -> Map<MerchantCurrency, BigDecimal> = { SafePayment.DEFAULT_THRESHOLDS },
+    sharingScope: CoroutineScope? = null,
 ) {
     /** Whether a new address can be made, which takes a synced wallet. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,14 +73,32 @@ class MerchantInvoiceService(
         if (adapter == null) flowOf(WalletState(payments = null, isSynced = false, chainTip = null)) else states(adapter)
     }
 
-    /** Newest first. */
-    val invoices: Flow<List<MerchantInvoice>> =
+    private val snapshots: Flow<Snapshot> =
         combine(tracked(), everySecond(now)) { tracked, time ->
-            tracked.records.map {
+            val invoices = tracked.records.map {
                 val status = InvoiceStatus.of(it, time, tracked.chainTip, tracked.isSynced)
-                MerchantInvoice(it, status)
+                MerchantInvoice(it, status, InvoiceStatus.confirmations(it, tracked.chainTip))
             }
-        }.distinctUntilChanged()
+            Snapshot(invoices, isChainTipKnown = tracked.chainTip != null)
+        }.distinctUntilChanged().let { flow ->
+            // Nothing is replayed once the last screen is gone: statuses go by the clock.
+            val whileLookedAt = SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0)
+            if (sharingScope == null) flow else flow.shareIn(sharingScope, whileLookedAt, replay = 1)
+        }
+
+    /** Newest first. */
+    val invoices: Flow<List<MerchantInvoice>> = snapshots.map { it.invoices }.distinctUntilChanged()
+
+    /**
+     * [invoices], but only while the height of the chain is known. Until it is, right after a start,
+     * a large sale paid long ago reads as one block deep and would seem to become paid just now.
+     */
+    val invoicesAtKnownHeight: Flow<List<MerchantInvoice>> =
+        snapshots.filter { it.isChainTipKnown }.map { it.invoices }.distinctUntilChanged()
+
+    /** The addresses of all invoices, which this wallet made. */
+    val invoiceAddresses: Flow<Set<String>> =
+        dao.observe(accountId).map { records -> records.mapNotNull { it.address?.value }.toSet() }
 
     fun invoice(id: String): Flow<MerchantInvoice?> =
         invoices.map { list -> list.firstOrNull { it.record.id == id } }.distinctUntilChanged()
@@ -122,7 +149,7 @@ class MerchantInvoiceService(
         val adapter = checkNotNull(adapters.first()) { "The Zcash wallet is not available" }
         val addresses = List(parts) { adapter.newInvoiceAddress() }
         // Two invoices on one address could not be told apart, so a repeated one is refused.
-        val known = dao.observe(accountId).first().mapNotNull { it.address?.value }.toSet()
+        val known = invoiceAddresses.first()
         check(addresses.distinct().size == parts && addresses.none { it in known }) { "The wallet repeated an address" }
 
         val createdAt = now()
@@ -168,8 +195,13 @@ class MerchantInvoiceService(
         dao.updateTip(invoiceId, record.priceZatoshi + tip, percent, tip)
     }
 
-    /** Settles for what was paid although it is less than the price. */
-    suspend fun accept(invoiceId: String) = dao.accept(invoiceId, now())
+    /**
+     * Settles for what was paid although it is less than the price.
+     *
+     * @param zatoshi what the merchant saw when they agreed. Should it shrink later, as when a
+     * payment never makes it into a block, the sale is underpaid again.
+     */
+    suspend fun accept(invoiceId: String, zatoshi: Long) = dao.accept(invoiceId, now(), zatoshi)
 
     // The stored invoices with what the wallet knows about their payments, saved as it changes.
     private fun tracked(): Flow<Tracked> = combine(dao.observe(accountId), wallet) { records, wallet ->
@@ -225,6 +257,8 @@ class MerchantInvoiceService(
         val isSynced: Boolean,
         val chainTip: Long?,
     )
+
+    private data class Snapshot(val invoices: List<MerchantInvoice>, val isChainTipKnown: Boolean)
 
     private class Tracked(
         val records: List<MerchantInvoiceRecord>,

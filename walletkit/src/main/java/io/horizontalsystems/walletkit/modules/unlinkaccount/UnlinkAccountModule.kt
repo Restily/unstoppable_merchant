@@ -9,7 +9,11 @@ object UnlinkAccountModule {
     class Factory(private val account: Account) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return UnlinkAccountViewModel(account, App.accountManager) as T
+            return UnlinkAccountViewModel(
+                account,
+                App.accountManager,
+                hasSales = App.appDatabase.merchantInvoiceDao().hasInvoices(account.id),
+            ) as T
         }
     }
 }

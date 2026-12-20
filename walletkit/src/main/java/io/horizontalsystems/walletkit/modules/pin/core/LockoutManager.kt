@@ -45,4 +45,13 @@ class LockoutManager(
         localStorage.failedAttempts = null
     }
 
+    // The failed attempts may have been guesses at the owner's passcode, so the cashier's one does
+    // not clear them, or the cashier could go on guessing forever. Only the waits that grow with
+    // more typos are taken back: the next wrong passcode costs the shortest one.
+    override fun onCashierUnlock() {
+        if (currentState is LockoutState.Locked) return
+        val attempts = localStorage.failedAttempts ?: return
+        localStorage.failedAttempts = minOf(attempts, lockoutThreshold - 1)
+    }
+
 }

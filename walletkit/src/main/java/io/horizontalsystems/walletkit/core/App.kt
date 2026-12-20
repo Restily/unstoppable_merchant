@@ -93,6 +93,7 @@ import io.horizontalsystems.walletkit.modules.multiswap.providers.USwapAssetCata
 import io.horizontalsystems.walletkit.modules.privatesend.PrivateSendManager
 import io.horizontalsystems.walletkit.modules.opencryptopay.OcpProofSubmissionWorker
 import io.horizontalsystems.walletkit.modules.pin.PinComponent
+import io.horizontalsystems.walletkit.modules.pin.core.CashierPinStorage
 import io.horizontalsystems.walletkit.modules.pin.core.LockGate
 import io.horizontalsystems.walletkit.modules.pin.core.PinDbStorage
 import io.horizontalsystems.walletkit.modules.roi.RoiManager
@@ -400,6 +401,7 @@ abstract class App : CoreApp(), WorkConfiguration.Provider, ImageLoaderFactory {
             pinSettingsStorage = pinSettingsStorage,
             userManager = userManager,
             pinDbStorage = PinDbStorage(appDatabase.pinDao()),
+            cashierPins = CashierPinStorage(appDatabase.cashierPinDao()),
             backgroundManager = backgroundManager,
             localStorage = localStorage
         )

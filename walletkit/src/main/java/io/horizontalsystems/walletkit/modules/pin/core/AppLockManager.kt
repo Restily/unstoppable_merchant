@@ -2,7 +2,6 @@ package io.horizontalsystems.walletkit.modules.pin.core
 
 import android.content.Context
 import androidx.core.content.edit
-import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.modules.settings.security.autolock.AutoLockInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class AppLockManager(
     context: Context,
     private val pinManager: PinManager,
-    private val localStorage: ILocalStorage
+    private val autoLockInterval: () -> AutoLockInterval,
 ) {
     companion object {
         private const val PREFS_NAME = "app_lock_prefs"
@@ -53,7 +52,7 @@ class AppLockManager(
         }
 
         val timeInBackground = System.currentTimeMillis() - lastBackgroundTime
-        val autoLockInterval = localStorage.autoLockInterval
+        val autoLockInterval = autoLockInterval()
 
         // Handle keep unlocked flag
         if (keepUnlocked) {

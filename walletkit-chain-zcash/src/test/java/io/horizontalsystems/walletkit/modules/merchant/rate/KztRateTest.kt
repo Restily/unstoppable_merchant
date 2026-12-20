@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.Duration
@@ -60,6 +61,22 @@ class KztRateTest {
         clock.now += Duration.ofHours(1)
         source.rate()
         assertEquals(2, requests)
+    }
+
+    @Test
+    fun `the last rate serves while the bank does not answer, until it is stale`() = runBlocking {
+        val clock = TestClock(Instant.parse("2026-12-19T08:00:00Z"))
+        var isBankUp = true
+        val source = KztRateSource(fetch = { if (isBankUp) feed() else throw IOException("down") }, clock = clock)
+        val rate = source.rate()
+
+        isBankUp = false
+        clock.now += Duration.ofHours(2)
+        assertEquals(rate, source.rate())
+
+        clock.now += Duration.ofDays(6)
+        assertThrows(IOException::class.java) { runBlocking { source.rate() } }
+        Unit
     }
 
     @Test

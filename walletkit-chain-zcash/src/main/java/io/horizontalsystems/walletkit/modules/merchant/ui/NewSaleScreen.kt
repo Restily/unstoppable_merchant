@@ -1,8 +1,8 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
 import android.Manifest
-import androidx.activity.compose.BackHandler
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -26,10 +26,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -137,6 +139,7 @@ private fun SaleInputs(
     onSelectCurrency: (MerchantCurrency) -> Unit,
     onEnterNote: (String) -> Unit,
 ) {
+    val focusRequester = rememberFocusOnOpen(isReady = uiState.isWalletReady)
     Column {
         HSInput(
             value = uiState.amountText,
@@ -146,7 +149,9 @@ private fun SaleInputs(
             textStyle = ComposeAppTheme.typography.title2R,
             hintStyle = ComposeAppTheme.typography.title2R,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textFieldModifier = Modifier.testTag(TestTags.MERCHANT_AMOUNT),
+            textFieldModifier = Modifier
+                .focusRequester(focusRequester)
+                .testTag(TestTags.MERCHANT_AMOUNT),
             trailing = { CurrencySelector(uiState.currency, onSelectCurrency) },
         )
         VSpacer(12.dp)
@@ -155,6 +160,7 @@ private fun SaleInputs(
             onValueChange = onEnterNote,
             hint = stringResource(R.string.Merchant_NoteHint),
             singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             textFieldModifier = Modifier.testTag(TestTags.MERCHANT_NOTE),
         )
     }

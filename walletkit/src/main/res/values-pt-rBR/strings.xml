@@ -2064,7 +2064,7 @@
     <string name="Merchant_SplitPart">Parte %1$s de %2$s</string>
     <string name="Merchant_SplitPaid">Pagas: %1$s de %2$s</string>
     <string name="Merchant_GraceInfo">O tempo para pagar acabou. Um pagamento já enviado ainda será contado.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Chegou menos que o preço e o tempo para pagar acabou. Aceite o valor pago ou devolva-o.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Chegou menos que o preço e a fatura está fechada. Aceite o valor pago ou devolva-o.</string>
     <string name="Merchant_InvoiceSyncing">A carteira está sincronizando. Um pagamento pode aparecer com atraso.</string>
     <string name="Merchant_ViewingKey">Chave para o contador</string>
     <string name="Merchant_ViewingKeyInfo">Entregue esta chave ao seu contador. Em uma carteira Zcash, como esta, ele a adiciona como carteira somente leitura e vê todas as vendas e o saldo. A chave não pode gastar.</string>
@@ -2078,14 +2078,12 @@
     <string name="Merchant_PaymentReceived">Pagamento recebido</string>
     <string name="Merchant_PaymentReceivedText">%1$s por INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Pagamentos do modo lojista</string>
-    <string name="Merchant_RefundByOwner">Esta carteira só pode ver os pagamentos. As devoluções são feitas pelo proprietário na carteira principal.</string>
     <string name="Merchant_OverpaymentReceived">Pagamento a mais recebido</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) a mais que o preço de INV-%3$s. Devolva a diferença ao cliente.</string>
     <string name="CashierPin_Title">Código do caixa</string>
     <string name="CashierPin_Description">O caixa desbloqueia o app com este código e só pode receber pagamentos. Sair do modo lojista, devoluções e a carteira exigem o seu código.</string>
     <string name="CashierMode_PinRequired">Defina primeiro um código para a carteira: o modo caixa o pede sempre que o dinheiro puder sair.</string>
     <string name="CashierMode_TurnOn">Modo caixa</string>
-    <string name="CashierMode_TurnOff">Desativar modo caixa</string>
     <string name="Merchant_ManualRateTooFar">Uma cotação digitada pode diferir da cotação de mercado (%2$s) em no máximo %1$d%%.</string>
     <string name="Merchant_ManualRateUnchecked">Não há cotação de mercado para conferir esta. Confira se está certa: o cliente paga por ela.</string>
     <string name="Merchant_ManualRateMark">Cotação manual</string>
@@ -2094,7 +2092,6 @@
     <string name="Merchant_DefaultCurrency">Moeda de uma nova venda</string>
     <string name="Merchant_Protection">Vendas grandes</string>
     <string name="Merchant_ProtectionInfo">Um pagamento em um só bloco ainda pode ser desfeito. Uma venda a partir destes valores conta como paga após %1$d blocos, cerca de 4 minutos; uma menor, após um bloco.</string>
-    <string name="Merchant_ProtectionHint">A partir de, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirmando</string>
     <string name="Merchant_ConfirmingInfo">Bloco %1$d de %2$d. Uma venda grande conta como paga quando o pagamento tem %2$d blocos.</string>
     <string name="Merchant_ManualRateNoMarket">Não há cotação de mercado para conferir esta, então no modo caixa não é possível vender por ela. Aguarde a cotação de mercado.</string>
@@ -2103,4 +2100,13 @@
     <string name="Merchant_CustomTipHint">Porcentagem, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Defina o código da carteira. É o código do dono: ele desbloqueia a carteira, confirma envios e abre os ajustes do lojista.</string>
     <string name="Merchant_ModeInfo">Adiciona um caixa para receber ZEC blindado à página da Zcash. Exige um código e oculta o saldo e a aba Mercados.</string>
+    <string name="CashierMode_Info">Para a equipe: um código próprio que só recebe pagamentos</string>
+    <string name="Merchant_ViewingKeyShort">Mostra todas as vendas e não pode gastar</string>
+    <string name="Merchant_UnderpaymentReceived">Pagamento incompleto recebido</string>
+    <string name="Merchant_UnderpaymentReceivedText">Faltam %1$s (%2$s) a pagar de INV-%3$s</string>
+    <string name="Merchant_PaidLate">Pago com atraso</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">O histórico de vendas do modo comerciante também será excluído. Ele não está em nenhum backup: exporte-o antes, se precisar.</string>
+    <string name="Merchant_RefundWaits">O reembolso é liberado quando o pagamento tem %2$d blocos de profundidade, cerca de 4 minutos. Agora: %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">Este é o endereço da sua própria loja. Escaneie o código na carteira do cliente.</string>
+    <string name="Merchant_ModeWatchWallet">Indisponível em carteiras de observação. Mude para outra carteira para usá-lo.</string>
 </resources>

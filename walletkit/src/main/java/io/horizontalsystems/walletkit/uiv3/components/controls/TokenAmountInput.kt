@@ -75,6 +75,7 @@ fun TokenAmountInput(
     // While the fiat amount cannot be entered, says so in its place instead of showing the
     // last known amount
     showFiatUnavailable: Boolean = false,
+    amountInputEnabled: Boolean = true,
 ) {
     // The fiat field leaves the block when its rate is lost. If the user was typing in it,
     // typing goes on in the token amount, which keeps the last calculated value.
@@ -109,6 +110,7 @@ fun TokenAmountInput(
                     focusRequester = focusRequester,
                     error = amountExceedsBalance,
                     modifier = amountInputModifier,
+                    enabled = amountInputEnabled,
                     contentPadding = PaddingValues(top = AmountTopPadding, end = AmountEndPadding),
                 )
                 val fiatPadding = PaddingValues(end = AmountEndPadding, bottom = AmountBottomPadding)

@@ -67,6 +67,7 @@ import io.horizontalsystems.walletkit.core.storage.migrations.Migration89To90
 import io.horizontalsystems.walletkit.core.storage.migrations.Migration90To91
 import io.horizontalsystems.walletkit.core.storage.migrations.Migration91To92
 import io.horizontalsystems.walletkit.core.storage.migrations.Migration92To93
+import io.horizontalsystems.walletkit.core.storage.migrations.Migration93To94
 import io.horizontalsystems.walletkit.entities.ActiveAccount
 import io.horizontalsystems.walletkit.entities.BlockchainSettingRecord
 import io.horizontalsystems.walletkit.entities.EnabledWallet
@@ -92,12 +93,14 @@ import io.horizontalsystems.walletkit.entities.ZanoNodeRecord
 import io.horizontalsystems.walletkit.entities.ZcashEndpointRecord
 import io.horizontalsystems.walletkit.modules.chart.ChartIndicatorSetting
 import io.horizontalsystems.walletkit.modules.chart.ChartIndicatorSettingsDao
+import io.horizontalsystems.walletkit.modules.pin.core.CashierPin
+import io.horizontalsystems.walletkit.modules.pin.core.CashierPinDao
 import io.horizontalsystems.walletkit.modules.pin.core.Pin
 import io.horizontalsystems.walletkit.modules.pin.core.PinDao
 import io.horizontalsystems.walletkit.modules.walletconnect.storage.WCSessionDao
 import io.horizontalsystems.walletkit.modules.walletconnect.storage.WalletConnectV2Session
 
-@Database(version = 93, exportSchema = false, entities = [
+@Database(version = 94, exportSchema = false, entities = [
     EnabledWallet::class,
     EnabledWalletCache::class,
     AccountRecord::class,
@@ -114,6 +117,7 @@ import io.horizontalsystems.walletkit.modules.walletconnect.storage.WalletConnec
     TokenAutoEnabledBlockchain::class,
     ChartIndicatorSetting::class,
     Pin::class,
+    CashierPin::class,
     StatRecord::class,
     ScannedTransaction::class,
     SpamScanState::class,
@@ -146,6 +150,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncerStateDao(): SyncerStateDao
     abstract fun tokenAutoEnabledBlockchainDao(): TokenAutoEnabledBlockchainDao
     abstract fun pinDao(): PinDao
+    abstract fun cashierPinDao(): CashierPinDao
     abstract fun statsDao(): StatsDao
     abstract fun scannedTransactionDao(): ScannedTransactionDao
     abstract fun recentAddressDao(): RecentAddressDao
@@ -236,6 +241,7 @@ abstract class AppDatabase : RoomDatabase() {
                     Migration90To91,
                     Migration91To92,
                     Migration92To93,
+                    Migration93To94,
                 )
                 .build()
         }

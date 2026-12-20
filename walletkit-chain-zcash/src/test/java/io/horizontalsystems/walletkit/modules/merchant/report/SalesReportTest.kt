@@ -71,7 +71,7 @@ class SalesReportTest {
 
     @Test
     fun `an accepted underpayment counts for what was paid`() {
-        val summary = SalesSummary.of(listOf(paid(1_000_000, 900_000) { it.copy(acceptedAt = it.createdAt) }))
+        val summary = SalesSummary.of(listOf(paid(1_000_000, 900_000) { it.copy(acceptedAt = it.createdAt, acceptedZatoshi = 900_000) }))
 
         assertEquals(BigDecimal("2700.00"), summary.fiat["KZT"])
         assertEquals(900_000, summary.zatoshi)

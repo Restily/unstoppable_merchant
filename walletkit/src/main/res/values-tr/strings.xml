@@ -2060,7 +2060,7 @@
     <string name="Merchant_SplitPart">Pay %1$s / %2$s</string>
     <string name="Merchant_SplitPaid">Ödenen: %1$s / %2$s</string>
     <string name="Merchant_GraceInfo">Ödeme süresi doldu. Önceden gönderilmiş bir ödeme yine de sayılır.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Fiyattan az tutar geldi ve ödeme süresi doldu. Ödeneni kabul edin veya iade edin.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Fiyattan az tutar geldi ve fatura kapandı. Ödeneni kabul edin veya iade edin.</string>
     <string name="Merchant_InvoiceSyncing">Cüzdan senkronize ediliyor. Ödeme gecikmeli görünebilir.</string>
     <string name="Merchant_ViewingKey">Muhasebeci için anahtar</string>
     <string name="Merchant_ViewingKeyInfo">Bu anahtarı muhasebecinize verin. Bunun gibi bir Zcash cüzdanına yalnızca izleme cüzdanı olarak ekler ve tüm satışları ve bakiyeyi görür. Anahtarla harcama yapılamaz.</string>
@@ -2074,14 +2074,12 @@
     <string name="Merchant_PaymentReceived">Ödeme alındı</string>
     <string name="Merchant_PaymentReceivedText">INV-%2$s için %1$s</string>
     <string name="Merchant_PaymentsChannel">Satıcı modu ödemeleri</string>
-    <string name="Merchant_RefundByOwner">Bu cüzdan ödemeleri yalnızca izleyebilir. İadeleri sahibi ana cüzdandan yapar.</string>
     <string name="Merchant_OverpaymentReceived">Fazla ödeme alındı</string>
     <string name="Merchant_OverpaymentReceivedText">INV-%3$s fiyatından %1$s (%2$s) fazla. Farkı müşteriye iade edin.</string>
     <string name="CashierPin_Title">Kasiyer şifresi</string>
     <string name="CashierPin_Description">Kasiyer uygulamayı bu şifreyle açar ve yalnızca ödeme alabilir. Satıcı modundan çıkmak, iadeler ve cüzdan sizin şifrenizi ister.</string>
     <string name="CashierMode_PinRequired">Önce cüzdan için bir şifre belirleyin: kasiyer modu, para çıkabileceği her durumda bunu sorar.</string>
     <string name="CashierMode_TurnOn">Kasiyer modu</string>
-    <string name="CashierMode_TurnOff">Kasiyer modunu kapat</string>
     <string name="Merchant_ManualRateTooFar">Elle girilen kur piyasa kurundan (%2$s) en fazla %%%1$d farklı olabilir.</string>
     <string name="Merchant_ManualRateUnchecked">Bu kuru karşılaştıracak piyasa kuru yok. Doğru olduğundan emin olun: müşteri bu kurdan öder.</string>
     <string name="Merchant_ManualRateMark">Elle girilen kur</string>
@@ -2090,7 +2088,6 @@
     <string name="Merchant_DefaultCurrency">Yeni satışın para birimi</string>
     <string name="Merchant_Protection">Büyük satışlar</string>
     <string name="Merchant_ProtectionInfo">Tek bloktaki bir ödeme hâlâ geri alınabilir. Bu tutarlardan itibaren bir satış %1$d bloktan sonra ödenmiş sayılır, yaklaşık 4 dakika; daha küçüğü bir bloktan sonra.</string>
-    <string name="Merchant_ProtectionHint">Şu tutardan, %1$s</string>
     <string name="Merchant_Status_Confirming">Onaylanıyor</string>
     <string name="Merchant_ConfirmingInfo">Blok %1$d / %2$d. Büyük bir satış, ödemesi %2$d blok derinliğe ulaşınca ödenmiş sayılır.</string>
     <string name="Merchant_ManualRateNoMarket">Bu kuru karşılaştıracak piyasa kuru yok, bu yüzden kasiyer modunda bu kurdan satış yapılamaz. Piyasa kurunu bekleyin.</string>
@@ -2099,4 +2096,13 @@
     <string name="Merchant_CustomTipHint">Yüzde, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Cüzdan şifresini belirleyin. Bu sahibin şifresidir: cüzdanı açar, gönderimleri onaylar ve satıcı ayarlarını açar.</string>
     <string name="Merchant_ModeInfo">Zcash sayfasına korumalı ZEC için bir kasa ekler. Şifre gerektirir, bakiyeyi ve Piyasalar sekmesini gizler.</string>
+    <string name="CashierMode_Info">Çalışanlar için: yalnızca ödeme alan ayrı bir şifre</string>
+    <string name="Merchant_ViewingKeyShort">Tüm satışları gösterir, harcama yapamaz</string>
+    <string name="Merchant_UnderpaymentReceived">Eksik ödeme alındı</string>
+    <string name="Merchant_UnderpaymentReceivedText">INV-%3$s için kalan ödeme: %1$s (%2$s)</string>
+    <string name="Merchant_PaidLate">Geç ödendi</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">Satıcı modundaki satış geçmişi de silinecek. Hiçbir yedekte yer almaz: gerekiyorsa önce dışa aktarın.</string>
+    <string name="Merchant_RefundWaits">Ödeme %2$d blok derinliğe ulaşınca, yaklaşık 4 dakikada, iade açılır. Şu an: %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">Bu, kendi mağazanızın adresi. Müşterinin cüzdanındaki kodu tarayın.</string>
+    <string name="Merchant_ModeWatchWallet">İzleme cüzdanlarında kullanılamaz. Kullanmak için başka bir cüzdana geçin.</string>
 </resources>

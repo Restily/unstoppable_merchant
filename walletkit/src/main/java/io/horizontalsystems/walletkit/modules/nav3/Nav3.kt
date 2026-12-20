@@ -181,9 +181,10 @@ private fun HandleNavigateToMain(
 ) {
     val navigateToMain by viewModel.navigateToMainLiveData.observeAsState()
     LaunchedEffect(navigateToMain) {
-        // The cashier stays in Merchant Mode.
-        if (navigateToMain != null && !App.pinComponent.isCashierModeOnFlow.value) {
-            navigation.removeLastUntil(EntryPage::class, false)
+        if (navigateToMain != null) {
+            // Another passcode may have opened other wallets, so the pages of the last ones are
+            // closed. A cashier is taken to their own page instead, see cashierHomePending.
+            if (!App.pinComponent.isCashierSession) navigation.removeLastUntil(EntryPage::class, false)
             viewModel.onNavigatedToMain()
         }
     }

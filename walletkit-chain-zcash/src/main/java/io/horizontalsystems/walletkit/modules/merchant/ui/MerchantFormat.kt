@@ -6,20 +6,37 @@ import androidx.compose.ui.res.stringResource
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.helpers.DateHelper
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceAmount
+import io.horizontalsystems.walletkit.modules.merchant.InvoiceRefund
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceStatus
+import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
+import io.horizontalsystems.walletkit.modules.merchant.isPaidLate
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
+import io.horizontalsystems.walletkit.uiv3.components.cell.HSString
+import io.horizontalsystems.walletkit.uiv3.components.cell.hs
 import java.math.BigDecimal
 import java.util.Date
 import java.util.Locale
 
-/** The exact amount: a payer who types it in has to send this and not a rounded one. */
-internal fun formatZec(zatoshi: Long): String =
-    "${InvoiceAmount.zec(zatoshi).stripTrailingZeros().toPlainString()} ZEC"
+internal fun formatZec(zatoshi: Long): String = InvoiceAmount.format(zatoshi)
 
 internal fun formatFiat(amount: BigDecimal, currencyCode: String): String =
     App.numberFormatter.formatFiatFull(amount, MerchantCurrency.of(currencyCode)?.symbol ?: "$currencyCode ")
+
+/** What [zatoshi] are worth at the rate the sale was made at. */
+internal fun formatFiat(zatoshi: Long, record: MerchantInvoiceRecord): String =
+    formatFiat(InvoiceAmount.zec(zatoshi) * record.rate, record.fiatCode)
+
+internal fun formatFiatAndZec(zatoshi: Long, record: MerchantInvoiceRecord): String =
+    "${formatFiat(zatoshi, record)} (${formatZec(zatoshi)})"
+
+/** Past the first ones the exact number says nothing more, and it would grow for ever. */
+internal fun formatConfirmations(count: Long): String =
+    if (count > MAX_SHOWN_CONFIRMATIONS) "$MAX_SHOWN_CONFIRMATIONS+" else count.toString()
+
+private const val MAX_SHOWN_CONFIRMATIONS = 10
 
 internal fun formatCountdown(seconds: Long): String =
     String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
@@ -51,6 +68,19 @@ internal fun InvoiceStatus.color(): Color = when (this) {
     InvoiceStatus.Refunded,
     InvoiceStatus.Expired,
     InvoiceStatus.Canceled -> ComposeAppTheme.colors.grey
+}
+
+/** The status in a list, where a sale that still owes the customer money stands out from a paid one. */
+@Composable
+internal fun MerchantInvoice.listStatus(): HSString {
+    val paid = status as? InvoiceStatus.Paid ?: return status.title().hs(color = status.color())
+    return when {
+        InvoiceRefund.owed(this, InvoiceRefund.Scope.Overpayment) != null ->
+            stringResource(R.string.Merchant_Overpaid, formatFiat(paid.overpaidZatoshi, record))
+                .hs(color = ComposeAppTheme.colors.jacob)
+        record.isPaidLate -> stringResource(R.string.Merchant_PaidLate).hs(color = status.color())
+        else -> status.title().hs(color = status.color())
+    }
 }
 
 /** [title], marked on testnet so that nobody takes its coins for money. */

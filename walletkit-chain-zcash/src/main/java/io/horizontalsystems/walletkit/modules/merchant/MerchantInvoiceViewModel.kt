@@ -12,7 +12,6 @@ import kotlinx.coroutines.sync.withLock
 class MerchantInvoiceViewModel(
     private val service: MerchantInvoiceService,
     private val invoiceId: String,
-    private val canSend: Boolean,
 ) : ViewModelUiState<MerchantInvoiceUiState>() {
 
     private val tipMutex = Mutex()
@@ -40,8 +39,7 @@ class MerchantInvoiceViewModel(
         paymentRequest = invoice?.let(::paymentRequest),
         isWalletSynced = isWalletSynced,
         canTip = (invoice?.status as? InvoiceStatus.Waiting)?.let { it.secondsLeft > 0 } == true,
-        refunds = refunds().takeIf { canSend }.orEmpty(),
-        isRefundForOwner = !canSend && refunds().isNotEmpty(),
+        refunds = refunds(),
     )
 
     fun onCancel() {
@@ -54,12 +52,13 @@ class MerchantInvoiceViewModel(
     }
 
     fun onAccept() {
-        viewModelScope.launch { service.accept(invoiceId) }
+        val record = invoice?.record ?: return
+        viewModelScope.launch { service.accept(invoiceId, record.receivedZatoshi - record.refundedZatoshi) }
     }
 
     private fun refunds(): Set<InvoiceRefund.Scope> {
         val invoice = invoice ?: return emptySet()
-        return InvoiceRefund.Scope.entries.filter { InvoiceRefund.due(invoice, it) != null }.toSet()
+        return InvoiceRefund.Scope.entries.filter { InvoiceRefund.owed(invoice, it) != null }.toSet()
     }
 
     // Asks for what is still missing, so the same screen serves to complete an underpayment.
@@ -86,11 +85,6 @@ data class MerchantInvoiceUiState(
     val isWalletSynced: Boolean,
     /** Whether the customer can still add a tip: until they pay, and while the price holds. */
     val canTip: Boolean,
-    /** What can be returned now. Nothing in a wallet that is only watched. */
+    /** What can be returned, if not yet, then once [InvoiceRefund.isSettled]. */
     val refunds: Set<InvoiceRefund.Scope>,
-    /**
-     * Something could be returned, but this wallet is only watched: it has no key to send with,
-     * so the owner returns it from the wallet that has.
-     */
-    val isRefundForOwner: Boolean,
 )

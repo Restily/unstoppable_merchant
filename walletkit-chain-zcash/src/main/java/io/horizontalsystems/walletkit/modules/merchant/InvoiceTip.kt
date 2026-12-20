@@ -16,13 +16,11 @@ object InvoiceTip {
     /** The percent typed by the customer, or null when it is not one a tip can be. */
     fun parsePercent(text: String): Int? = text.toIntOrNull()?.takeIf { it in 0..MAX_PERCENT }
 
-    // Like the price, a tip keeps six decimals of ZEC and is rounded up.
-    private const val ZATOSHI_STEP = 100L
-
+    /** Like the price, a tip keeps six decimals of ZEC and is rounded up. */
     fun zatoshi(priceZatoshi: Long, percent: Int): Long {
-        val exact = priceZatoshi * percent
-        val steps = (exact + PERCENT * ZATOSHI_STEP - 1) / (PERCENT * ZATOSHI_STEP)
-        return steps * ZATOSHI_STEP
+        val step = InvoiceAmount.ZATOSHI_STEP
+        val steps = (priceZatoshi * percent + PERCENT * step - 1) / (PERCENT * step)
+        return steps * step
     }
 
     fun fiat(price: BigDecimal, percent: Int): BigDecimal =

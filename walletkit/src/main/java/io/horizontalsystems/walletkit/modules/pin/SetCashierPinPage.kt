@@ -5,7 +5,6 @@ import androidx.compose.ui.res.stringResource
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
-import io.horizontalsystems.walletkit.modules.nav3.LocalResultEventBus
 import io.horizontalsystems.walletkit.modules.pin.ui.PinSet
 import kotlinx.serialization.Serializable
 
@@ -15,18 +14,12 @@ data object SetCashierPinPage : HSPage(screenshotEnabled = false, requireAuthori
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
-        val resultEventBus = LocalResultEventBus.current
         PinSet(
             title = stringResource(R.string.CashierPin_Title),
             description = stringResource(R.string.CashierPin_Description),
-            dismissWithSuccess = {
-                resultEventBus.sendResult(Result(true))
-                navigation.removeLastOrNull()
-            },
+            dismissWithSuccess = { navigation.removeLastOrNull() },
             onBackPress = { navigation.removeLastOrNull() },
             forCashier = true,
         )
     }
-
-    data class Result(val success: Boolean)
 }

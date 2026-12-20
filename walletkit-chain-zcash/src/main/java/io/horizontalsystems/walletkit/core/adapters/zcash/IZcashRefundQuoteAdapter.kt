@@ -9,6 +9,12 @@ import java.math.BigDecimal
 interface IZcashRefundQuoteAdapter {
     val availableBalance: BigDecimal
 
+    /**
+     * Whether [address] pays this wallet: its standing address, or one of [handedOut], the addresses
+     * it made for others, whichever receivers they are written with.
+     */
+    suspend fun isOwnAddress(address: String, handedOut: Set<String>): Boolean
+
     suspend fun validate(address: String): ZcashAdapter.ZCashAddressType
     suspend fun fee(amount: BigDecimal, address: String, memo: String): BigDecimal
 }

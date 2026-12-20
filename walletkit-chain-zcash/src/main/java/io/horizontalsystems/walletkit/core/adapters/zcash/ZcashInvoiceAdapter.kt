@@ -7,6 +7,8 @@ import io.horizontalsystems.walletkit.core.AdapterState
 import io.horizontalsystems.walletkit.core.IBalanceAdapter
 import io.horizontalsystems.walletkit.core.ITransactionsAdapter
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 
 internal class ZcashInvoiceAdapter(
     private val synchronizer: Synchronizer,
@@ -22,10 +24,10 @@ internal class ZcashInvoiceAdapter(
         get() = balanceAdapter.balanceStateUpdatedFlow
 
     override val chainTip: Long?
-        get() = synchronizer.latestHeight?.value
+        get() = provenHeight(synchronizer.latestHeight?.value, synchronizer.fullyScannedHeight.value?.value)
 
     override val lastBlockUpdatedFlow: Flow<Unit>
-        get() = transactionsAdapter.lastBlockUpdatedFlow
+        get() = merge(transactionsAdapter.lastBlockUpdatedFlow, synchronizer.fullyScannedHeight.map { })
 
     override val paymentsFlow: Flow<ZcashPayments>
         get() = ZcashPaymentsReader(synchronizer).flow
@@ -36,3 +38,10 @@ internal class ZcashInvoiceAdapter(
         return ZcashNu8.orchardOnly(synchronizer.getCustomUnifiedAddress(account, UnifiedAddressRequest.Orchard))
     }
 }
+
+/**
+ * The height confirmations are counted from. The chain's height is only what the server says, so a
+ * block counts once the wallet itself has scanned it. Null until it has scanned any.
+ */
+internal fun provenHeight(claimed: Long?, scanned: Long?): Long? =
+    if (claimed == null || scanned == null) scanned else minOf(claimed, scanned)

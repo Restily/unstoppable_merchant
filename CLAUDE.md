@@ -95,11 +95,13 @@ strings are in `walletkit`.
   must follow it: with the switch off, the wallet behaves like upstream's.
 - **It never spends.** Invoices see the wallet through `IZcashInvoiceAdapter`, which has nothing that
   spends. A refund (`InvoiceRefund`) asks the wallet for the fee and then opens the wallet's own send
-  screen filled in, where the merchant confirms it. Keep it that way.
+  screen filled in and locked (`Prefill.isLocked`), where the merchant confirms it. Keep it that way.
 - **A refund needs the customer's address.** A shielded payment does not show its sender. The address
   comes from the payment's memo or is scanned at the counter, and a transparent one is refused. A sent
-  refund is recognized by its memo, `Refund INV-…`; one that is stored goes away only when the wallet
-  reports it as expired, so that a rescan cannot lead to a second refund.
+  refund is recognized by its memo, `Refund INV-…`, which is why the send screen locks it; one that is
+  stored goes away only when the wallet reports it as expired, so that a rescan cannot lead to a second
+  refund. It waits for three confirmations whatever the price, because it is paid from all the wallet
+  holds.
 - **One address per invoice.** Each invoice gets a new address with an Orchard receiver only.
   `InvoicePaymentMatcher` matches by address first and by the `INV-…` reference in the memo only when
   the address is unknown. A transaction that names several invoices counts for none, because the

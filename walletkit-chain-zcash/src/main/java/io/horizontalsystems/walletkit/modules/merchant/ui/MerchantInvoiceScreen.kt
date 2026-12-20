@@ -1,20 +1,14 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
 import android.app.Activity
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
@@ -26,33 +20,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.horizontalsystems.designkit.components.ButtonSize
 import io.horizontalsystems.designkit.components.ButtonStyle
 import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.utils.ModuleField
-import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.helpers.DateHelper
-import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceRefund
 import io.horizontalsystems.walletkit.modules.merchant.InvoiceStatus
 import io.horizontalsystems.walletkit.modules.merchant.totalFiat
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoice
 import io.horizontalsystems.walletkit.modules.merchant.MerchantInvoiceUiState
 import io.horizontalsystems.walletkit.modules.qrscanner.QRScannerActivity
-import io.horizontalsystems.walletkit.modules.receive.ui.QrCodeImage
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
-import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.AlertCard
 import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
@@ -85,22 +76,23 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 VSpacer(12.dp)
-                Amounts(invoice)
-                if (uiState.canTip) TipChooser(invoice.record.tipPercent, actions.onSelectTip)
+                Amounts(invoice, isTipShown = !uiState.canTip)
+                if (uiState.canTip) TipChooser(invoice.record, actions.onSelectTip)
                 VSpacer(16.dp)
-                uiState.paymentRequest?.let { PaymentRequest(it) } ?: StatusIcon(invoice.status)
+                uiState.paymentRequest?.let {
+                    SharedQrCode(it, TestTags.MERCHANT_COPY, TestTags.MERCHANT_SHARE, isSecret = false)
+                } ?: StatusIcon(invoice.status)
                 VSpacer(16.dp)
-                Status(invoice.status)
+                Status(invoice)
                 if (!uiState.isWalletSynced) SyncNotice()
                 MerchantDecision(
                     invoice = invoice,
                     refunds = uiState.refunds,
-                    isRefundForOwner = uiState.isRefundForOwner,
                     onAccept = actions.onAccept,
                     onRefund = refund,
                 )
                 VSpacer(24.dp)
-                Details(invoice.record)
+                Details(invoice)
                 VSpacer(24.dp)
             }
         }
@@ -108,22 +100,23 @@ internal fun MerchantInvoiceScreen(uiState: MerchantInvoiceUiState, actions: Mer
 }
 
 @Composable
-private fun Amounts(invoice: MerchantInvoice) {
+private fun Amounts(invoice: MerchantInvoice, isTipShown: Boolean) {
     val record = invoice.record
-    val due = (invoice.status as? InvoiceStatus.Underpaid)?.missingZatoshi ?: record.zatoshi
+    // While the code asks for the rest, both amounts are the rest: the customer reads them.
+    val rest = invoice.status.restToPay()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = formatFiat(record.totalFiat, record.fiatCode),
+            text = rest?.let { formatFiat(it, record) } ?: formatFiat(record.totalFiat, record.fiatCode),
             style = ComposeAppTheme.typography.title2R,
             color = ComposeAppTheme.colors.leah,
         )
         Text(
             modifier = Modifier.testTag(TestTags.MERCHANT_ZEC_AMOUNT),
-            text = formatZec(due),
+            text = formatZec(rest ?: record.zatoshi),
             style = ComposeAppTheme.typography.headline1,
             color = ComposeAppTheme.colors.grey,
         )
-        if (record.tipZatoshi > 0) {
+        if (isTipShown && record.tipZatoshi > 0) {
             Text(
                 text = stringResource(R.string.Merchant_TipIncluded, tipText(record)),
                 style = ComposeAppTheme.typography.subhead,
@@ -133,50 +126,8 @@ private fun Amounts(invoice: MerchantInvoice) {
     }
 }
 
-@Composable
-private fun PaymentRequest(request: String) {
-    val context = LocalContext.current
-    val view = LocalView.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(ComposeAppTheme.colors.white)
-                .size(296.dp)
-                .padding(4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            QrCodeImage(request)
-        }
-        VSpacer(12.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HSButton(
-                modifier = Modifier.testTag(TestTags.MERCHANT_COPY),
-                variant = ButtonVariant.Secondary,
-                size = ButtonSize.Small,
-                icon = painterResource(R.drawable.copy_24),
-                title = stringResource(R.string.Button_Copy),
-                onClick = {
-                    TextHelper.copyText(request)
-                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
-                },
-            )
-            HSButton(
-                modifier = Modifier.testTag(TestTags.MERCHANT_SHARE),
-                variant = ButtonVariant.Secondary,
-                size = ButtonSize.Small,
-                icon = painterResource(R.drawable.share_24),
-                title = stringResource(R.string.Button_Share),
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND)
-                        .setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, request)
-                    context.startActivity(Intent.createChooser(send, null))
-                },
-            )
-        }
-    }
-}
+private fun InvoiceStatus.restToPay(): Long? =
+    (this as? InvoiceStatus.Underpaid)?.takeIf { it.canPayRest }?.missingZatoshi
 
 @Composable
 private fun StatusIcon(status: InvoiceStatus) {
@@ -199,13 +150,17 @@ private fun StatusIcon(status: InvoiceStatus) {
 }
 
 @Composable
-private fun Status(status: InvoiceStatus) {
+private fun Status(invoice: MerchantInvoice) {
+    val status = invoice.status
     Column(
         modifier = Modifier.padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            modifier = Modifier.testTag(TestTags.MERCHANT_STATUS),
+            // Read out when it changes: a cashier who cannot see the screen hears that the sale is paid.
+            modifier = Modifier
+                .testTag(TestTags.MERCHANT_STATUS)
+                .semantics { liveRegion = LiveRegionMode.Polite },
             text = status.title(),
             style = ComposeAppTheme.typography.headline1,
             color = status.color(),
@@ -216,14 +171,14 @@ private fun Status(status: InvoiceStatus) {
             } else {
                 stringResource(R.string.Merchant_GraceInfo)
             }
-            is InvoiceStatus.Underpaid -> stringResource(R.string.Merchant_Missing, formatZec(status.missingZatoshi))
+            is InvoiceStatus.Underpaid -> stringResource(R.string.Merchant_Missing, formatFiatAndZec(status.missingZatoshi, invoice.record))
             InvoiceStatus.Seen -> stringResource(R.string.Merchant_SeenInfo)
             is InvoiceStatus.Confirming -> stringResource(
                 R.string.Merchant_ConfirmingInfo,
                 status.confirmations,
                 status.required,
             )
-            is InvoiceStatus.Paid -> stringResource(R.string.Merchant_Confirmations, status.confirmations.toString())
+            is InvoiceStatus.Paid -> stringResource(R.string.Merchant_Confirmations, formatConfirmations(status.confirmations))
             InvoiceStatus.Expired -> stringResource(R.string.Merchant_ExpiredInfo)
             InvoiceStatus.Refunded,
             InvoiceStatus.Canceled -> null
@@ -254,10 +209,14 @@ private fun SyncNotice() {
 }
 
 @Composable
-private fun Details(record: MerchantInvoiceRecord) {
+private fun Details(invoice: MerchantInvoice) {
+    val record = invoice.record
     Section {
         record.note?.value?.let { DetailRow(stringResource(R.string.Merchant_Item), it) }
         DetailRow(stringResource(R.string.Merchant_Reference), record.reference)
+        if (invoice.status.restToPay() != null) {
+            DetailRow(stringResource(R.string.TransactionInfo_Price), formatFiat(record.totalFiat, record.fiatCode))
+        }
         if (record.tipZatoshi > 0) {
             DetailRow(stringResource(R.string.Merchant_Tip), tipText(record))
         }

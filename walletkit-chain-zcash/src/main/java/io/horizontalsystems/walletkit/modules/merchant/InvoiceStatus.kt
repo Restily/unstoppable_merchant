@@ -16,7 +16,8 @@ sealed class InvoiceStatus {
     /**
      * Less than the price has arrived.
      *
-     * @param canPayRest whether the customer may still send the rest at the locked rate.
+     * @param canPayRest whether the customer may still send the rest at the locked rate: not once the
+     * time to pay is up, nor when the merchant has canceled the sale.
      */
     data class Underpaid(val missingZatoshi: Long, val canPayRest: Boolean = true) : InvoiceStatus()
 
@@ -72,11 +73,14 @@ sealed class InvoiceStatus {
 
         private fun ofReceived(invoice: MerchantInvoiceRecord, now: Long, chainTip: Long?): InvoiceStatus {
             // The fee of a refund comes out of what is returned, so it is not missing from the price.
-            val missing = invoice.zatoshi - (invoice.receivedZatoshi - invoice.refundedZatoshi)
-            val confirmations = confirmations(invoice.minedHeight, chainTip)
+            val kept = invoice.receivedZatoshi - invoice.refundedZatoshi
+            val missing = invoice.zatoshi - kept
+            val isAccepted = invoice.acceptedZatoshi?.let { kept >= it } == true
+            val confirmations = confirmations(invoice, chainTip).coerceAtLeast(1)
             return when {
                 missing > 0 && invoice.refundedZatoshi > 0 && invoice.heldZatoshi <= InvoiceAmount.MIN_ZATOSHI -> Refunded
-                missing > 0 && invoice.acceptedAt == null -> Underpaid(missing, canPayRest = now < invoice.expiresAt)
+                missing > 0 && !isAccepted ->
+                    Underpaid(missing, canPayRest = invoice.canceledAt == null && now < invoice.expiresAt)
                 invoice.confirmedZatoshi < minOf(invoice.zatoshi, invoice.receivedZatoshi) -> Seen
                 confirmations < invoice.requiredConfirmations -> Confirming(confirmations, invoice.requiredConfirmations)
                 else -> Paid(
@@ -87,10 +91,13 @@ sealed class InvoiceStatus {
             }
         }
 
-        // A block that holds the payment is one confirmation, even before the tip is known.
-        private fun confirmations(minedHeight: Long?, chainTip: Long?): Long {
-            if (minedHeight == null || chainTip == null) return 1
-            return (chainTip - minedHeight + 1).coerceAtLeast(1)
+        /**
+         * Blocks on top of the newest payment of [invoice], 0 while none is in a block. A block that
+         * holds the payment is one confirmation, even before the tip is known.
+         */
+        fun confirmations(invoice: MerchantInvoiceRecord, chainTip: Long?): Long {
+            val minedHeight = invoice.minedHeight ?: return 0
+            return if (chainTip == null) 1 else (chainTip - minedHeight + 1).coerceAtLeast(1)
         }
     }
 }

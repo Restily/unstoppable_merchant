@@ -11,7 +11,9 @@ import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 
 class UnlinkAccountViewModel(
     private val account: Account,
-    private val accountManager: IAccountManager
+    private val accountManager: IAccountManager,
+    // Sales of Merchant Mode go with the wallet, and no backup has them.
+    hasSales: Boolean,
 ) : ViewModel() {
     val accountName = account.name
 
@@ -36,6 +38,7 @@ class UnlinkAccountViewModel(
                 ConfirmationItem(ConfirmationType.ConfirmationLos),
             )
         }
+        if (hasSales) confirmations += ConfirmationItem(ConfirmationType.ConfirmationSales)
 
         updateUnlinkEnabledState()
     }
@@ -62,7 +65,8 @@ class UnlinkAccountViewModel(
 
 enum class ConfirmationType(val title: TranslatableString) {
     ConfirmationRemove(TranslatableString.ResString(R.string.ManageAccount_Delete_ConfirmationRemove)),
-    ConfirmationLos(TranslatableString.ResString(R.string.ManageAccount_Delete_ConfirmationLose))
+    ConfirmationLos(TranslatableString.ResString(R.string.ManageAccount_Delete_ConfirmationLose)),
+    ConfirmationSales(TranslatableString.ResString(R.string.ManageAccount_Delete_ConfirmationSales)),
 }
 
 data class ConfirmationItem(val confirmationType: ConfirmationType, val confirmed: Boolean = false)

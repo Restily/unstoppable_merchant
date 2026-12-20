@@ -23,11 +23,21 @@ object InvoiceRefund {
     }
 
     /**
+     * Whether the payment is deep enough in the chain to be returned. A refund is paid from all the
+     * wallet holds, so one made too early is the merchant's loss if the payment is undone. The price
+     * says nothing about how much is returned, so small sales wait for it too.
+     */
+    fun isSettled(invoice: MerchantInvoice): Boolean = invoice.confirmations >= SafePayment.SAFE_CONFIRMATIONS
+
+    /** What [owed] says, or null while the payment is not settled. */
+    fun due(invoice: MerchantInvoice, scope: Scope): Long? = owed(invoice, scope)?.takeIf { isSettled(invoice) }
+
+    /**
      * Zatoshi to return, the fee still included, or null when there is nothing that can be
      * returned: money not yet in a block is not there to send, and what a transfer costs more
      * than it carries stays.
      */
-    fun due(invoice: MerchantInvoice, scope: Scope): Long? {
+    fun owed(invoice: MerchantInvoice, scope: Scope): Long? {
         val record = invoice.record
         if (record.confirmedZatoshi < record.receivedZatoshi) return null
         val due = when (scope) {
@@ -41,16 +51,21 @@ object InvoiceRefund {
      * The transfer to [address] that returns [scope] of [invoice], with the fee taken out of what
      * the customer gets: the merchant keeps exactly the price. Throws when [wallet] cannot tell
      * the fee.
+     *
+     * @param ownAddresses those the wallet made for its invoices: a refund to one of them would
+     * come back to the shop, and the customer would get nothing.
      */
     suspend fun prepare(
         invoice: MerchantInvoice,
         scope: Scope,
         wallet: IZcashRefundQuoteAdapter,
         address: String,
+        ownAddresses: Set<String>,
     ): RefundResult {
         val due = due(invoice, scope)
         return when {
             due == null -> RefundResult.Failed
+            wallet.isOwnAddress(address, ownAddresses) -> RefundResult.OwnAddress
             // A transparent transfer is public and cannot carry the memo the refund is found by.
             wallet.validate(address) == ZCashAddressType.Transparent -> RefundResult.NotShielded
             wallet.availableBalance < InvoiceAmount.zec(due) -> RefundResult.NotSpendable
@@ -71,7 +86,7 @@ object InvoiceRefund {
         val amount = InvoiceAmount.zec(due) - fee
         if (amount.signum() <= 0) return RefundResult.TooSmall
 
-        val returned = amount.movePointRight(ZEC_DECIMALS).longValueExact()
+        val returned = InvoiceAmount.zatoshi(amount)
         val memo = InvoiceMemo.composeRefund(record.reference, receipt(record, returned, due - returned))
         return RefundResult.Ready(amount.stripTrailingZeros(), memo)
     }
@@ -83,19 +98,15 @@ object InvoiceRefund {
      */
     fun receipt(record: MerchantInvoiceRecord, returnedZatoshi: Long, feeZatoshi: Long): List<String> = listOfNotNull(
         record.note?.value?.trim()?.takeIf { it.isNotEmpty() }?.let { "Item: $it" },
-        "Price: ${fiat(record.fiatAmount, record)} = ${zec(record.priceZatoshi)}",
-        "Tip: ${fiat(record.tipFiat, record)} = ${zec(record.tipZatoshi)}".takeIf { record.tipZatoshi > 0 },
-        "Received: ${zec(record.receivedZatoshi)}",
-        "Returned: ${zec(returnedZatoshi)}",
-        "Network fee: ${zec(feeZatoshi)}",
+        "Price: ${fiat(record.fiatAmount, record)} = ${InvoiceAmount.format(record.priceZatoshi)}",
+        "Tip: ${fiat(record.tipFiat, record)} = ${InvoiceAmount.format(record.tipZatoshi)}".takeIf { record.tipZatoshi > 0 },
+        "Received: ${InvoiceAmount.format(record.receivedZatoshi)}",
+        "Returned: ${InvoiceAmount.format(returnedZatoshi)}",
+        "Network fee: ${InvoiceAmount.format(feeZatoshi)}",
     )
 
     private fun fiat(amount: BigDecimal, record: MerchantInvoiceRecord): String =
         "${amount.stripTrailingZeros().toPlainString()} ${record.fiatCode}"
-
-    private fun zec(zatoshi: Long): String = "${InvoiceAmount.zec(zatoshi).stripTrailingZeros().toPlainString()} ZEC"
-
-    private const val ZEC_DECIMALS = 8
 
     /**
      * The address in what was scanned off the customer's phone: a bare address, or a ZIP 321
@@ -125,6 +136,9 @@ sealed class RefundResult {
     sealed class Problem : RefundResult()
 
     data object NotShielded : Problem()
+
+    /** The address is the shop's own, as when its invoice was scanned instead of the customer's code. */
+    data object OwnAddress : Problem()
 
     /** The wallet holds the money, but it has too few confirmations to be sent on. */
     data object NotSpendable : Problem()

@@ -2061,7 +2061,7 @@
     <string name="Merchant_SplitPart">Part %1$s sur %2$s</string>
     <string name="Merchant_SplitPaid">Payées : %1$s sur %2$s</string>
     <string name="Merchant_GraceInfo">Le délai de paiement est écoulé. Un paiement déjà envoyé sera encore pris en compte.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Moins que le prix est arrivé et le délai de paiement est écoulé. Acceptez ce qui a été payé ou remboursez-le.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Moins que le prix est arrivé et la facture est close. Acceptez ce qui a été payé ou remboursez-le.</string>
     <string name="Merchant_InvoiceSyncing">Le portefeuille se synchronise. Un paiement peut apparaître avec du retard.</string>
     <string name="Merchant_ViewingKey">Clé pour le comptable</string>
     <string name="Merchant_ViewingKeyInfo">Donnez cette clé à votre comptable. Dans un portefeuille Zcash, comme celui-ci, il l\'ajoute en lecture seule et voit toutes les ventes et le solde. La clé ne permet pas de dépenser.</string>
@@ -2075,14 +2075,12 @@
     <string name="Merchant_PaymentReceived">Paiement reçu</string>
     <string name="Merchant_PaymentReceivedText">%1$s pour INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Paiements du mode marchand</string>
-    <string name="Merchant_RefundByOwner">Ce portefeuille ne peut que voir les paiements. Les remboursements sont faits par le propriétaire depuis le portefeuille principal.</string>
     <string name="Merchant_OverpaymentReceived">Trop-perçu reçu</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) de plus que le prix de INV-%3$s. Rendez la différence au client.</string>
     <string name="CashierPin_Title">Code caissier</string>
     <string name="CashierPin_Description">Le caissier déverrouille l\'app avec ce code et peut seulement encaisser. Quitter le mode marchand, rembourser et ouvrir le portefeuille demandent votre code.</string>
     <string name="CashierMode_PinRequired">Définissez d\'abord un code pour le portefeuille : le mode caissier le demande chaque fois que de l\'argent pourrait sortir.</string>
     <string name="CashierMode_TurnOn">Mode caissier</string>
-    <string name="CashierMode_TurnOff">Désactiver le mode caissier</string>
     <string name="Merchant_ManualRateTooFar">Un taux saisi peut s\'écarter du taux du marché (%2$s) de %1$d%% au plus.</string>
     <string name="Merchant_ManualRateUnchecked">Aucun taux du marché pour vérifier ce taux. Assurez-vous qu\'il est juste : le client paie à ce taux.</string>
     <string name="Merchant_ManualRateMark">Taux manuel</string>
@@ -2091,7 +2089,6 @@
     <string name="Merchant_DefaultCurrency">Devise d\'une nouvelle vente</string>
     <string name="Merchant_Protection">Grosses ventes</string>
     <string name="Merchant_ProtectionInfo">Un paiement dans un seul bloc peut encore être annulé. Une vente à partir de ces montants est payée après %1$d blocs, environ 4 minutes ; une plus petite après un bloc.</string>
-    <string name="Merchant_ProtectionHint">À partir de, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirmation en cours</string>
     <string name="Merchant_ConfirmingInfo">Bloc %1$d sur %2$d. Une grosse vente est payée quand son paiement a %2$d blocs.</string>
     <string name="Merchant_ManualRateNoMarket">Aucun taux du marché pour vérifier ce taux : en mode caissier, on ne peut pas vendre à ce taux. Attendez le taux du marché.</string>
@@ -2100,4 +2097,13 @@
     <string name="Merchant_CustomTipHint">Pourcentage, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Définissez le code du portefeuille. C\'est le code du propriétaire : il déverrouille le portefeuille, confirme les envois et ouvre les réglages marchand.</string>
     <string name="Merchant_ModeInfo">Ajoute une caisse pour les ZEC protégés à la page Zcash. Nécessite un code et masque le solde et l\'onglet Marchés.</string>
+    <string name="CashierMode_Info">Pour le personnel : un code à part qui permet seulement d\'encaisser</string>
+    <string name="Merchant_ViewingKeyShort">Montre toutes les ventes, ne peut rien dépenser</string>
+    <string name="Merchant_UnderpaymentReceived">Paiement incomplet reçu</string>
+    <string name="Merchant_UnderpaymentReceivedText">Reste à payer : %1$s (%2$s) pour INV-%3$s</string>
+    <string name="Merchant_PaidLate">Payé en retard</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">L\'historique des ventes du mode marchand sera aussi supprimé. Il n\'est dans aucune sauvegarde : exportez-le d\'abord si vous en avez besoin.</string>
+    <string name="Merchant_RefundWaits">Le remboursement est possible quand le paiement a %2$d blocs de profondeur, soit environ 4 minutes. Actuellement : %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">C\'est l\'adresse de votre propre boutique. Scannez le code dans le portefeuille du client.</string>
+    <string name="Merchant_ModeWatchWallet">Indisponible dans les portefeuilles en lecture seule. Passez à un autre portefeuille pour l\'utiliser.</string>
 </resources>

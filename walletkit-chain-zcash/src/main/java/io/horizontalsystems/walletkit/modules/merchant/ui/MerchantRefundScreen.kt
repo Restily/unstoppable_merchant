@@ -45,7 +45,7 @@ internal fun MerchantRefundScreen(
             try {
                 when (val result = viewModel.prepare(address.hex)) {
                     is RefundResult.Ready ->
-                        onReady(SendV2Page.Prefill(address, risky, owner, result.amount, result.memo))
+                        onReady(SendV2Page.Prefill(address, risky, owner, result.amount, result.memo, isLocked = true))
 
                     is RefundResult.Problem -> HudHelper.showErrorMessage(view, result.message())
                 }
@@ -58,6 +58,7 @@ internal fun MerchantRefundScreen(
 
 private fun RefundResult.Problem.message(): Int = when (this) {
     RefundResult.NotShielded -> R.string.Merchant_RefundNotShielded
+    RefundResult.OwnAddress -> R.string.Merchant_RefundOwnAddress
     RefundResult.NotSpendable -> R.string.Merchant_RefundNotSpendable
     RefundResult.TooSmall -> R.string.Merchant_RefundTooSmall
     RefundResult.Failed -> R.string.Merchant_RefundFailed

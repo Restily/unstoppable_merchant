@@ -256,7 +256,7 @@ private fun SettingSections(
     SettingsSection {
         cell {
             MerchantModeCell(
-                isOn = uiState.merchantModeOn,
+                mode = uiState.merchantMode,
                 // The mode cannot be without the owner's passcode, so without one it stays off.
                 onTurnOn = navigation.ensurePinSet(R.string.PinSet_OwnerRequired, viewModel::onTurnOnMerchantMode),
                 // Turning it off ends cashier mode too, which is the owner's to do.
@@ -548,7 +548,7 @@ private fun SettingsCell(
 }
 
 @Composable
-private fun MerchantModeCell(isOn: Boolean, onTurnOn: () -> Unit, onTurnOff: () -> Unit) {
+private fun MerchantModeCell(mode: MerchantModeSwitch, onTurnOn: () -> Unit, onTurnOff: () -> Unit) {
     CellPrimary(
         left = {
             CellLeftImage(
@@ -560,17 +560,20 @@ private fun MerchantModeCell(isOn: Boolean, onTurnOn: () -> Unit, onTurnOff: () 
         },
         middle = {
             CellMiddleInfo(
-                title = stringResource(R.string.Merchant_Title).hs,
-                subtitle = stringResource(R.string.Merchant_ModeInfo).hs,
+                title = stringResource(R.string.Merchant_Title).hs(color = if (mode.isEnabled) null else ComposeAppTheme.colors.grey),
+                subtitle = stringResource(
+                    if (mode.isWatchWallet) R.string.Merchant_ModeWatchWallet else R.string.Merchant_ModeInfo
+                ).hs,
             )
         },
         right = {
             CellRightControlsSwitcher(
                 modifier = Modifier.testTag(TestTags.SETTINGS_MERCHANT_MODE),
-                checked = isOn,
+                checked = mode.isOn,
+                enabled = mode.isEnabled,
                 // The switch moves only once the passcode is set or entered, not on the tap.
                 confirmChange = {
-                    if (isOn) onTurnOff() else onTurnOn()
+                    if (mode.isOn) onTurnOff() else onTurnOn()
                     false
                 },
                 onCheckedChange = {},

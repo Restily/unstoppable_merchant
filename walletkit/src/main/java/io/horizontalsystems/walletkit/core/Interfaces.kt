@@ -72,8 +72,6 @@ interface ILocalStorage {
     var amountInputType: AmountInputType?
     var baseCurrencyCode: String?
     var merchantModeEnabled: Boolean
-    var merchantCurrencyCode: String?
-    var merchantSafeThresholds: String?
     var authToken: String?
     val appId: String?
 

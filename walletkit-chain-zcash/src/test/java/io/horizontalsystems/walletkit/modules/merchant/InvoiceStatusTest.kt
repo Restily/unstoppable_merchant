@@ -42,6 +42,18 @@ class InvoiceStatusTest {
     }
 
     @Test
+    fun `a canceled invoice does not ask for the rest of a payment`() {
+        val part = invoice.copy(
+            receivedZatoshi = 400_000,
+            confirmedZatoshi = 400_000,
+            minedHeight = 100,
+            canceledAt = NOW + 60,
+        )
+
+        assertEquals(InvoiceStatus.Underpaid(600_000, canPayRest = false), status(part, NOW + 90))
+    }
+
+    @Test
     fun `the full price in the mempool is seen, not paid`() {
         assertEquals(InvoiceStatus.Seen, status(invoice.copy(receivedZatoshi = 1_000_000)))
     }
@@ -95,7 +107,7 @@ class InvoiceStatusTest {
 
     @Test
     fun `an accepted underpayment is paid once it is in a block`() {
-        val accepted = invoice.copy(receivedZatoshi = 900_000, acceptedAt = NOW)
+        val accepted = invoice.copy(receivedZatoshi = 900_000, acceptedAt = NOW, acceptedZatoshi = 900_000)
 
         assertEquals(InvoiceStatus.Seen, status(accepted))
         assertEquals(
@@ -123,7 +135,7 @@ class InvoiceStatusTest {
         val returned = underpaid.copy(refundedZatoshi = 490_000, refundFeeZatoshi = 10_000)
 
         assertEquals(InvoiceStatus.Refunded, status(returned))
-        assertEquals(InvoiceStatus.Refunded, status(returned.copy(acceptedAt = NOW)))
+        assertEquals(InvoiceStatus.Refunded, status(returned.copy(acceptedAt = NOW, acceptedZatoshi = returned.receivedZatoshi)))
     }
 
     @Test

@@ -2058,7 +2058,7 @@
     <string name="Merchant_SplitPart">第 %1$s 份，共 %2$s 份</string>
     <string name="Merchant_SplitPaid">已付 %1$s / %2$s</string>
     <string name="Merchant_GraceInfo">付款时间已到。已发送的付款仍会被计入。</string>
-    <string name="Merchant_UnderpaidClosedInfo">到账金额少于价格，且付款时间已到。请接受已付金额或将其退回。</string>
+    <string name="Merchant_UnderpaidClosedInfo">到账金额少于价格，且账单已关闭。请接受已付金额或将其退回。</string>
     <string name="Merchant_InvoiceSyncing">钱包正在同步。付款可能会延迟显示。</string>
     <string name="Merchant_ViewingKey">给会计的密钥</string>
     <string name="Merchant_ViewingKeyInfo">把这个密钥交给你的会计。在 Zcash 钱包（例如本钱包）中将其添加为只读钱包后，可以看到所有销售和余额。该密钥不能花费资金。</string>
@@ -2072,14 +2072,12 @@
     <string name="Merchant_PaymentReceived">已收到付款</string>
     <string name="Merchant_PaymentReceivedText">INV-%2$s：%1$s</string>
     <string name="Merchant_PaymentsChannel">商家模式付款</string>
-    <string name="Merchant_RefundByOwner">此钱包只能查看付款。退款由所有者在主钱包中进行。</string>
     <string name="Merchant_OverpaymentReceived">收到多付款项</string>
     <string name="Merchant_OverpaymentReceivedText">比 INV-%3$s 的价格多 %1$s（%2$s）。请把差额退还给顾客。</string>
     <string name="CashierPin_Title">收银员密码</string>
     <string name="CashierPin_Description">收银员用此密码打开应用，只能收款。退出商家模式、退款和打开钱包都需要你的密码。</string>
     <string name="CashierMode_PinRequired">请先为钱包设置密码：每当资金可能转出时，收银员模式都会要求输入它。</string>
     <string name="CashierMode_TurnOn">收银员模式</string>
-    <string name="CashierMode_TurnOff">关闭收银员模式</string>
     <string name="Merchant_ManualRateTooFar">手动输入的汇率与市场汇率（%2$s）的偏差不能超过 %1$d%%。</string>
     <string name="Merchant_ManualRateUnchecked">没有可用于核对此汇率的市场汇率。请确认无误：顾客将按此汇率付款。</string>
     <string name="Merchant_ManualRateMark">手动汇率</string>
@@ -2088,7 +2086,6 @@
     <string name="Merchant_DefaultCurrency">新销售的货币</string>
     <string name="Merchant_Protection">大额销售</string>
     <string name="Merchant_ProtectionInfo">只有一个区块确认的付款仍可能被撤销。达到这些金额的销售在 %1$d 个区块后（约 4 分钟）才算已付款；较小的销售一个区块即可。</string>
-    <string name="Merchant_ProtectionHint">起始金额，%1$s</string>
     <string name="Merchant_Status_Confirming">确认中</string>
     <string name="Merchant_ConfirmingInfo">第 %1$d 个区块，共 %2$d 个。大额销售在付款达到 %2$d 个区块深度后才算已付款。</string>
     <string name="Merchant_ManualRateNoMarket">没有可用于核对此汇率的市场汇率，因此在收银员模式下不能按此汇率销售。请等待市场汇率。</string>
@@ -2097,4 +2094,13 @@
     <string name="Merchant_CustomTipHint">百分比，0–%1$d</string>
     <string name="PinSet_OwnerRequired">请设置钱包密码。这是所有者密码：用于解锁钱包、确认发送并打开商家设置。</string>
     <string name="Merchant_ModeInfo">在 Zcash 页面添加用于接收隐私 ZEC 的收银台。需要设置密码，并隐藏余额和市场标签。</string>
+    <string name="CashierMode_Info">供员工使用：只能收款的单独密码</string>
+    <string name="Merchant_ViewingKeyShort">显示所有销售，但不能花费</string>
+    <string name="Merchant_UnderpaymentReceived">付款不足</string>
+    <string name="Merchant_UnderpaymentReceivedText">INV-%3$s 还需支付 %1$s（%2$s）</string>
+    <string name="Merchant_PaidLate">逾期付款</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">商家模式中的销售记录也会被删除。任何备份都不包含它：如有需要，请先导出。</string>
+    <string name="Merchant_RefundWaits">付款达到 %2$d 个区块深度后（约 4 分钟）即可退款。当前：%1$d。</string>
+    <string name="Merchant_RefundOwnAddress">这是您自己店铺的地址。请扫描顾客钱包中的二维码。</string>
+    <string name="Merchant_ModeWatchWallet">观察钱包中不可用。请切换到其他钱包使用。</string>
 </resources>

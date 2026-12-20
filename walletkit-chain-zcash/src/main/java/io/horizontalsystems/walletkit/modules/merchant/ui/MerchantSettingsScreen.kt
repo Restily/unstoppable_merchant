@@ -1,6 +1,5 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +19,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.components.HSInput
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
@@ -30,8 +28,15 @@ import io.horizontalsystems.walletkit.modules.merchant.SafePayment
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
+import io.horizontalsystems.walletkit.uiv3.components.Section
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVertical
+import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
+import io.horizontalsystems.walletkit.uiv3.components.cell.CellPrimary
+import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightControlsSwitcher
+import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightNavigation
+import io.horizontalsystems.walletkit.uiv3.components.cell.hs
 
 /** The owner's settings: the currency a sale starts in, and from which price it waits for more blocks. */
 @Composable
@@ -67,11 +72,13 @@ internal fun MerchantSettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
             VSpacer(12.dp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     modifier = Modifier.weight(1f),
                     text = stringResource(R.string.Merchant_DefaultCurrency),
@@ -93,7 +100,7 @@ private fun Thresholds(
     thresholds: List<Pair<MerchantCurrency, String>>,
     onEnter: (MerchantCurrency, String) -> Unit,
 ) {
-    Column {
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         VSpacer(24.dp)
         Text(
             text = stringResource(R.string.Merchant_Protection),
@@ -111,10 +118,17 @@ private fun Thresholds(
             HSInput(
                 value = text,
                 onValueChange = { onEnter(currency, it) },
-                hint = stringResource(R.string.Merchant_ProtectionHint, currency.code),
+                hint = "0",
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 textFieldModifier = Modifier.testTag(TestTags.merchantProtectionThreshold(currency.code)),
+                trailing = {
+                    Text(
+                        text = currency.code,
+                        style = ComposeAppTheme.typography.headline2,
+                        color = ComposeAppTheme.colors.grey,
+                    )
+                },
             )
         }
     }
@@ -125,21 +139,38 @@ internal class CashierSettings(val isOn: Boolean, val onToggle: () -> Unit)
 
 @Composable
 private fun OwnerActions(cashier: CashierSettings, onOpenViewingKey: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HSButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(TestTags.MERCHANT_CASHIER_MODE),
-            variant = ButtonVariant.Secondary,
-            title = stringResource(if (cashier.isOn) R.string.CashierMode_TurnOff else R.string.CashierMode_TurnOn),
-            onClick = cashier.onToggle,
-        )
-        HSButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(TestTags.MERCHANT_VIEWING_KEY),
-            variant = ButtonVariant.Secondary,
-            title = stringResource(R.string.Merchant_ViewingKey),
+    Section {
+        BoxBordered(bottom = true) {
+            CellPrimary(
+                middle = {
+                    CellMiddleInfo(
+                        title = stringResource(R.string.CashierMode_TurnOn).hs,
+                        subtitle = stringResource(R.string.CashierMode_Info).hs,
+                    )
+                },
+                right = {
+                    CellRightControlsSwitcher(
+                        modifier = Modifier.testTag(TestTags.MERCHANT_CASHIER_MODE),
+                        checked = cashier.isOn,
+                        // The switch moves only once the cashier's passcode is set, not on the tap.
+                        confirmChange = {
+                            cashier.onToggle()
+                            false
+                        },
+                        onCheckedChange = {},
+                    )
+                },
+            )
+        }
+        CellPrimary(
+            modifier = Modifier.testTag(TestTags.MERCHANT_VIEWING_KEY),
+            middle = {
+                CellMiddleInfo(
+                    title = stringResource(R.string.Merchant_ViewingKey).hs,
+                    subtitle = stringResource(R.string.Merchant_ViewingKeyShort).hs,
+                )
+            },
+            right = { CellRightNavigation() },
             onClick = onOpenViewingKey,
         )
     }

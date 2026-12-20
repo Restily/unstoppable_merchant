@@ -1190,6 +1190,7 @@ fun AmountInput(
     focusRequester: FocusRequester = FocusRequester(),
     error: Boolean,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     // Inside the field, so a tap on it focuses the field
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -1219,6 +1220,7 @@ fun AmountInput(
             .onSizeChanged { fieldWidth = it.width }
             .focusRequester(focusRequester)
             .onFocusChanged { state.onFocusChanged(it.isFocused) },
+        enabled = enabled,
         value = textFieldValue,
         onValueChange = { state.onValueChange(it, onValueChange) },
         textStyle = ColoredTextStyle(

@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -34,12 +35,18 @@ import io.horizontalsystems.walletkit.uiv3.TestTags
  * whole percent. The amount and the code follow it.
  */
 @Composable
-internal fun TipChooser(selected: Int, onSelect: (Int) -> Unit) {
+internal fun TipChooser(record: MerchantInvoiceRecord, onSelect: (Int) -> Unit) {
+    val selected = record.tipPercent
     var isCustom by rememberSaveable { mutableStateOf(selected !in InvoiceTip.PERCENTS) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         VSpacer(12.dp)
         Text(
-            text = stringResource(R.string.Merchant_AddTip),
+            // One line either way, so that the buttons do not move under the customer's finger.
+            text = if (record.tipZatoshi > 0) {
+                stringResource(R.string.Merchant_TipIncluded, tipText(record))
+            } else {
+                stringResource(R.string.Merchant_AddTip)
+            },
             style = ComposeAppTheme.typography.subhead,
             color = ComposeAppTheme.colors.grey,
         )
@@ -62,7 +69,11 @@ internal fun TipChooser(selected: Int, onSelect: (Int) -> Unit) {
                 variant = if (isCustom) ButtonVariant.Primary else ButtonVariant.Secondary,
                 size = ButtonSize.Small,
                 title = stringResource(R.string.Merchant_CustomTip),
-                onClick = { isCustom = true },
+                onClick = {
+                    // The field opens empty, so the tip chosen before must not stay in the price.
+                    if (!isCustom) onSelect(0)
+                    isCustom = true
+                },
             )
         }
         if (isCustom) CustomTip(selected, onSelect)
@@ -72,6 +83,7 @@ internal fun TipChooser(selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun CustomTip(selected: Int, onSelect: (Int) -> Unit) {
     var text by rememberSaveable { mutableStateOf(if (selected in InvoiceTip.PERCENTS) "" else selected.toString()) }
+    val focusRequester = rememberFocusOnOpen()
     VSpacer(8.dp)
     HSInput(
         modifier = Modifier.widthIn(max = 160.dp),
@@ -86,7 +98,9 @@ private fun CustomTip(selected: Int, onSelect: (Int) -> Unit) {
         hint = stringResource(R.string.Merchant_CustomTipHint, InvoiceTip.MAX_PERCENT),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        textFieldModifier = Modifier.testTag(TestTags.MERCHANT_TIP_PERCENT),
+        textFieldModifier = Modifier
+            .focusRequester(focusRequester)
+            .testTag(TestTags.MERCHANT_TIP_PERCENT),
     )
 }
 

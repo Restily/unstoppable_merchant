@@ -99,8 +99,11 @@ fun SendV2Screen(
     // A cashier's send (a refund) stays on the Standard tab, whose Send asks for the owner's
     // passcode; a private send would go through a provider to any address.
     val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
-    LaunchedEffect(isCashierMode, uiState.tab) {
-        if (isCashierMode && uiState.tab == SendTab.Private) viewModel.onSelectTab(SendTab.Standard)
+    // Neither does one whose values are locked: the Private tab would drop its memo.
+    val isLocked = (purpose as? SendV2Page.Purpose.Transfer)?.prefill?.isLocked == true
+    val isStandardOnly = isCashierMode || isLocked
+    LaunchedEffect(isStandardOnly, uiState.tab) {
+        if (isStandardOnly && uiState.tab == SendTab.Private) viewModel.onSelectTab(SendTab.Standard)
     }
     // The amount field takes focus, and the keyboard opens, only when the screen first opens:
     // not again on the way back from confirmation, nor on a tab switch, which closes it.
@@ -131,7 +134,7 @@ fun SendV2Screen(
         val tabs = SendTab.entries.filter {
             when (it) {
                 SendTab.Standard -> true
-                SendTab.Private -> uiState.privateSendSupported && !isCashierMode
+                SendTab.Private -> uiState.privateSendSupported && !isStandardOnly
             }
         }
 
@@ -163,6 +166,8 @@ fun SendV2Screen(
                         navigation = navigation,
                         viewModel = sendFormViewModel(wallet, tab, purpose, viewModel),
                         isPrivateSend = tab == SendTab.Private,
+                        // It is the owner's, and a cashier's customer may be looking.
+                        isBalanceShown = !isStandardOnly,
                         sendEntryPointDestId = sendEntryPointDestId,
                         focusAmount = !amountFocusRequested,
                         onAmountFocused = { amountFocusRequested = true },
@@ -191,6 +196,7 @@ private fun ColumnScope.SendFormTab(
     navigation: HSNavigation,
     viewModel: SendFormViewModel,
     isPrivateSend: Boolean,
+    isBalanceShown: Boolean,
     sendEntryPointDestId: KClass<out HSPage>,
     focusAmount: Boolean,
     onAmountFocused: () -> Unit,
@@ -201,7 +207,7 @@ private fun ColumnScope.SendFormTab(
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
-        if (focusAmount) {
+        if (focusAmount && !viewModel.uiState.isLocked) {
             focusRequester.requestFocus()
             onAmountFocused()
         }
@@ -286,41 +292,44 @@ private fun ColumnScope.SendFormTab(
                     .verticalScroll(rememberScrollState())
             ) {
                 val step = uiState.step
-                AvailableBalanceRow(
-                    balanceToken = wallet.token,
-                    availableBalance = uiState.availableBalance,
-                    disabledPercents = uiState.disabledPercents,
-                    percentTestTag = TestTags::sendPercent,
-                    onPercentClick = {
-                        focusManager.clearFocus()
-                        viewModel.onEnterAmountPercentage(it)
-                    },
-                    onClearClick = {
-                        viewModel.onEnterAmount(null)
-                    },
-                    showClear = uiState.amount != null,
-                    clearTestTag = TestTags.SEND_CLEAR,
-                )
+                if (isBalanceShown) {
+                    AvailableBalanceRow(
+                        balanceToken = wallet.token,
+                        availableBalance = uiState.availableBalance,
+                        disabledPercents = uiState.disabledPercents,
+                        percentTestTag = TestTags::sendPercent,
+                        onPercentClick = {
+                            focusManager.clearFocus()
+                            viewModel.onEnterAmountPercentage(it)
+                        },
+                        onClearClick = {
+                            viewModel.onEnterAmount(null)
+                        },
+                        showClear = uiState.amount != null,
+                        clearTestTag = TestTags.SEND_CLEAR,
+                    )
+                }
                 Box {
                     Column {
                         TokenAmountInput(
                             token = wallet.token,
                             amount = uiState.amount,
                             fiatAmount = uiState.fiatAmount,
-                            fiatAmountInputEnabled = uiState.fiatAmountInputEnabled,
+                            fiatAmountInputEnabled = uiState.fiatAmountInputEnabled && !uiState.isLocked,
                             currency = uiState.currency,
                             focusRequester = focusRequester,
                             onValueChange = viewModel::onEnterAmount,
                             onFiatValueChange = viewModel::onEnterFiatAmount,
                             amountExceedsBalance = step is SendStep.Error && step.error == SwapError.InsufficientBalanceFrom,
                             onTokenClick = null,
+                            amountInputEnabled = !uiState.isLocked,
                             amountInputModifier = Modifier.testTag(TestTags.SEND_AMOUNT_INPUT),
                         )
                         if (!uiState.hideAddress) {
                             AddressRow(
                                 address = uiState.address,
                                 owner = uiState.addressOwner,
-                                onClick = openAddress,
+                                onClick = openAddress.takeIf { !uiState.isLocked },
                                 risky = uiState.riskyAddress
                             )
                         }
@@ -360,6 +369,7 @@ private fun ColumnScope.SendFormTab(
                         maxBytes = memoSupport.maxBytes,
                         memo = uiState.memo,
                         visibility = memoSupport.visibility,
+                        enabled = !uiState.isLocked,
                         onValueChange = viewModel::onEnterMemo,
                     )
                 }
@@ -492,7 +502,8 @@ internal fun InfoCard(
 @Composable
 internal fun AddressRow(
     address: Address?,
-    onClick: () -> Unit,
+    // Null for a recipient that cannot be changed
+    onClick: (() -> Unit)?,
     owner: AddressOwner?,
     risky: Boolean,
     testTag: String = TestTags.SEND_RECIPIENT_ROW,
@@ -505,9 +516,10 @@ internal fun AddressRow(
                 .height(89.dp)
                 .testTag(testTag)
                 .clickable(
+                    enabled = onClick != null,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClick = onClick,
+                    onClick = { onClick?.invoke() },
                 )
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -538,13 +550,15 @@ internal fun AddressRow(
                     else -> AddressText(address.hex, risky)
                 }
             }
-            HSpacer(8.dp)
-            Icon(
-                modifier = Modifier.size(20.dp),
-                painter = painterResource(R.drawable.arrow_s_down_24),
-                contentDescription = null,
-                tint = ComposeAppTheme.colors.leah,
-            )
+            if (onClick != null) {
+                HSpacer(8.dp)
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.arrow_s_down_24),
+                    contentDescription = null,
+                    tint = ComposeAppTheme.colors.leah,
+                )
+            }
         }
     }
 }

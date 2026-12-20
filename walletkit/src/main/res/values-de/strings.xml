@@ -2064,7 +2064,7 @@
     <string name="Merchant_SplitPart">Teil %1$s von %2$s</string>
     <string name="Merchant_SplitPaid">Bezahlt: %1$s von %2$s</string>
     <string name="Merchant_GraceInfo">Die Zahlungsfrist ist abgelaufen. Eine bereits gesendete Zahlung wird noch berücksichtigt.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Es ist weniger als der Preis eingegangen, und die Zahlungsfrist ist abgelaufen. Akzeptiere den gezahlten Betrag oder erstatte ihn zurück.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Es ist weniger als der Preis eingegangen, und die Rechnung ist geschlossen. Akzeptiere den gezahlten Betrag oder erstatte ihn zurück.</string>
     <string name="Merchant_InvoiceSyncing">Die Wallet wird synchronisiert. Eine Zahlung kann verzögert erscheinen.</string>
     <string name="Merchant_ViewingKey">Schlüssel für die Buchhaltung</string>
     <string name="Merchant_ViewingKeyInfo">Gib diesen Schlüssel deiner Buchhaltung. In einer Zcash-Wallet wie dieser wird er als reine Beobachtungs-Wallet hinzugefügt und zeigt alle Verkäufe und den Saldo. Mit dem Schlüssel kann nichts ausgegeben werden.</string>
@@ -2078,14 +2078,12 @@
     <string name="Merchant_PaymentReceived">Zahlung erhalten</string>
     <string name="Merchant_PaymentReceivedText">%1$s für INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Zahlungen im Händlermodus</string>
-    <string name="Merchant_RefundByOwner">Diese Wallet kann Zahlungen nur beobachten. Rückerstattungen macht der Inhaber aus der Haupt-Wallet.</string>
     <string name="Merchant_OverpaymentReceived">Überzahlung erhalten</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) mehr als der Preis von INV-%3$s. Erstatte dem Kunden die Differenz.</string>
     <string name="CashierPin_Title">Kassierer-Code</string>
     <string name="CashierPin_Description">Der Kassierer entsperrt die App mit diesem Code und kann nur Zahlungen annehmen. Zum Verlassen des Händlermodus, für Rückerstattungen und die Wallet braucht es deinen Code.</string>
     <string name="CashierMode_PinRequired">Lege zuerst einen Code für die Wallet fest: Der Kassierermodus fragt danach, wann immer Geld abfließen könnte.</string>
     <string name="CashierMode_TurnOn">Kassierermodus</string>
-    <string name="CashierMode_TurnOff">Kassierermodus beenden</string>
     <string name="Merchant_ManualRateTooFar">Ein eingegebener Kurs darf höchstens %1$d%% vom Marktkurs (%2$s) abweichen.</string>
     <string name="Merchant_ManualRateUnchecked">Es gibt keinen Marktkurs, mit dem dieser Kurs verglichen werden kann. Prüfe ihn: Der Kunde zahlt zu diesem Kurs.</string>
     <string name="Merchant_ManualRateMark">Manueller Kurs</string>
@@ -2094,7 +2092,6 @@
     <string name="Merchant_DefaultCurrency">Währung eines neuen Verkaufs</string>
     <string name="Merchant_Protection">Große Verkäufe</string>
     <string name="Merchant_ProtectionInfo">Eine Zahlung in einem Block kann noch rückgängig gemacht werden. Ein Verkauf ab diesen Beträgen gilt nach %1$d Blöcken als bezahlt, etwa 4 Minuten; ein kleinerer nach einem Block.</string>
-    <string name="Merchant_ProtectionHint">Ab, %1$s</string>
     <string name="Merchant_Status_Confirming">Wird bestätigt</string>
     <string name="Merchant_ConfirmingInfo">Block %1$d von %2$d. Ein großer Verkauf gilt als bezahlt, sobald die Zahlung %2$d Blöcke tief liegt.</string>
     <string name="Merchant_ManualRateNoMarket">Es gibt keinen Marktkurs, mit dem dieser Kurs verglichen werden kann, daher ist im Kassierermodus kein Verkauf damit möglich. Warte auf den Marktkurs.</string>
@@ -2103,4 +2100,13 @@
     <string name="Merchant_CustomTipHint">Prozent, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Lege den Code der Wallet fest. Es ist der Code des Inhabers: Er entsperrt die Wallet, bestätigt das Senden und öffnet die Händlereinstellungen.</string>
     <string name="Merchant_ModeInfo">Fügt der Zcash-Seite eine Kasse für geschützte ZEC hinzu. Erfordert einen Code und blendet das Guthaben und den Märkte-Tab aus.</string>
+    <string name="CashierMode_Info">Für Mitarbeiter: ein eigener Code, der nur Zahlungen annimmt</string>
+    <string name="Merchant_ViewingKeyShort">Zeigt alle Verkäufe, kann nichts ausgeben</string>
+    <string name="Merchant_UnderpaymentReceived">Nicht vollständig bezahlt</string>
+    <string name="Merchant_UnderpaymentReceivedText">Noch %1$s (%2$s) für INV-%3$s zu zahlen</string>
+    <string name="Merchant_PaidLate">Verspätet bezahlt</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">Der Verkaufsverlauf im Händlermodus wird ebenfalls gelöscht. Er ist in keinem Backup enthalten: Exportiere ihn vorher, wenn du ihn brauchst.</string>
+    <string name="Merchant_RefundWaits">Eine Erstattung ist möglich, sobald die Zahlung %2$d Blöcke tief liegt, nach etwa 4 Minuten. Jetzt: %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">Das ist die Adresse deines eigenen Geschäfts. Scanne den Code in der Wallet des Kunden.</string>
+    <string name="Merchant_ModeWatchWallet">In Beobachtungs-Wallets nicht verfügbar. Wechseln Sie zu einer anderen Wallet, um ihn zu nutzen.</string>
 </resources>

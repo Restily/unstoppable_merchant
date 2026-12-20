@@ -36,7 +36,7 @@ internal fun SaleRow(
                         DateHelper.getDayAndTime(Date(record.createdAt * 1000)),
                         stringResource(R.string.Merchant_ManualRateMark).takeIf { record.rateIsManual },
                     ).joinToString(" · ").hs,
-                    description = invoice.status.title().hs(color = invoice.status.color()),
+                    description = invoice.listStatus(),
                 )
             },
             right = {

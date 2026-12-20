@@ -5,6 +5,7 @@ import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.IZcashRefundQuoteAdapter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,7 +40,7 @@ class MerchantRefundViewModel(
         val wallet = wallet()
         if (invoice == null || wallet == null) return RefundResult.Failed
         return try {
-            withContext(Dispatchers.IO) { InvoiceRefund.prepare(invoice, scope, wallet, address) }
+            withContext(Dispatchers.IO) { InvoiceRefund.prepare(invoice, scope, wallet, address, service.invoiceAddresses.first()) }
         } catch (e: CancellationException) {
             throw e
         } catch (expected: Exception) {

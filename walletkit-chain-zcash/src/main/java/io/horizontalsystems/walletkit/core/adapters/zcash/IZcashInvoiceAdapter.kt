@@ -8,7 +8,7 @@ interface IZcashInvoiceAdapter {
     val balanceState: AdapterState
     val balanceStateUpdatedFlow: Flow<Unit>
 
-    /** Height of the chain tip, or null until it is known. */
+    /** Height of the newest block the wallet has checked itself, or null until it has any. */
     val chainTip: Long?
     val lastBlockUpdatedFlow: Flow<Unit>
 

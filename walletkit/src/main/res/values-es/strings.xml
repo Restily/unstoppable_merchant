@@ -2059,7 +2059,7 @@
     <string name="Merchant_SplitPart">Parte %1$s de %2$s</string>
     <string name="Merchant_SplitPaid">Pagadas: %1$s de %2$s</string>
     <string name="Merchant_GraceInfo">El tiempo para pagar terminó. Un pago ya enviado se seguirá contando.</string>
-    <string name="Merchant_UnderpaidClosedInfo">Llegó menos del precio y el tiempo para pagar terminó. Acepta lo pagado o devuélvelo.</string>
+    <string name="Merchant_UnderpaidClosedInfo">Llegó menos del precio y la factura está cerrada. Acepta lo pagado o devuélvelo.</string>
     <string name="Merchant_InvoiceSyncing">La billetera se está sincronizando. Un pago puede aparecer con retraso.</string>
     <string name="Merchant_ViewingKey">Clave para el contador</string>
     <string name="Merchant_ViewingKeyInfo">Entrega esta clave a tu contador. En una billetera Zcash, como esta, la agrega como billetera de solo lectura y ve todas las ventas y el saldo. La clave no puede gastar.</string>
@@ -2073,14 +2073,12 @@
     <string name="Merchant_PaymentReceived">Pago recibido</string>
     <string name="Merchant_PaymentReceivedText">%1$s por INV-%2$s</string>
     <string name="Merchant_PaymentsChannel">Pagos del modo comerciante</string>
-    <string name="Merchant_RefundByOwner">Esta billetera solo puede ver los pagos. Las devoluciones las hace el propietario desde la billetera principal.</string>
     <string name="Merchant_OverpaymentReceived">Pago de más recibido</string>
     <string name="Merchant_OverpaymentReceivedText">%1$s (%2$s) más que el precio de INV-%3$s. Devuelve la diferencia al cliente.</string>
     <string name="CashierPin_Title">Código de cajero</string>
     <string name="CashierPin_Description">El cajero desbloquea la app con este código y solo puede cobrar. Salir del modo comerciante, las devoluciones y la billetera requieren tu código.</string>
     <string name="CashierMode_PinRequired">Primero configura un código para la billetera: el modo cajero lo pide siempre que el dinero pueda salir.</string>
     <string name="CashierMode_TurnOn">Modo cajero</string>
-    <string name="CashierMode_TurnOff">Desactivar modo cajero</string>
     <string name="Merchant_ManualRateTooFar">Un tipo introducido a mano puede diferir del de mercado (%2$s) como máximo un %1$d%%.</string>
     <string name="Merchant_ManualRateUnchecked">No hay tipo de mercado con el que comparar este. Asegúrate de que es correcto: el cliente paga a este tipo.</string>
     <string name="Merchant_ManualRateMark">Tipo manual</string>
@@ -2089,7 +2087,6 @@
     <string name="Merchant_DefaultCurrency">Moneda de una venta nueva</string>
     <string name="Merchant_Protection">Ventas grandes</string>
     <string name="Merchant_ProtectionInfo">Un pago en un solo bloque aún puede deshacerse. Una venta desde estos importes cuenta como pagada tras %1$d bloques, unos 4 minutos; una menor, tras un bloque.</string>
-    <string name="Merchant_ProtectionHint">Desde, %1$s</string>
     <string name="Merchant_Status_Confirming">Confirmando</string>
     <string name="Merchant_ConfirmingInfo">Bloque %1$d de %2$d. Una venta grande cuenta como pagada cuando su pago tiene %2$d bloques.</string>
     <string name="Merchant_ManualRateNoMarket">No hay tipo de mercado con el que comparar este, así que en modo cajero no se puede vender a este tipo. Espera al tipo de mercado.</string>
@@ -2098,4 +2095,13 @@
     <string name="Merchant_CustomTipHint">Porcentaje, 0–%1$d</string>
     <string name="PinSet_OwnerRequired">Configura el código de la billetera. Es el código del propietario: desbloquea la billetera, confirma los envíos y abre los ajustes del comerciante.</string>
     <string name="Merchant_ModeInfo">Añade una caja para cobrar en ZEC protegidos a la página de Zcash. Requiere un código y oculta el saldo y la pestaña Mercados.</string>
+    <string name="CashierMode_Info">Para el personal: un código propio que solo permite cobrar</string>
+    <string name="Merchant_ViewingKeyShort">Muestra todas las ventas y no puede gastar</string>
+    <string name="Merchant_UnderpaymentReceived">Pago incompleto recibido</string>
+    <string name="Merchant_UnderpaymentReceivedText">Faltan %1$s (%2$s) por pagar de INV-%3$s</string>
+    <string name="Merchant_PaidLate">Pagado tarde</string>
+    <string name="ManageAccount_Delete_ConfirmationSales">También se eliminará el historial de ventas del modo comerciante. No está en ninguna copia de seguridad: expórtalo antes si lo necesitas.</string>
+    <string name="Merchant_RefundWaits">El reembolso se habilita cuando el pago tiene %2$d bloques de profundidad, unos 4 minutos. Ahora: %1$d.</string>
+    <string name="Merchant_RefundOwnAddress">Esta es la dirección de tu propia tienda. Escanea el código de la billetera del cliente.</string>
+    <string name="Merchant_ModeWatchWallet">No disponible en monederos de solo lectura. Cambie a otro monedero para usarlo.</string>
 </resources>

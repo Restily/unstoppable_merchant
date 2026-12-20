@@ -10,6 +10,9 @@ object InvoiceAmount {
     // Six decimals keep the amount readable, and round it by well under a cent.
     private const val PRICE_DECIMALS = 6
 
+    /** The smallest step of an amount the customer is asked for: the last of those six decimals. */
+    const val ZATOSHI_STEP = 100L
+
     /**
      * Below this a payment costs more to spend than it is worth: the conventional fee of
      * ZIP 317 charges 5,000 zatoshi for each note.
@@ -28,10 +31,14 @@ object InvoiceAmount {
         // Rounded up in one step: a quotient rounded to a precision first could drop the last cent.
         return fiatAmount.divide(rate, PRICE_DECIMALS, RoundingMode.UP)
             .takeIf { it <= maxZec }
-            ?.movePointRight(ZEC_DECIMALS)
-            ?.longValueExact()
+            ?.let(::zatoshi)
             ?.takeIf { it >= MIN_ZATOSHI }
     }
 
+    fun zatoshi(zec: BigDecimal): Long = zec.movePointRight(ZEC_DECIMALS).longValueExact()
+
     fun zec(zatoshi: Long): BigDecimal = BigDecimal.valueOf(zatoshi, ZEC_DECIMALS)
+
+    /** The exact amount: a payer who types it in has to send this and not a rounded one. */
+    fun format(zatoshi: Long): String = "${zec(zatoshi).stripTrailingZeros().toPlainString()} ZEC"
 }

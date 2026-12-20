@@ -380,6 +380,11 @@ class ZcashAdapter(
     override val availableBalance: BigDecimal
         get() = balanceData?.available ?: BigDecimal.ZERO
 
+    override suspend fun isOwnAddress(address: String, handedOut: Set<String>): Boolean {
+        val orchardAddress = ZcashNu8.orchardOnly(address)
+        return orchardAddress == receiveAddress || orchardAddress in handedOut
+    }
+
     override suspend fun validate(address: String): ZCashAddressType {
         if (address == receiveAddress) throw ZcashError.SendToSelfNotAllowed
         val recipient = synchronizer.validateAddress(address)

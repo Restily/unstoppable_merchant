@@ -1,6 +1,8 @@
 package io.horizontalsystems.walletkit.modules.merchant.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.horizontalsystems.designkit.components.ButtonStyle
+import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
@@ -26,6 +30,7 @@ import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVer
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellPrimary
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightInfo
+import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightNavigation
 import io.horizontalsystems.walletkit.uiv3.components.cell.hs
 
 /** The parts of a split sale; each opens the invoice its person scans. */
@@ -38,7 +43,7 @@ internal fun MerchantSplitScreen(
     HSScaffold(
         title = merchantTitle(stringResource(R.string.Merchant_SplitBill)),
         onBack = onBack,
-        bottomBar = { DoneButton(onBack) },
+        bottomBar = { DoneButton(uiState.isPaid, onBack) },
     ) {
         val parts = uiState.parts ?: return@HSScaffold
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -97,14 +102,20 @@ private fun PartRow(part: MerchantInvoice, onClick: () -> Unit) {
                         record.splitIndex.toString(),
                         record.splitCount.toString(),
                     ).hs,
-                    subtitle = part.status.title().hs(color = part.status.color()),
+                    subtitle = part.listStatus(),
                 )
             },
             right = {
-                CellRightInfo(
-                    title = formatFiat(record.totalFiat, record.fiatCode).hs,
-                    subtitle = formatZec(record.zatoshi).hs,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CellRightInfo(
+                        title = formatFiat(record.totalFiat, record.fiatCode).hs,
+                        subtitle = formatZec(record.zatoshi).hs,
+                    )
+                    CellRightNavigation()
+                }
             },
             backgroundColor = ComposeAppTheme.colors.lawrence,
             onClick = onClick,
@@ -113,12 +124,15 @@ private fun PartRow(part: MerchantInvoice, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DoneButton(onDone: () -> Unit) {
+private fun DoneButton(isPaid: Boolean, onDone: () -> Unit) {
     ButtonsGroupVertical {
         HSButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(TestTags.MERCHANT_SPLIT_DONE),
+            // Until everyone has paid, the parts above come first.
+            variant = if (isPaid) ButtonVariant.Primary else ButtonVariant.Secondary,
+            style = if (isPaid) ButtonStyle.Solid else ButtonStyle.Transparent,
             title = stringResource(R.string.Button_Done),
             onClick = onDone,
         )

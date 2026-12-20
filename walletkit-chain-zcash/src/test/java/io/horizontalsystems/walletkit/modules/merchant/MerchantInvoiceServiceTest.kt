@@ -9,13 +9,22 @@ import io.horizontalsystems.walletkit.core.storage.MerchantInvoiceDao
 import io.horizontalsystems.walletkit.entities.MerchantInvoiceRecord
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -62,6 +71,24 @@ class MerchantInvoiceServiceTest {
         val invoice = withTimeout(5_000) { reopened.invoice(id).first { it?.status is InvoiceStatus.Paid } }
 
         assertFalse(invoice!!.record.isPaidLate)
+    }
+
+    @Test
+    fun `a large sale paid long ago is not seen becoming paid after a start`() = runBlocking {
+        dao.insertAll(listOf(invoice(id = "large").copy(requiredConfirmations = 3)))
+        val address = record("large").address!!.value
+        wallet.payments.value = listOf(payment("tx", addresses = setOf(address), minedHeight = 50))
+        wallet.chainTip = null
+        status("large") { it is InvoiceStatus.Confirming }
+
+        val seen = async(start = CoroutineStart.UNDISPATCHED) { service.invoicesAtKnownHeight.first() }
+        delay(50)
+        assertFalse(seen.isCompleted)
+
+        wallet.chainTip = 100
+        wallet.lastBlock.emit(Unit)
+        val first = withTimeout(5_000) { seen.await() }.single()
+        assertEquals(InvoiceStatus.Paid(confirmations = 51), first.status)
     }
 
     @Test
@@ -132,9 +159,36 @@ class MerchantInvoiceServiceTest {
         wallet.payments.value = listOf(payment("a", zatoshi = 600_000, addresses = address, minedHeight = 100))
         status(id) { it is InvoiceStatus.Underpaid }
 
-        service.accept(id)
+        service.accept(id, zatoshi = 600_000)
 
         assertEquals(InvoiceStatus.Paid(1, forgivenZatoshi = 400_000), status(id) { it is InvoiceStatus.Paid })
+    }
+
+    @Test
+    fun `accepting one amount does not accept a smaller one`() = runBlocking {
+        val id = create()
+        val address = setOf(record(id).address!!.value)
+        wallet.payments.value = listOf(payment("a", zatoshi = 900_000, addresses = address))
+        status(id) { it is InvoiceStatus.Underpaid }
+        service.accept(id, zatoshi = 900_000)
+        status(id) { it is InvoiceStatus.Seen }
+
+        // The accepted payment never made it into a block, and a token one came instead.
+        wallet.payments.value = listOf(payment("b", zatoshi = 10_000, addresses = address, minedHeight = 100))
+
+        assertEquals(InvoiceStatus.Underpaid(990_000), status(id) { it is InvoiceStatus.Underpaid })
+    }
+
+    @Test
+    fun `an invoice says how deep its payment is, also when it is not enough`() = runBlocking {
+        val id = create()
+        wallet.payments.value = listOf(
+            payment("a", zatoshi = 600_000, addresses = setOf(record(id).address!!.value), minedHeight = 99)
+        )
+
+        val invoice = withTimeout(5_000) { service.invoice(id).first { it?.status is InvoiceStatus.Underpaid } }
+
+        assertEquals(2L, invoice?.confirmations)
     }
 
     @Test
@@ -194,6 +248,27 @@ class MerchantInvoiceServiceTest {
         assertTrue(dao.records.value.isEmpty())
     }
 
+    @Test
+    fun `screens that share a service have the wallet read once`() = runBlocking {
+        var reads = 0
+        wallet.onRead = { reads++ }
+        val scope = CoroutineScope(Job() + Dispatchers.Default)
+        val shared = MerchantInvoiceService("account", dao, adapters, now = { time }, sharingScope = scope)
+        val id = create()
+
+        val first = launch(Dispatchers.Default) { shared.invoices.collect {} }
+        val second = launch(Dispatchers.Default) { shared.invoices.collect {} }
+        wallet.payments.value = listOf(
+            payment("tx", addresses = setOf(record(id).address!!.value), minedHeight = 100)
+        )
+        withTimeout(5_000) { shared.invoice(id).first { it?.status is InvoiceStatus.Paid } }
+
+        assertEquals(1, reads)
+        first.cancel()
+        second.cancel()
+        scope.cancel()
+    }
+
     private suspend fun createSplit(parts: Int) = service.createSplit(
         fiatAmount = BigDecimal("3000"),
         currency = MerchantCurrency.KZT,
@@ -222,16 +297,17 @@ class MerchantInvoiceServiceTest {
 
         override val balanceState: AdapterState = AdapterState.Synced
         override val balanceStateUpdatedFlow: Flow<Unit> = MutableSharedFlow()
-        override val chainTip: Long = 100
-        override val lastBlockUpdatedFlow: Flow<Unit> = MutableSharedFlow()
-        override val paymentsFlow: Flow<ZcashPayments> = combine(payments, refunds, ::ZcashPayments)
+        override var chainTip: Long? = 100
+        val lastBlock = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        override val lastBlockUpdatedFlow: Flow<Unit> = lastBlock
+        var onRead: () -> Unit = {}
+        override val paymentsFlow: Flow<ZcashPayments> =
+            combine(payments, refunds, ::ZcashPayments).onStart { onRead() }
         override suspend fun newInvoiceAddress(): String = nextAddress()
     }
 
     private class FakeDao : MerchantInvoiceDao {
         val records = MutableStateFlow<List<MerchantInvoiceRecord>>(emptyList())
-
-        override suspend fun insert(record: MerchantInvoiceRecord) = records.update { listOf(record) + it }
 
         override suspend fun insertAll(records: List<MerchantInvoiceRecord>) =
             this.records.update { records + it }
@@ -279,9 +355,12 @@ class MerchantInvoiceServiceTest {
             }
         }
 
-        override suspend fun accept(id: String, acceptedAt: Long) = change(id) { it.copy(acceptedAt = acceptedAt) }
+        override suspend fun accept(id: String, acceptedAt: Long, zatoshi: Long) =
+            change(id) { it.copy(acceptedAt = acceptedAt, acceptedZatoshi = zatoshi) }
 
         override suspend fun cancel(id: String, canceledAt: Long) = change(id) { it.copy(canceledAt = canceledAt) }
+
+        override fun hasInvoices(accountId: String) = records.value.any { it.accountId == accountId }
 
         override fun deleteByAccount(accountId: String) =
             records.update { list -> list.filter { it.accountId != accountId } }

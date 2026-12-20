@@ -68,5 +68,10 @@ data class SendV2Page(
         val owner: AddressOwner? = null,
         @Serializable(with = BigDecimalSerializer::class) val amount: BigDecimal? = null,
         val memo: String? = null,
+        /**
+         * Whether the form only shows these values. A refund is worked out by the app and found
+         * again by its memo, so with any of them changed it could be paid twice.
+         */
+        val isLocked: Boolean = false,
     )
 }

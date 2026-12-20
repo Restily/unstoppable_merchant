@@ -43,6 +43,8 @@ data class MerchantInvoiceRecord(
     val txIds: String = "",
     /** When the merchant settled for less than the price. */
     val acceptedAt: Long? = null,
+    /** What the merchant settled for then: less than this is an underpayment again. */
+    val acceptedZatoshi: Long? = null,
     /** What the customer was sent back, without the fee. */
     @ColumnInfo(defaultValue = "0") val refundedZatoshi: Long = 0,
     @ColumnInfo(defaultValue = "0") val refundFeeZatoshi: Long = 0,

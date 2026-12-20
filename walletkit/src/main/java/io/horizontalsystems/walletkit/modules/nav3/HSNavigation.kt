@@ -1,6 +1,8 @@
 package io.horizontalsystems.walletkit.modules.nav3
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.ViewModel
@@ -199,6 +201,18 @@ class HSNavigation(
                 action.invoke()
             }
         }
+    }
+
+    /**
+     * [action] as it may run now: straight away, or, while a cashier has the phone, after the
+     * owner's passcode. Anything that sends money, gives up a sale or leaves Merchant Mode goes
+     * through it.
+     */
+    @Composable
+    fun ownerAction(action: () -> Unit): () -> Unit {
+        val authorized = authorizedAction(action)
+        val isCashierMode by App.pinComponent.isCashierModeOnFlow.collectAsState()
+        return if (isCashierMode) authorized else action
     }
 
     @Composable

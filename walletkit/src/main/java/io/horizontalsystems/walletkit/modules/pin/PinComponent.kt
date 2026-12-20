@@ -12,6 +12,7 @@ import io.horizontalsystems.walletkit.modules.pin.core.AppLockManager
 import io.horizontalsystems.walletkit.modules.pin.core.CashierPinStorage
 import io.horizontalsystems.walletkit.modules.pin.core.PinDbStorage
 import io.horizontalsystems.walletkit.modules.pin.core.PinManager
+import io.horizontalsystems.walletkit.modules.settings.security.autolock.AutoLockInterval
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +29,7 @@ class PinComponent(
     private val pinSettingsStorage: IPinSettingsStorage,
     private val userManager: UserManager,
     private val pinDbStorage: PinDbStorage,
+    private val cashierPins: CashierPinStorage,
     private val backgroundManager: BackgroundManager,
     private val localStorage: ILocalStorage
 ) : IPinComponent {
@@ -39,18 +41,24 @@ class PinComponent(
     }
 
     private val lockManager: AppLockManager by lazy {
-        AppLockManager(context, pinManager, localStorage)
+        AppLockManager(context, pinManager, ::autoLockInterval)
     }
 
-    private val cashierPins = CashierPinStorage(context)
     private val _isCashierModeOnFlow = MutableStateFlow(cashierPins.isSet)
 
     override var isCashierSession = false
         private set
 
     init {
+        // Where the cashier's passcode was kept before, as a hash that could be guessed offline.
+        context.deleteSharedPreferences("cashier_pin_prefs")
         observeBackgroundState()
     }
+
+    // With cashier mode on, a phone the owner unlocked may be in the cashier's hands a moment later,
+    // so the owner's session ends as soon as the app is left.
+    private fun autoLockInterval(): AutoLockInterval =
+        if (_isCashierModeOnFlow.value && !isCashierSession) AutoLockInterval.IMMEDIATE else localStorage.autoLockInterval
 
     private fun observeBackgroundState() {
         scope.launch {
@@ -145,17 +153,8 @@ class PinComponent(
     }
 
     // Unlock operations
-    override fun unlock(pin: String): Boolean = unlock(pin) { cashierPins.matches(pin) }
-
-    // The cashier's passcode takes many hash rounds, which would stall the keypad.
-    override suspend fun unlockOffMainThread(pin: String): Boolean {
-        val isCashierPin = _isCashierModeOnFlow.value && pinManager.getPinLevelSync(pin) == null &&
-            withContext(Dispatchers.Default) { cashierPins.matches(pin) }
-        return unlock(pin) { isCashierPin }
-    }
-
-    private fun unlock(pin: String, isCashierPin: () -> Boolean): Boolean {
-        val pinLevel = pinManager.getPinLevelSync(pin) ?: return unlockAsCashier(isCashierPin)
+    override suspend fun unlock(pin: String): Boolean {
+        val pinLevel = pinManager.getPinLevelSync(pin) ?: return unlockAsCashier(pin)
 
         isCashierSession = false
         lockManager.unlock()
@@ -166,8 +165,9 @@ class PinComponent(
 
     // The cashier's passcode opens the owner's wallets, but only Merchant Mode is reachable: the
     // navigation takes the cashier there and keeps them there (see Nav3).
-    private fun unlockAsCashier(isCashierPin: () -> Boolean): Boolean {
-        if (!_isCashierModeOnFlow.value || !isCashierPin()) return false
+    private suspend fun unlockAsCashier(pin: String): Boolean {
+        val isCashierPin = _isCashierModeOnFlow.value && withContext(Dispatchers.IO) { cashierPins.matches(pin) }
+        if (!isCashierPin) return false
         // A wallet action asked for while locked is not the cashier's to finish.
         App.lockGate.cancelUnlockRequest()
         isCashierSession = true
@@ -186,6 +186,8 @@ class PinComponent(
         check(isPinSet) { "Cashier mode needs the owner's passcode first" }
         cashierPins.store(pin, userManager.getUserLevel())
         _isCashierModeOnFlow.value = true
+        // The phone is about to be handed over: whoever takes it starts with a passcode.
+        lockManager.lock()
     }
 
     override fun disableCashierMode() {

@@ -2,7 +2,6 @@ package io.horizontalsystems.walletkit.modules.merchant
 
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.walletkit.core.BackgroundManagerState
-import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantCurrency
 import io.horizontalsystems.walletkit.modules.merchant.rate.MerchantRateRepository
@@ -27,19 +26,19 @@ import java.math.BigDecimal
 
 /**
  * @param appStates whether the app is on screen or in the background.
- * @param onPaid called once for each sale that becomes paid while Merchant Mode is open, which
- * it is for as long as this screen is on the back stack.
+ * @param onPayment called once for each sale that becomes paid, or gets less than its price, while
+ * Merchant Mode is open, which it is for as long as this screen is on the back stack.
  */
 class NewSaleViewModel(
     private val service: MerchantInvoiceService,
     private val rateRepository: MerchantRateRepository,
-    private val localStorage: ILocalStorage,
+    private val settings: MerchantSettingsStorage,
     appStates: Flow<BackgroundManagerState>,
-    onPaid: (MerchantInvoice, isAppOpen: Boolean) -> Unit,
+    onPayment: (MerchantInvoice, isAppOpen: Boolean) -> Unit,
     private val isCashierMode: () -> Boolean = { false },
 ) : ViewModelUiState<NewSaleUiState>() {
 
-    private var currency = defaultCurrency
+    private var currency = settings.currency
     private var amountText = ""
     private var note = ""
     private var marketRate: MerchantRateState = MerchantRateState.Loading
@@ -59,9 +58,9 @@ class NewSaleViewModel(
             appStates.collect { isAppOpen.value = it == BackgroundManagerState.EnterForeground }
         }
         viewModelScope.launch {
-            val watcher = PaidInvoiceWatcher()
-            service.invoices.flowOn(Dispatchers.IO).collect { invoices ->
-                watcher.newlyPaid(invoices).forEach { onPaid(it, isAppOpen.value) }
+            val watcher = PaymentWatcher()
+            service.invoicesAtKnownHeight.flowOn(Dispatchers.IO).collect { invoices ->
+                watcher.news(invoices).forEach { onPayment(it, isAppOpen.value) }
             }
         }
         viewModelScope.launch {
@@ -163,6 +162,7 @@ class NewSaleViewModel(
         parts = 1
         // A cashier gets a typed rate for one sale only: the owner allows it each time.
         if (isCashierMode()) manualRateText = null
+        val defaultCurrency = settings.currency
         if (currency != defaultCurrency) {
             currency = defaultCurrency
             manualRateText = null
@@ -170,9 +170,6 @@ class NewSaleViewModel(
         }
         emitState()
     }
-
-    private val defaultCurrency: MerchantCurrency
-        get() = MerchantCurrency.of(localStorage.merchantCurrencyCode) ?: MerchantCurrency.KZT
 
     private fun saleRate() = SaleRate.of(
         manualRateText = manualRateText,
